@@ -281,7 +281,7 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 - [x] Testes do motor e do bot (o Impossible nunca perde)
 
 ### 26–28 nov · Interface offline
-- [ ] Tema: cores, Fredoka e Nunito, componentes (botões, cartões, tabuleiro)
+- [x] Tema: cores, Fredoka e Nunito, componentes (botões, cartões, tabuleiro)
 - [ ] Telas: Sign in (convidado), Home, partida, fim de partida
 - [ ] vs Bot: dificuldade e peça
 - [ ] Local: nomes, trocar lados, desfazer, tabletop no mobile
