@@ -37,6 +37,17 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 | Ações rápidas | Telas e bottom sheets | Modais sobre a Home |
 | Extras | Vibração, compartilhamento nativo, modo tabletop no Local | Teclas 1–9, Ctrl+Z no Local |
 
+**Vibração (Android):** curta e só onde informa algo, inspirada no chess.com, que vibra nas jogadas e no aviso de tempo baixo, mas não nos botões. Usa o `LocalHapticFeedback` do Compose, que respeita a configuração de vibração do aparelho; na web não faz nada. Não há opção própria em Settings nesta entrega.
+
+| Evento | Vibração |
+| --- | --- |
+| Sua jogada no tabuleiro | Toque leve, no momento do toque |
+| Jogada do adversário (online e bot) | Nenhuma |
+| Tempo da jogada entra nos últimos 5 s | Um pulso |
+| Fim da partida | Vitória: confirmação; derrota: rejeição; empate: nenhuma |
+| Notificação de revanche chega | Um pulso |
+| Botões e navegação | Nenhuma |
+
 **Cross-play:** web × mobile, mobile × mobile e web × web. Um ícone de plataforma (celular ou computador) aparece ao lado do nome do adversário.
 
 **Visual (tema claro):**
