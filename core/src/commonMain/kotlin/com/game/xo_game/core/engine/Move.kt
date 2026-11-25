@@ -10,6 +10,7 @@ enum class MoveError {
     CELL_OUT_OF_RANGE,
     CELL_OCCUPIED,
     GAME_OVER,
+    NOT_YOUR_TURN,
 }
 
 sealed interface MoveResult {
