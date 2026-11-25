@@ -274,8 +274,8 @@ Requisito da web: navegador recente com suporte a Wasm GC.
 Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android × web online.
 
 ### 24–25 nov · Base e motor
-- [ ] Projeto gerado no KMP Wizard e no GitHub
-- [ ] GitHub Actions rodando build e testes
+- [x] Projeto gerado no KMP Wizard e no GitHub
+- [x] GitHub Actions rodando build e testes
 - [x] Motor do jogo em `core`: tabuleiro, jogada, vitória, empate
 - [x] Bot Easy, Medium e Impossible (minimax)
 - [x] Testes do motor e do bot (o Impossible nunca perde)
