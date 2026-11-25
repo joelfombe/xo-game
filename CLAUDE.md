@@ -15,7 +15,10 @@ A especificação completa (regras, telas, arquitetura, protocolo, plano) está 
 
 - Coloque lógica no módulo mais compartilhado possível. Regras do jogo existem uma única vez, em `core`.
 - O servidor é a autoridade nas partidas online; o cliente nunca decide vitória ou fim do tempo nesses modos.
-- Todo texto de interface em inglês. Comentários e mensagens de commit podem ser em português.
+- Tudo em inglês: texto de interface, código, nomes, mensagens de commit e documentação nova.
+- Um commit por funcionalidade, para facilitar a revisão. Trabalhe em branch; o merge para `master` é feito pelo dono do repositório após revisão.
+- Sem comentários no código, salvo quando forem realmente necessários.
+- O design das telas está no canvas da spec e copiado em `docs/design/`. Use as telas `M-…`/`F-…` (Android) e `W-…`/`WF-…` (web); as "M3 test" foram descartadas.
 - Siga as cores, fontes e componentes da seção "Plataformas e direção visual" da spec.
 - Dependências pelo version catalog (`gradle/libs.versions.toml`). Não mude versões geradas pelo Wizard sem motivo.
 - Escreva testes em `core/src/commonTest` para regras e bot.
