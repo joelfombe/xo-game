@@ -52,10 +52,12 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.navigationevent.compose)
             implementation(libs.kotlinx.serialization.core)
+            implementation(libs.multiplatformSettings.noArg)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.multiplatformSettings.test)
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)

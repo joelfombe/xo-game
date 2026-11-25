@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -49,6 +50,7 @@ fun GameBoard(
     markFraction: Float = 0.62f,
     animateMarks: Boolean = true,
     showCellKeys: Boolean = false,
+    background: Color = XoTheme.colors.border,
 ) {
     require(cells.size == Board.CELL_COUNT) { "A board needs ${Board.CELL_COUNT} cells, got ${cells.size}" }
     val colors = XoTheme.colors
@@ -58,7 +60,7 @@ fun GameBoard(
         modifier = modifier
             .aspectRatio(1f)
             .clip(boardShape)
-            .background(colors.border)
+            .background(background)
             .padding(spacing),
         verticalArrangement = Arrangement.spacedBy(spacing),
     ) {
