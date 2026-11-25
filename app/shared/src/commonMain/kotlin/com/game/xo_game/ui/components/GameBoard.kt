@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,10 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Board
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.ui.theme.XoTheme
@@ -44,6 +48,7 @@ fun GameBoard(
     cellCornerRadius: Dp = 18.dp,
     markFraction: Float = 0.62f,
     animateMarks: Boolean = true,
+    showCellKeys: Boolean = false,
 ) {
     require(cells.size == Board.CELL_COUNT) { "A board needs ${Board.CELL_COUNT} cells, got ${cells.size}" }
     val colors = XoTheme.colors
@@ -72,6 +77,7 @@ fun GameBoard(
                         shape = cellShape,
                         markFraction = markFraction,
                         animateMark = animateMarks,
+                        showKey = showCellKeys,
                         modifier = Modifier.weight(1f).fillMaxSize(),
                     )
                 }
@@ -89,6 +95,7 @@ private fun BoardCell(
     shape: RoundedCornerShape,
     markFraction: Float,
     animateMark: Boolean,
+    showKey: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = XoTheme.colors
@@ -108,6 +115,14 @@ private fun BoardCell(
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
+        if (showKey) {
+            Text(
+                text = "${index + 1}",
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
+                color = colors.textSecondary.copy(alpha = 0.6f),
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp).clearAndSetSemantics { },
+            )
+        }
         if (mark != null) {
             val progress = remember(mark) { Animatable(if (animateMark) 0f else 1f) }
             LaunchedEffect(mark) {

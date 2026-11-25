@@ -101,19 +101,25 @@ fun SecondaryButton(
     enabled: Boolean = true,
     height: Dp = 52.dp,
     color: Color = XoTheme.colors.markX,
+    borderColor: Color = color,
     textStyle: TextStyle = MaterialTheme.typography.titleMedium,
 ) {
     val colors = XoTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val tint = if (enabled) color else colors.textSecondary
+    val outline = when {
+        focused -> colors.text
+        enabled -> borderColor
+        else -> colors.textSecondary.copy(alpha = 0.4f)
+    }
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = 64.dp)
             .height(height)
             .clip(XoShapes.Button)
             .background(colors.surface)
-            .border(BorderStroke(if (focused) FocusRingWidth else 2.dp, if (focused) colors.text else tint.copy(alpha = if (enabled) 1f else 0.4f)), XoShapes.Button)
+            .border(BorderStroke(if (focused) FocusRingWidth else 2.dp, outline), XoShapes.Button)
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(color = tint),

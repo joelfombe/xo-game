@@ -1,0 +1,63 @@
+package com.game.xo_game.match
+
+import com.game.xo_game.core.engine.Board
+import com.game.xo_game.core.engine.Mark
+import com.game.xo_game.core.engine.WinLine
+
+enum class Outcome { WIN, LOSS, DRAW }
+
+sealed interface ResultReason {
+    data class Line(val line: WinLine) : ResultReason
+    data object BoardFull : ResultReason
+    data object Resignation : ResultReason
+    data object Timeout : ResultReason
+}
+
+enum class Turn { YOU, OPPONENT, NONE }
+
+data class PlayerCard(
+    val name: String,
+    val detail: String,
+    val avatar: Int,
+    val mark: Mark,
+)
+
+data class MoveEntry(
+    val number: Int,
+    val mark: Mark,
+    val cell: Int,
+    val byYou: Boolean,
+)
+
+data class Tally(val you: Int, val draws: Int, val opponent: Int) {
+    companion object {
+        val ZERO = Tally(0, 0, 0)
+    }
+}
+
+data class MatchResult(
+    val outcome: Outcome,
+    val reason: ResultReason,
+)
+
+data class MatchUiState(
+    val title: String,
+    val subtitle: String,
+    val you: PlayerCard,
+    val opponent: PlayerCard,
+    val opponentShortName: String,
+    val cells: List<Mark?> = List(Board.CELL_COUNT) { null },
+    val winningCells: Set<Int> = emptySet(),
+    val turn: Turn = Turn.NONE,
+    val moves: List<MoveEntry> = emptyList(),
+    val tally: Tally = Tally.ZERO,
+    val result: MatchResult? = null,
+    val canResign: Boolean = false,
+) {
+    val isOver: Boolean get() = result != null
+}
+
+sealed interface MatchEvent {
+    data object YouMoved : MatchEvent
+    data class Finished(val outcome: Outcome) : MatchEvent
+}

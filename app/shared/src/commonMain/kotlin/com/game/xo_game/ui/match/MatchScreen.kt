@@ -1,0 +1,406 @@
+package com.game.xo_game.ui.match
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import com.game.xo_game.match.MatchEvent
+import com.game.xo_game.match.MatchResult
+import com.game.xo_game.match.MatchUiState
+import com.game.xo_game.match.Outcome
+import com.game.xo_game.match.ResultReason
+import com.game.xo_game.match.Turn
+import com.game.xo_game.ui.components.ConfirmDialog
+import com.game.xo_game.ui.components.GameBoard
+import com.game.xo_game.ui.components.LinkButton
+import com.game.xo_game.ui.components.PlayerStrip
+import com.game.xo_game.ui.components.SquareIconButton
+import com.game.xo_game.ui.components.XoIcons
+import com.game.xo_game.ui.theme.XoShapes
+import com.game.xo_game.ui.theme.XoTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+
+data class MatchActions(
+    val onCell: (Int) -> Unit,
+    val onResign: () -> Unit,
+    val onLeave: () -> Unit,
+    val onRematch: () -> Unit,
+    val onNewMatch: () -> Unit,
+    val onHome: () -> Unit,
+)
+
+private enum class Confirmation { RESIGN, LEAVE }
+
+private const val LineRevealMillis = 900L
+private const val OtherRevealMillis = 250L
+internal val WideLayoutMinWidth = 840.dp
+
+@Composable
+fun MatchScreen(
+    state: MatchUiState,
+    events: Flow<MatchEvent>,
+    actions: MatchActions,
+    modifier: Modifier = Modifier,
+) {
+    MatchHaptics(events)
+    var confirmation by rememberSaveable { mutableStateOf<Confirmation?>(null) }
+    val result = state.result
+    var resultVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(result) {
+        if (result == null) {
+            resultVisible = false
+        } else {
+            delay(if (result.reason is ResultReason.Line) LineRevealMillis else OtherRevealMillis)
+            resultVisible = true
+        }
+    }
+    LaunchedEffect(result) {
+        if (result != null) confirmation = null
+    }
+
+    val requestLeave = { if (state.isOver) actions.onHome() else confirmation = Confirmation.LEAVE }
+    val requestResign = { if (state.canResign) confirmation = Confirmation.RESIGN }
+
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        onBackCompleted = requestLeave,
+    )
+
+    val acceptsKeys = state.turn == Turn.YOU && confirmation == null
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(XoTheme.colors.background)
+            .focusRequester(focusRequester)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                if (!acceptsKeys || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                val cell = event.key.digit()?.let(::cellForKey) ?: return@onPreviewKeyEvent false
+                if (state.cells[cell] == null) actions.onCell(cell)
+                true
+            },
+    ) {
+        val wide = maxWidth >= WideLayoutMinWidth
+        val panelResult = result.takeIf { resultVisible }
+        if (wide) {
+            WideMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
+            ResultOverlay(visible = panelResult != null, centered = true) {
+                panelResult?.let { WideResultDialog(state, it, actions) }
+            }
+        } else {
+            if (panelResult == null) {
+                CompactMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
+            } else {
+                CompactEndBackdrop(state)
+            }
+            ResultOverlay(visible = panelResult != null, centered = false) {
+                panelResult?.let { CompactResultSheet(state, it, actions) }
+            }
+        }
+    }
+
+    when (confirmation) {
+        Confirmation.RESIGN -> ConfirmDialog(
+            title = "Resign this game?",
+            message = "${state.opponentShortName} wins this game.",
+            confirmText = "Resign",
+            dismissText = "Keep playing",
+            onConfirm = {
+                confirmation = null
+                actions.onResign()
+            },
+            onDismiss = { confirmation = null },
+        )
+        Confirmation.LEAVE -> ConfirmDialog(
+            title = "Leave match?",
+            message = "You will lose the whole match.",
+            confirmText = "Leave match",
+            dismissText = "Keep playing",
+            onConfirm = {
+                confirmation = null
+                actions.onLeave()
+            },
+            onDismiss = { confirmation = null },
+        )
+        null -> Unit
+    }
+}
+
+@Composable
+private fun MatchHaptics(events: Flow<MatchEvent>) {
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(events, haptics) {
+        events.collect { event ->
+            when (event) {
+                MatchEvent.YouMoved -> haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                is MatchEvent.Finished -> when (event.outcome) {
+                    Outcome.WIN -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    Outcome.LOSS -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
+                    Outcome.DRAW -> Unit
+                }
+            }
+        }
+    }
+}
+
+private fun Key.digit(): Int? = when (this) {
+    Key.One, Key.NumPad1 -> 1
+    Key.Two, Key.NumPad2 -> 2
+    Key.Three, Key.NumPad3 -> 3
+    Key.Four, Key.NumPad4 -> 4
+    Key.Five, Key.NumPad5 -> 5
+    Key.Six, Key.NumPad6 -> 6
+    Key.Seven, Key.NumPad7 -> 7
+    Key.Eight, Key.NumPad8 -> 8
+    Key.Nine, Key.NumPad9 -> 9
+    else -> null
+}
+
+@Composable
+private fun CompactMatchLayout(
+    state: MatchUiState,
+    onCell: (Int) -> Unit,
+    onLeave: () -> Unit,
+    onResign: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        CompactHeader(state, onLeave = onLeave, onResign = onResign)
+        PlayerStrip(
+            name = state.opponent.name,
+            detail = state.opponent.detail,
+            avatar = state.opponent.avatar,
+            mark = state.opponent.mark,
+            active = state.turn == Turn.OPPONENT,
+            dimmed = state.turn == Turn.YOU,
+        )
+        TurnLabel(state, Modifier.fillMaxWidth())
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            BoxWithConstraints(
+                modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                val side = if (maxWidth < maxHeight) maxWidth else maxHeight
+                GameBoard(
+                    cells = state.cells,
+                    onCellClick = onCell.takeIf { state.turn == Turn.YOU },
+                    highlightedCells = state.winningCells,
+                    modifier = Modifier.size(side),
+                )
+            }
+            PlayerStrip(
+                name = state.you.name,
+                detail = state.you.detail,
+                avatar = state.you.avatar,
+                mark = state.you.mark,
+                active = state.turn == Turn.YOU,
+                dimmed = state.turn == Turn.OPPONENT,
+            )
+        }
+        LinkButton(
+            text = "Resign",
+            onClick = onResign,
+            color = XoTheme.colors.danger,
+            enabled = state.canResign,
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
+    }
+}
+
+@Composable
+private fun CompactHeader(state: MatchUiState, onLeave: () -> Unit, onResign: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SquareIconButton(icon = XoIcons.Back, contentDescription = "Leave match", onClick = onLeave)
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(text = state.title, style = MaterialTheme.typography.titleMedium, color = XoTheme.colors.text)
+            Text(text = state.subtitle, style = MaterialTheme.typography.labelSmall, color = XoTheme.colors.textSecondary)
+        }
+        Box {
+            var menuOpen by remember { mutableStateOf(false) }
+            SquareIconButton(icon = XoIcons.More, contentDescription = "Match menu", onClick = { menuOpen = true })
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                if (state.canResign) {
+                    DropdownMenuItem(
+                        text = { Text("Resign", color = XoTheme.colors.danger) },
+                        onClick = {
+                            menuOpen = false
+                            onResign()
+                        },
+                    )
+                }
+                DropdownMenuItem(
+                    text = { Text("Leave match") },
+                    onClick = {
+                        menuOpen = false
+                        onLeave()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun TurnLabel(state: MatchUiState, modifier: Modifier = Modifier, large: Boolean = false) {
+    Text(
+        text = turnText(state),
+        style = if (large) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall,
+        color = turnColor(state),
+        textAlign = if (large) TextAlign.Start else TextAlign.Center,
+        modifier = modifier
+            .heightIn(min = if (large) 34.dp else 27.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+@Composable
+private fun CompactEndBackdrop(state: MatchUiState) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(text = state.title, style = MaterialTheme.typography.titleMedium, color = XoTheme.colors.text)
+        GameBoard(
+            cells = state.cells,
+            highlightedCells = state.winningCells,
+            spacing = 6.dp,
+            cornerRadius = 22.dp,
+            cellCornerRadius = 15.dp,
+            markFraction = 0.66f,
+            animateMarks = false,
+            modifier = Modifier.width(280.dp),
+        )
+    }
+}
+
+@Composable
+private fun ResultOverlay(visible: Boolean, centered: Boolean, content: @Composable () -> Unit) {
+    val colors = XoTheme.colors
+    Box(Modifier.fillMaxSize()) {
+        AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(colors.text.copy(alpha = if (centered) 0.32f else 0.28f))
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
+            )
+        }
+        AnimatedVisibility(
+            visible = visible,
+            enter = if (centered) fadeIn() else slideInVertically { it } + fadeIn(),
+            exit = if (centered) fadeOut() else slideOutVertically { it } + fadeOut(),
+            modifier = Modifier.align(if (centered) Alignment.Center else Alignment.BottomCenter),
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun CompactResultSheet(state: MatchUiState, result: MatchResult, actions: MatchActions) {
+    MatchResultPanel(
+        state = state,
+        result = result,
+        wide = false,
+        actions = actions,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(XoTheme.colors.surface, XoShapes.Sheet)
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(PaddingValues(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp)),
+    )
+}
+
+@Composable
+private fun WideResultDialog(state: MatchUiState, result: MatchResult, actions: MatchActions) {
+    Box(Modifier.padding(24.dp)) {
+        MatchResultPanel(
+            state = state,
+            result = result,
+            wide = true,
+            actions = actions,
+            modifier = Modifier
+                .widthIn(max = 460.dp)
+                .fillMaxWidth()
+                .background(XoTheme.colors.surface, XoShapes.Dialog)
+                .padding(start = 32.dp, end = 32.dp, top = 36.dp, bottom = 28.dp)
+                .verticalScroll(rememberScrollState()),
+        )
+    }
+}
