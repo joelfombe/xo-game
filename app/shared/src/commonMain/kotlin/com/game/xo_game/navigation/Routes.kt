@@ -11,3 +11,6 @@ data class BotMatchRoute(val difficulty: String, val mark: String) {
     val parsedDifficulty: Difficulty get() = Difficulty.valueOf(difficulty)
     val parsedMark: Mark get() = Mark.valueOf(mark)
 }
+
+@Serializable
+data object BotSetupRoute

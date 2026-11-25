@@ -1,14 +1,7 @@
 package com.game.xo_game.ui.match
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -67,9 +60,12 @@ import com.game.xo_game.match.Turn
 import com.game.xo_game.ui.components.ConfirmDialog
 import com.game.xo_game.ui.components.GameBoard
 import com.game.xo_game.ui.components.LinkButton
+import com.game.xo_game.ui.components.ModalOverlay
+import com.game.xo_game.ui.components.OverlayStyle
 import com.game.xo_game.ui.components.PlayerStrip
 import com.game.xo_game.ui.components.SquareIconButton
 import com.game.xo_game.ui.components.XoIcons
+import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
 import kotlinx.coroutines.delay
@@ -88,7 +84,6 @@ private enum class Confirmation { RESIGN, LEAVE }
 
 private const val LineRevealMillis = 900L
 private const val OtherRevealMillis = 250L
-internal val WideLayoutMinWidth = 840.dp
 
 @Composable
 fun MatchScreen(
@@ -142,7 +137,7 @@ fun MatchScreen(
         val panelResult = result.takeIf { resultVisible }
         if (wide) {
             WideMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
-            ResultOverlay(visible = panelResult != null, centered = true) {
+            ModalOverlay(visible = panelResult != null, style = OverlayStyle.CenteredDialog, scrimAlpha = 0.32f) {
                 panelResult?.let { WideResultDialog(state, it, actions) }
             }
         } else {
@@ -151,7 +146,7 @@ fun MatchScreen(
             } else {
                 CompactEndBackdrop(state)
             }
-            ResultOverlay(visible = panelResult != null, centered = false) {
+            ModalOverlay(visible = panelResult != null, style = OverlayStyle.BottomSheet, scrimAlpha = 0.28f) {
                 panelResult?.let { CompactResultSheet(state, it, actions) }
             }
         }
@@ -346,29 +341,6 @@ private fun CompactEndBackdrop(state: MatchUiState) {
             animateMarks = false,
             modifier = Modifier.width(280.dp),
         )
-    }
-}
-
-@Composable
-private fun ResultOverlay(visible: Boolean, centered: Boolean, content: @Composable () -> Unit) {
-    val colors = XoTheme.colors
-    Box(Modifier.fillMaxSize()) {
-        AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(colors.text.copy(alpha = if (centered) 0.32f else 0.28f))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { },
-            )
-        }
-        AnimatedVisibility(
-            visible = visible,
-            enter = if (centered) fadeIn() else slideInVertically { it } + fadeIn(),
-            exit = if (centered) fadeOut() else slideOutVertically { it } + fadeOut(),
-            modifier = Modifier.align(if (centered) Alignment.Center else Alignment.BottomCenter),
-        ) {
-            content()
-        }
     }
 }
 

@@ -25,6 +25,8 @@ data class XoColors(
     val success: Color,
     val successContainer: Color,
     val winHighlight: Color,
+    val selectedContainer: Color,
+    val radioOutline: Color,
     val scrim: Color,
     val avatars: List<Color>,
 )
@@ -47,6 +49,8 @@ val LightXoColors = XoColors(
     success = Color(0xFF1C6B3F),
     successContainer = Color(0xFFDDF5E7),
     winHighlight = Color(0xFFFFF1C2),
+    selectedContainer = Color(0xFFF1F6FD),
+    radioOutline = Color(0xFFB8C7D4),
     scrim = Color(0x472E4A62),
     avatars = listOf(
         Color(0xFF2F74D0),
