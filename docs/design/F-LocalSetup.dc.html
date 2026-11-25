@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XO · Local match setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F3F8FB; font-family: 'Nunito', system-ui, sans-serif; color: #2E4A62; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+  <header style="display: flex; align-items: center; gap: 12px">
+    <a href="M-Home.dc.html" aria-label="Back" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 2px solid #D6E2EC; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E4A62" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div>
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 24px">Local match</h1>
+      <p style="margin: 0; font-size: 13px; font-weight: 700; color: #5E7387">2 players, 1 device · works offline</p>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-direction: column; align-items: center">
+    <div style="width: 100%; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: #2F74D0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="28" height="28" viewBox="0 0 32 32"><circle cx="11" cy="13" r="2.4" fill="#FFFFFF"></circle><circle cx="21" cy="13" r="2.4" fill="#FFFFFF"></circle><path d="M10 20c3 3 9 3 12 0" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none"></path></svg></span>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+        <label for="p1" style="font-size: 12px; font-weight: 800; color: #5E7387">{{p1.label}}</label>
+        <input id="p1" value="Ana" style="height: 44px; box-sizing: border-box; border-radius: 12px; border: 2px solid #D6E2EC; background: #FFFFFF; padding: 0 12px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 16px; color: #2E4A62; min-width: 0">
+      </div>
+      <sc-if value="{{p1.isX}}" hint-placeholder-val="{{ true }}"><svg role="img" aria-label="Plays X" width="34" height="34" viewBox="0 0 40 40"><path d="M10 10L30 30M30 10L10 30" stroke="#2F74D0" stroke-width="7" stroke-linecap="round" fill="none"></path></svg></sc-if>
+      <sc-if value="{{p1.isO}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Plays O" width="34" height="34" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" stroke="#0FA3A8" stroke-width="7" fill="none"></circle></svg></sc-if>
+    </div>
+
+    <button onClick="{{swap}}" aria-label="Swap X and O" style="margin: -10px 0; position: relative; z-index: 1; width: 48px; height: 48px; border-radius: 50%; border: 4px solid #F3F8FB; background: #FFC531; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E4A62" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"></path></svg>
+    </button>
+
+    <div style="width: 100%; box-sizing: border-box; background: #FFFFFF; border-radius: 20px; padding: 14px; display: flex; align-items: center; gap: 12px">
+      <span aria-hidden="true" style="width: 48px; height: 48px; border-radius: 50%; background: #F26B4B; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="28" height="28" viewBox="0 0 32 32"><circle cx="11" cy="13" r="2.4" fill="#FFFFFF"></circle><circle cx="21" cy="13" r="2.4" fill="#FFFFFF"></circle><path d="M10 20c3 3 9 3 12 0" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none"></path></svg></span>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+        <label for="p2" style="font-size: 12px; font-weight: 800; color: #5E7387">{{p2.label}}</label>
+        <input id="p2" value="Bruno" style="height: 44px; box-sizing: border-box; border-radius: 12px; border: 2px solid #D6E2EC; background: #FFFFFF; padding: 0 12px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 16px; color: #2E4A62; min-width: 0">
+      </div>
+      <sc-if value="{{p2.isX}}" hint-placeholder-val="{{ false }}"><svg role="img" aria-label="Plays X" width="34" height="34" viewBox="0 0 40 40"><path d="M10 10L30 30M30 10L10 30" stroke="#2F74D0" stroke-width="7" stroke-linecap="round" fill="none"></path></svg></sc-if>
+      <sc-if value="{{p2.isO}}" hint-placeholder-val="{{ true }}"><svg role="img" aria-label="Plays O" width="34" height="34" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" stroke="#0FA3A8" stroke-width="7" fill="none"></circle></svg></sc-if>
+    </div>
+  </div>
+
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-weight: 800; font-size: 14px">{{g.title}}</span>
+      <div role="radiogroup" aria-label="{{g.title}}" style="display: flex; gap: 6px; background: #FFFFFF; border: 2px solid #DCE6EE; border-radius: 16px; padding: 4px">
+        <sc-for list="{{g.options}}" as="o" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="flex: 1; height: 40px; border-radius: 12px; border: none; background: {{o.bg}}; color: {{o.ink}}; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer">{{o.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+
+  <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 18px; padding: 12px 14px">
+    <span style="flex: 1; display: flex; flex-direction: column">
+      <span style="font-weight: 800; font-size: 15px">Tabletop mode</span>
+      <span style="font-size: 12px; color: #5E7387">Flips the top player's info so you can sit face to face.</span>
+    </span>
+    <button role="switch" aria-checked="{{tableChecked}}" aria-label="Tabletop mode" onClick="{{flipTable}}" style="width: 52px; height: 30px; border-radius: 999px; border: none; background: {{tableTrack}}; position: relative; padding: 0; cursor: pointer; flex-shrink: 0">
+      <span aria-hidden="true" style="position: absolute; top: 3px; left: {{tableKnob}}; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF"></span>
+    </button>
+  </div>
+
+  <a href="F-LocalMatch.dc.html" style="margin-top: auto; height: 58px; box-sizing: border-box; border-radius: 16px; background: #FFC531; box-shadow: 0 5px 0 #D9A200; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; color: #2E4A62; text-decoration: none; display: flex; align-items: center; justify-content: center">Start</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { swapped: false, length: 1, timer: 0, tabletop: true }; }
+  renderVals() {
+    const sw = this.state.swapped;
+    const defs = [
+      ['length', 'Match length', ['1 game', 'Best of 3', 'Best of 5']],
+      ['timer', 'Time per move', ['Off', '10 s', '15 s']]
+    ];
+    const t = this.state.tabletop;
+    const side = (label, x) => ({ isX: x, isO: !x, label: label + (x ? ' · X · goes first' : ' · O') });
+    return {
+      p1: side('Player 1', !sw),
+      p2: side('Player 2', sw),
+      swap: () => this.setState({ swapped: !sw }),
+      groups: defs.map(([key, title, opts]) => ({
+        title,
+        options: opts.map((label, i) => {
+          const sel = this.state[key] === i;
+          return { label, checked: sel ? 'true' : 'false', bg: sel ? '#2F74D0' : 'transparent', ink: sel ? '#FFFFFF' : '#2E4A62', pick: () => this.setState({ [key]: i }) };
+        })
+      })),
+      tableChecked: t ? 'true' : 'false', tableTrack: t ? '#2F74D0' : '#B8C7D4', tableKnob: t ? '25px' : '3px',
+      flipTable: () => this.setState({ tabletop: !t })
+    };
+  }
+}
+</script>
+</body>
+</html>

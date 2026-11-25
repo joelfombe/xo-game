@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XO · Create room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F3F8FB; font-family: 'Nunito', system-ui, sans-serif; color: #2E4A62; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 20px">
+  <header style="display: flex; align-items: center; gap: 12px">
+    <a href="M-Home.dc.html" aria-label="Back" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 2px solid #D6E2EC; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E4A62" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 24px">Create room</h1>
+  </header>
+
+  <p style="margin: 0; font-size: 15px; color: #5E7387">Set the rules, then share the code with a friend. Only people with the code can join.</p>
+
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-weight: 800; font-size: 14px">{{g.title}}</span>
+      <div role="radiogroup" aria-label="{{g.title}}" style="display: flex; gap: 6px; background: #FFFFFF; border: 2px solid #DCE6EE; border-radius: 16px; padding: 4px">
+        <sc-for list="{{g.options}}" as="o" hint-placeholder-count="3">
+          <button role="radio" aria-checked="{{o.checked}}" onClick="{{o.pick}}" style="flex: 1; height: 44px; border-radius: 12px; border: none; background: {{o.bg}}; color: {{o.ink}}; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 15px; cursor: pointer">{{o.label}}</button>
+        </sc-for>
+      </div>
+      <span style="font-size: 13px; color: #5E7387">{{g.hint}}</span>
+    </div>
+  </sc-for>
+
+  <a href="F-Room.dc.html" style="margin-top: auto; height: 58px; box-sizing: border-box; border-radius: 16px; background: #FFC531; box-shadow: 0 5px 0 #D9A200; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; color: #2E4A62; text-decoration: none; display: flex; align-items: center; justify-content: center">Create room</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { length: 1, piece: 0, timer: 1, first: 0 }; }
+  renderVals() {
+    const defs = [
+      ['length', 'Match length', ['1 game', 'Best of 3', 'Best of 5'], 'First to win the majority takes the match.'],
+      ['piece', 'You play', ['X', 'O', 'Random'], 'Your friend gets the other piece.'],
+      ['timer', 'Time per move', ['10 s', '15 s', '30 s', 'Off'], 'Time runs out: a random move is played. Twice in a row: you lose.'],
+      ['first', 'First move', ['Coin toss', 'Alternate', 'Me'], 'Who starts each game of the match.']
+    ];
+    return {
+      groups: defs.map(([key, title, opts, hint]) => ({
+        title, hint,
+        options: opts.map((label, i) => {
+          const sel = this.state[key] === i;
+          return {
+            label, checked: sel ? 'true' : 'false',
+            bg: sel ? '#2F74D0' : 'transparent', ink: sel ? '#FFFFFF' : '#2E4A62',
+            pick: () => this.setState({ [key]: i })
+          };
+        })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
