@@ -11,6 +11,7 @@ Some in-scope mockups still show elements of deferred features. Do not implement
 - "Continue with Google", "Link Google", "Link Google to earn rating" and the Terms line under it
 - Ratings ("Rating 1180") and the Ranking tab or sidebar entry
 - Online player count on Home (`[N] online`) until the server exists
+- The "First move" group in Create room: X always moves first, so the host's piece choice already decides who starts
 
 Guests show "Guest · Unrated".
 

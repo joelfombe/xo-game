@@ -107,33 +107,35 @@ Depois (não implementar agora): login Google, tela "Almost there!" para confirm
 - Duração (1 jogo, melhor de 3 ou de 5) e tempo por jogada (Off, 10 s, 15 s), desligado por padrão.
 - **Tabletop (mobile):** a carta do jogador de cima fica girada 180°.
 - **Undo:** desfaz a última jogada; "Restart game" reinicia a partida atual.
-- "Play again" troca quem começa. Partidas locais não contam em nada.
+- "Play again" inverte as peças, então quem começa também troca. Partidas locais não contam em nada.
 
 ## Regras da partida
 
-Tabuleiro 3×3; vence quem completar uma linha, coluna ou diagonal. Tabuleiro cheio sem linha é empate. X sempre joga primeiro.
+Tabuleiro 3×3; vence quem completar uma linha, coluna ou diagonal. Tabuleiro cheio sem linha é empate. X sempre joga primeiro, como as brancas no xadrez: o que muda é quem fica com X.
 
 | Regra | Padrão | Onde muda |
 | --- | --- | --- |
 | Tempo por jogada | 15 s | Sala: 10 s, 15 s, 30 s ou Off. Local: Off, 10 s ou 15 s |
 | Tempo esgotado | O jogo faz uma jogada aleatória pelo jogador | — |
 | Dois estouros seguidos | Derrota de quem estourou | — |
-| Quem começa | Cara ou coroa | Sala: Coin toss, Alternate ou Me (anfitrião) |
-| Peça | Aleatória na quick match | Sala: anfitrião escolhe X, O ou Random |
-| Duração | 1 jogo | Sala e Local: melhor de 3 ou de 5 |
-| Desistir | Botão "Resign", conta como derrota | — |
-| Sair da partida | Conta como desistência | — |
+| Peça no 1º jogo | Aleatória na quick match | vs Bot: jogador escolhe X ou O. Sala: anfitrião escolhe X, O ou Random. Local: botão para trocar os lados |
+| Peça nos jogos seguintes | As peças se invertem a cada jogo da série e na revanche | — |
+| Duração | 1 jogo | Sala e Local: melhor de 3 ou de 5 (no máximo N jogos; ver abaixo) |
+| Desistir ("Resign") | Perde o jogo atual, com confirmação; a série segue para o próximo jogo | — |
+| Sair da partida ("Leave match") | Perde a série inteira, com confirmação. Vale para a seta de voltar, o voltar do Android, o menu "⋯", fechar o app ou não voltar em 30 s | — |
 
 - **Linha vencedora:** as três casas são destacadas no fim.
 - **Reações:** cinco frases fixas: GG, Nice!, Oops, Haha, Wow. Sem chat livre.
 - **Fim da partida:** resultado, placar (você · empates · adversário), "Rematch", "New match", "Back to home".
-- **Revanche:** os dois precisam aceitar; na revanche, quem começa se inverte.
+- **Série (melhor de 3 ou de 5):** joga no máximo N jogos e termina antes quando o resultado já está decidido (quem lidera não pode mais ser alcançado). Ao fim dos N jogos vence quem tem mais vitórias; com vitórias iguais, a série termina empatada. Empates contam como jogos disputados.
+- **Dois estouros seguidos** do mesmo jogador, no mesmo jogo, fazem ele perder esse jogo.
+- **Revanche:** os dois precisam aceitar; na revanche, as peças se invertem em relação ao último jogo.
 
 ## Salas privadas e convites
 
 Uma sala tem dois lugares: o anfitrião (cria e inicia) e um convidado. Só entra quem tem o código.
 
-1. O anfitrião define as regras (duração, peça, tempo por jogada, quem começa) e toca em "Create room".
+1. O anfitrião define as regras (duração, sua peça no 1º jogo e tempo por jogada) e toca em "Create room".
 2. A sala ganha um código de 6 caracteres alfanuméricos (exibido como `K7Q 4ZP`), com "Copy code" e "Share invite".
 3. Enquanto o segundo lugar está vazio, "Start match" fica desativado.
 4. O convidado entra digitando o código (6 campos, com "Paste code").
