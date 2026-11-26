@@ -45,6 +45,12 @@ class LocalTextsTest {
     }
 
     @Test
+    fun turnTextShowsTheSecondsLeftWithTwoDigits() {
+        assertEquals("Ana's turn · 09 s", state(secondsLeft = 9).turnText())
+        assertEquals("Ana's turn · 15 s", state(secondsLeft = 15).turnText())
+    }
+
+    @Test
     fun turnTextAnnouncesTheGameResult() {
         val win = LocalGameResult(2, Seat.FIRST, GameEndReason.LINE)
         assertEquals("Ana wins game 2!", state(turn = null, lastGame = win).turnText())
@@ -58,7 +64,6 @@ class LocalTextsTest {
         assertEquals("Your turn — pass the phone after", state().statusOf(Seat.FIRST, compact = true))
         assertEquals("Your turn", state().statusOf(Seat.FIRST, compact = false))
         assertEquals("Waiting", state().statusOf(Seat.SECOND, compact = true))
-        assertEquals("Your turn · 7 s", state(secondsLeft = 7).statusOf(Seat.FIRST, compact = true))
         val win = LocalGameResult(2, Seat.FIRST, GameEndReason.LINE)
         assertEquals("Won game 2", state(turn = null, lastGame = win).statusOf(Seat.FIRST, compact = true))
         assertEquals("Lost game 2", state(turn = null, lastGame = win).statusOf(Seat.SECOND, compact = true))

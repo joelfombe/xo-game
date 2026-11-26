@@ -25,7 +25,7 @@ internal fun LocalMatchUiState.turnText(): String {
                 else -> "${player(winner).name} wins game ${last.gameNumber}!"
             }
         }
-        turn != null -> "${player(turn).name}'s turn"
+        turn != null -> "${player(turn).name}'s turn" + (secondsLeft?.let { " · ${it.toString().padStart(2, '0')} s" } ?: "")
         else -> ""
     }
 }
@@ -47,10 +47,8 @@ internal fun LocalMatchUiState.statusOf(seat: Seat, compact: Boolean): String {
             else -> "Lost$suffix"
         }
     }
-    if (turn != seat) return "Waiting"
-    val seconds = secondsLeft
     return when {
-        seconds != null -> "Your turn · $seconds s"
+        turn != seat -> "Waiting"
         compact -> "Your turn — pass the phone after"
         else -> "Your turn"
     }

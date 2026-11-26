@@ -71,7 +71,7 @@ internal fun LocalResultPanel(
                 modifier = Modifier.fillMaxWidth().padding(top = if (wide) 8.dp else 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                PrimaryButton(text = "Play again · sides swap", onClick = actions.onPlayAgain, modifier = Modifier.fillMaxWidth())
+                PrimaryButton(text = "Play again", onClick = actions.onPlayAgain, modifier = Modifier.fillMaxWidth())
                 SecondaryButton(text = "Change players", onClick = actions.onChangePlayers, modifier = Modifier.fillMaxWidth())
             }
             LinkButton(text = "Back to home", onClick = actions.onHome)

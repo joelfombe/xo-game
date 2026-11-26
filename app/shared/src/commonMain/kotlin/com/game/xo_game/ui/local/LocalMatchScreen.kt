@@ -73,6 +73,8 @@ import com.game.xo_game.ui.components.PlayerStrip
 import com.game.xo_game.ui.components.SecondaryButton
 import com.game.xo_game.ui.components.SecondaryVariant
 import com.game.xo_game.ui.components.SquareIconButton
+import com.game.xo_game.ui.components.TimeBar
+import com.game.xo_game.ui.components.markColor
 import com.game.xo_game.ui.components.XoIcons
 import com.game.xo_game.ui.match.AsidePanel
 import com.game.xo_game.ui.match.MoveRow
@@ -294,6 +296,7 @@ private fun CompactLocalLayout(state: LocalMatchUiState, actions: LocalMatchActi
                 )
             }
             TurnText(state, large = false)
+            MoveTimeBar(state)
             LinkButton(
                 text = "Restart game",
                 onClick = actions.onRestart,
@@ -354,6 +357,16 @@ private fun TurnText(state: LocalMatchUiState, large: Boolean, modifier: Modifie
 }
 
 @Composable
+private fun MoveTimeBar(state: LocalMatchUiState) {
+    val seconds = state.secondsLeft
+    val total = state.timeLimit.seconds
+    val turn = state.turn
+    if (seconds != null && total != null && turn != null) {
+        TimeBar(secondsLeft = seconds, totalSeconds = total, color = markColor(state.player(turn).mark))
+    }
+}
+
+@Composable
 private fun WideLocalLayout(state: LocalMatchUiState, actions: LocalMatchActions, onQuit: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         WideTopBar(title = "Local match", subtitle = state.rulesSummary(), leaveText = "Quit", onLeave = onQuit)
@@ -394,6 +407,7 @@ private fun WideAside(state: LocalMatchUiState, actions: LocalMatchActions) {
     Column(Modifier.width(AsideWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         AsidePanel {
             TurnText(state, large = true, modifier = Modifier.fillMaxWidth())
+            MoveTimeBar(state)
             ScoreRow(state, fill = true)
             Text(
                 text = state.gameProgress().let { if (state.matchOver) it else "$it · keys 1–9 play a cell, Ctrl+Z undoes." },
