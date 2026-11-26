@@ -13,4 +13,4 @@ data class BotMatchRoute(val difficulty: String, val mark: String) {
 }
 
 @Serializable
-data object BotSetupRoute
+data object HomeRoute

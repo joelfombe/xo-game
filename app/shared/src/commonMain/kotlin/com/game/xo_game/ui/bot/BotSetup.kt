@@ -64,18 +64,16 @@ private const val Title = "Play vs Bot"
 @Composable
 fun BotSetupOverlay(
     visible: Boolean,
-    onDismiss: (() -> Unit)?,
+    onDismiss: () -> Unit,
     onStart: (Difficulty, Mark) -> Unit,
 ) {
     var difficulty by rememberSaveable { mutableStateOf(Difficulty.MEDIUM) }
     var mark by rememberSaveable { mutableStateOf(Mark.X) }
-    if (onDismiss != null) {
-        NavigationBackHandler(
-            state = rememberNavigationEventState(NavigationEventInfo.None),
-            isBackEnabled = visible,
-            onBackCompleted = onDismiss,
-        )
-    }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = visible,
+        onBackCompleted = onDismiss,
+    )
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= WideLayoutMinWidth
         val selection = BotSelection(
@@ -103,7 +101,7 @@ private class BotSelection(
     val onDifficulty: (Difficulty) -> Unit,
     val onMark: (Mark) -> Unit,
     val onStart: () -> Unit,
-    val onClose: (() -> Unit)?,
+    val onClose: () -> Unit,
 )
 
 private val Difficulty.description: String
@@ -230,7 +228,7 @@ private fun WideBotSetup(selection: BotSelection) {
 }
 
 @Composable
-private fun Header(onClose: (() -> Unit)?, titleSize: Int, subtitleSize: Int) {
+private fun Header(onClose: () -> Unit, titleSize: Int, subtitleSize: Int) {
     val colors = XoTheme.colors
     Row(verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
@@ -246,9 +244,7 @@ private fun Header(onClose: (() -> Unit)?, titleSize: Int, subtitleSize: Int) {
                 color = colors.textSecondary,
             )
         }
-        if (onClose != null) {
-            SquareIconButton(icon = XoIcons.Close, contentDescription = "Close", onClick = onClose, iconSize = 18.dp)
-        }
+        SquareIconButton(icon = XoIcons.Close, contentDescription = "Close", onClick = onClose, iconSize = 18.dp)
     }
 }
 

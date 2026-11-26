@@ -34,6 +34,13 @@ object XoIcons {
     val Close: ImageVector = icon("Close", stroke = listOf("M6 6l12 12M18 6L6 18"), strokeWidth = 2.6f)
     val Check: ImageVector = icon("Check", stroke = listOf("M5 12.5l4.5 4.5L19 7.5"), strokeWidth = 2.6f)
     val Trophy: ImageVector = icon("Trophy", stroke = listOf("M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z", "M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"), strokeWidth = 1.8f)
+    val Bot: ImageVector = icon("Bot", stroke = listOf("M5 9h14v10H5z", "M12 5v4M9 16h6"), fill = listOf(circle(9f, 13f, 1.1f), circle(15f, 13f, 1.1f)))
+    val TwoPlayers: ImageVector = icon(
+        "TwoPlayers",
+        stroke = listOf(circle(9f, 8f, 3f), "M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .6 3 2.4 3 5"),
+    )
+    val Plus: ImageVector = icon("Plus", stroke = listOf("M12 5v14M5 12h14"))
+    val Enter: ImageVector = icon("Enter", stroke = listOf("M10 7l5 5-5 5M15 12H3M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"))
 
     private fun circle(cx: Float, cy: Float, r: Float): String =
         "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0z"
