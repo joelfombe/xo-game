@@ -2,7 +2,6 @@ package com.game.xo_game.ui.components
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,7 +10,6 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -37,6 +36,28 @@ import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
 
 private val FocusRingWidth = 3.dp
+private val OutlineWidth = 2.dp
+
+enum class SecondaryVariant { Blue, Neutral, Danger, FilledBlue, FilledDark }
+
+private class ButtonColors(
+    val face: Color,
+    val content: Color,
+    val outline: Color?,
+    val shadow: Color,
+)
+
+@Composable
+private fun SecondaryVariant.colors(): ButtonColors {
+    val colors = XoTheme.colors
+    return when (this) {
+        SecondaryVariant.Blue -> ButtonColors(colors.surface, colors.markX, colors.markX, colors.markXShadow)
+        SecondaryVariant.Neutral -> ButtonColors(colors.surface, colors.text, colors.border, colors.borderShadow)
+        SecondaryVariant.Danger -> ButtonColors(colors.surface, colors.danger, colors.dangerOutline, colors.dangerOutlineShadow)
+        SecondaryVariant.FilledBlue -> ButtonColors(colors.markX, colors.surface, null, colors.markXShadow)
+        SecondaryVariant.FilledDark -> ButtonColors(colors.text, colors.surface, null, colors.textShadow)
+    }
+}
 
 @Composable
 fun PrimaryButton(
@@ -48,19 +69,74 @@ fun PrimaryButton(
     textStyle: TextStyle = MaterialTheme.typography.titleLarge,
 ) {
     val colors = XoTheme.colors
+    ShadowButton(
+        text = text,
+        onClick = onClick,
+        colors = ButtonColors(colors.action, colors.text, null, colors.actionShadow),
+        depth = if (height >= 52.dp) 5.dp else 4.dp,
+        modifier = modifier,
+        enabled = enabled,
+        height = height,
+        textStyle = textStyle,
+        horizontalPadding = 24.dp,
+    )
+}
+
+@Composable
+fun SecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    height: Dp = 52.dp,
+    variant: SecondaryVariant = SecondaryVariant.Blue,
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+) {
+    ShadowButton(
+        text = text,
+        onClick = onClick,
+        colors = variant.colors(),
+        depth = if (height <= 40.dp) 3.dp else 4.dp,
+        modifier = modifier,
+        enabled = enabled,
+        height = height,
+        textStyle = textStyle,
+        horizontalPadding = 20.dp,
+    )
+}
+
+@Composable
+private fun ShadowButton(
+    text: String,
+    onClick: () -> Unit,
+    colors: ButtonColors,
+    depth: Dp,
+    modifier: Modifier,
+    enabled: Boolean,
+    height: Dp,
+    textStyle: TextStyle,
+    horizontalPadding: Dp,
+) {
+    val theme = XoTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val focused by interactionSource.collectIsFocusedAsState()
-    val depth = if (height >= 52.dp) 5.dp else 4.dp
+    val focusedState by interactionSource.collectIsFocusedAsState()
+    val focused = focusedState && LocalInputModeManager.current.inputMode == InputMode.Keyboard
     val faceOffset by animateDpAsState(
-        targetValue = if (pressed && enabled) depth - 1.dp else 0.dp,
+        targetValue = if (pressed && enabled) depth else 0.dp,
         animationSpec = tween(durationMillis = 80),
     )
-    val face = if (enabled) colors.action else colors.borderSoft
-    val shadow = if (enabled) colors.actionShadow else colors.border
-    val content = if (enabled) colors.text else colors.textSecondary
+    val face = if (enabled) colors.face else theme.borderSoft
+    val content = if (enabled) colors.content else theme.textSecondary
+    val outline = when {
+        focused -> theme.text
+        !enabled -> colors.outline?.let { theme.border }
+        else -> colors.outline
+    }
+    val outlineWidth = if (focused) FocusRingWidth else OutlineWidth
 
     Box(
+        propagateMinConstraints = true,
         modifier = modifier
             .defaultMinSize(minWidth = 64.dp)
             .height(height + depth)
@@ -72,65 +148,25 @@ fun PrimaryButton(
                 onClick = onClick,
             ),
     ) {
-        Box(
-            Modifier
-                .matchParentSize()
-                .padding(top = depth)
-                .background(shadow, XoShapes.Button),
-        )
+        if (enabled) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .padding(top = depth)
+                    .background(colors.shadow, XoShapes.Button),
+            )
+        }
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(height)
+                .padding(bottom = depth)
                 .offset(y = faceOffset)
                 .background(face, XoShapes.Button)
-                .then(if (focused) Modifier.border(FocusRingWidth, colors.text, XoShapes.Button) else Modifier)
-                .padding(horizontal = 24.dp),
+                .then(if (outline != null) Modifier.border(outlineWidth, outline, XoShapes.Button) else Modifier)
+                .padding(horizontal = horizontalPadding),
             contentAlignment = Alignment.Center,
         ) {
             Text(text = text, style = textStyle, color = content, textAlign = TextAlign.Center, maxLines = 1)
         }
-    }
-}
-
-@Composable
-fun SecondaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    height: Dp = 52.dp,
-    color: Color = XoTheme.colors.markX,
-    borderColor: Color = color,
-    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
-) {
-    val colors = XoTheme.colors
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    val tint = if (enabled) color else colors.textSecondary
-    val outline = when {
-        focused -> colors.text
-        enabled -> borderColor
-        else -> colors.textSecondary.copy(alpha = 0.4f)
-    }
-    Box(
-        modifier = modifier
-            .defaultMinSize(minWidth = 64.dp)
-            .height(height)
-            .clip(XoShapes.Button)
-            .background(colors.surface)
-            .border(BorderStroke(if (focused) FocusRingWidth else 2.dp, outline), XoShapes.Button)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(color = tint),
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .padding(horizontal = 20.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text = text, style = textStyle, color = tint, textAlign = TextAlign.Center, maxLines = 1)
     }
 }
 

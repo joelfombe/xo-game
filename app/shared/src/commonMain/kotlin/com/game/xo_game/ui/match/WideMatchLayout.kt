@@ -37,6 +37,7 @@ import com.game.xo_game.ui.components.GameBoard
 import com.game.xo_game.ui.components.MarkGlyph
 import com.game.xo_game.ui.components.PlayerStrip
 import com.game.xo_game.ui.components.SecondaryButton
+import com.game.xo_game.ui.components.SecondaryVariant
 import com.game.xo_game.ui.components.XoCard
 import com.game.xo_game.ui.theme.XoTheme
 
@@ -114,8 +115,7 @@ private fun WideTopBar(state: MatchUiState, onLeave: () -> Unit) {
                 text = "Leave",
                 onClick = onLeave,
                 height = 44.dp,
-                color = colors.text,
-                borderColor = colors.border,
+                variant = SecondaryVariant.Neutral,
                 textStyle = MaterialTheme.typography.labelLarge,
             )
         }
@@ -190,8 +190,7 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit) {
             onClick = onResign,
             enabled = state.canResign,
             height = 48.dp,
-            color = colors.danger,
-            borderColor = colors.danger.copy(alpha = 0.3f),
+            variant = SecondaryVariant.Danger,
             textStyle = MaterialTheme.typography.labelLarge,
             modifier = Modifier.fillMaxWidth(),
         )

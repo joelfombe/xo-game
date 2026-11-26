@@ -61,7 +61,7 @@ fun ConfirmDialog(
                     SecondaryButton(
                         text = confirmText,
                         onClick = onConfirm,
-                        color = colors.danger,
+                        variant = SecondaryVariant.Danger,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
