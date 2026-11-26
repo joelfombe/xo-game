@@ -174,7 +174,7 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "2 players, 1 device",
+                        text = "2 players",
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                         color = colors.textSecondary,
                     )
