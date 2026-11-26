@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.match.MatchUiState
-import com.game.xo_game.match.MoveEntry
 import com.game.xo_game.match.Turn
 import com.game.xo_game.ui.components.GameBoard
 import com.game.xo_game.ui.components.MarkGlyph
@@ -57,7 +56,7 @@ internal fun WideMatchLayout(
     onResign: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        WideTopBar(state, onLeave)
+        WideTopBar(title = state.title, subtitle = state.subtitle, leaveText = "Leave", onLeave = onLeave)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val byWidth = maxWidth - AsideWidth - ColumnGap - 48.dp
             val byHeight = maxHeight - 64.dp - StripsHeight
@@ -78,7 +77,7 @@ internal fun WideMatchLayout(
 }
 
 @Composable
-private fun WideTopBar(state: MatchUiState, onLeave: () -> Unit) {
+internal fun WideTopBar(title: String, subtitle: String, leaveText: String, onLeave: () -> Unit) {
     val colors = XoTheme.colors
     Column {
         Row(
@@ -97,13 +96,13 @@ private fun WideTopBar(state: MatchUiState, onLeave: () -> Unit) {
                 MarkGlyph(mark = Mark.O, strokeWidth = 7f, modifier = Modifier.size(30.dp))
             }
             Text(
-                text = state.title,
+                text = title,
                 style = MaterialTheme.typography.titleLarge,
                 color = colors.text,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = state.subtitle,
+                text = subtitle,
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
                 color = colors.textSecondary,
                 modifier = Modifier
@@ -112,7 +111,7 @@ private fun WideTopBar(state: MatchUiState, onLeave: () -> Unit) {
             )
             Spacer(Modifier.weight(1f))
             SecondaryButton(
-                text = "Leave",
+                text = leaveText,
                 onClick = onLeave,
                 height = 44.dp,
                 variant = SecondaryVariant.Neutral,
@@ -165,7 +164,7 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit) {
         modifier = Modifier.width(AsideWidth),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Panel {
+        AsidePanel {
             TurnLabel(state, Modifier.fillMaxWidth(), large = true)
             Text(
                 text = "Tip: press keys 1–9 to play a cell.",
@@ -173,7 +172,7 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit) {
                 color = colors.textSecondary,
             )
         }
-        Panel {
+        AsidePanel {
             Text(
                 text = "Moves",
                 style = MaterialTheme.typography.titleMedium,
@@ -183,7 +182,7 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit) {
             if (state.moves.isEmpty()) {
                 Text(text = "No moves yet.", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
             }
-            state.moves.forEach { MoveRow(it, state.opponentShortName) }
+            state.moves.forEach { MoveRow(it.number, it.mark, if (it.byYou) "You" else state.opponentShortName, it.cell) }
         }
         SecondaryButton(
             text = "Resign",
@@ -198,7 +197,7 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit) {
 }
 
 @Composable
-private fun Panel(content: @Composable () -> Unit) {
+internal fun AsidePanel(content: @Composable () -> Unit) {
     XoCard(
         modifier = Modifier.fillMaxWidth(),
         shape = PanelShape,
@@ -210,20 +209,19 @@ private fun Panel(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun MoveRow(move: MoveEntry, opponent: String) {
+internal fun MoveRow(number: Int, mark: Mark, who: String, cell: Int) {
     val colors = XoTheme.colors
-    val who = if (move.byYou) "You" else opponent
     Row(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "${move.number}.",
+            text = "$number.",
             style = MaterialTheme.typography.bodyMedium,
             color = colors.textSecondary,
             modifier = Modifier.width(22.dp),
         )
-        Text(text = move.mark.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp), color = markTextColor(move.mark))
-        Text(text = "$who · cell ${move.cell + 1}", style = MaterialTheme.typography.bodyMedium, color = colors.text)
+        Text(text = mark.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp), color = markTextColor(mark))
+        Text(text = "$who · cell ${cell + 1}", style = MaterialTheme.typography.bodyMedium, color = colors.text)
     }
 }

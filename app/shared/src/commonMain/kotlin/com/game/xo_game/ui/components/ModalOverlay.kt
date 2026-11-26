@@ -3,7 +3,9 @@ package com.game.xo_game.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.game.xo_game.ui.theme.XoTheme
 
-enum class OverlayStyle { BottomSheet, CenteredDialog }
+enum class OverlayStyle { BottomSheet, CenteredDialog, FullScreen }
 
 @Composable
 fun ModalOverlay(
@@ -28,6 +30,7 @@ fun ModalOverlay(
     content: @Composable () -> Unit,
 ) {
     val sheet = style == OverlayStyle.BottomSheet
+    val page = style == OverlayStyle.FullScreen
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
             Box(
@@ -44,8 +47,16 @@ fun ModalOverlay(
         }
         AnimatedVisibility(
             visible = visible,
-            enter = if (sheet) slideInVertically { it } + fadeIn() else fadeIn(),
-            exit = if (sheet) slideOutVertically { it } + fadeOut() else fadeOut(),
+            enter = when {
+                sheet -> slideInVertically { it } + fadeIn()
+                page -> slideInHorizontally { it / 4 } + fadeIn()
+                else -> fadeIn()
+            },
+            exit = when {
+                sheet -> slideOutVertically { it } + fadeOut()
+                page -> slideOutHorizontally { it / 4 } + fadeOut()
+                else -> fadeOut()
+            },
             modifier = Modifier.align(if (sheet) Alignment.BottomCenter else Alignment.Center),
         ) {
             content()

@@ -55,6 +55,7 @@ import com.game.xo_game.ui.theme.XoTheme
 
 data class HomeActions(
     val onBot: () -> Unit,
+    val onLocal: () -> Unit,
 )
 
 private data class GameMode(
@@ -87,7 +88,7 @@ private fun gameModes(actions: HomeActions): List<GameMode> {
     val colors = XoTheme.colors
     return listOf(
         GameMode("vs Bot", "Easy · Medium · Impossible", XoIcons.Bot, colors.tealContainer, colors.tealInk, actions.onBot),
-        GameMode("Local", "2 players, 1 device", XoIcons.TwoPlayers, colors.amberContainer, colors.amberInk, null),
+        GameMode("Local", "2 players, 1 device", XoIcons.TwoPlayers, colors.amberContainer, colors.amberInk, actions.onLocal),
         GameMode("Create room", "Invite with a code", XoIcons.Plus, colors.blueContainer, colors.markX, null),
         GameMode("Join room", "Enter a 6-digit code", XoIcons.Enter, colors.dangerContainer, colors.danger, null),
     )

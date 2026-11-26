@@ -1,7 +1,6 @@
 package com.game.xo_game.ui.signin
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -27,17 +26,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -45,20 +37,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -75,7 +62,7 @@ import com.game.xo_game.ui.components.MarkGlyph
 import com.game.xo_game.ui.components.PrimaryButton
 import com.game.xo_game.ui.components.SquareIconButton
 import com.game.xo_game.ui.components.XoIcons
-import com.game.xo_game.ui.theme.XoShapes
+import com.game.xo_game.ui.components.XoTextField
 import com.game.xo_game.ui.theme.XoTheme
 
 private const val Headline = "Tic Tac Toe with the whole world"
@@ -330,43 +317,13 @@ private fun NameField(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = XoTheme.colors
-    var focused by remember { mutableStateOf(false) }
-    val borderColor = when {
-        error != null -> colors.danger
-        focused -> colors.markX
-        else -> colors.border
-    }
-    val errorText = error?.message
-    BasicTextField(
+    XoTextField(
         value = value,
         onValueChange = onValueChange,
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 17.sp, color = colors.text),
-        cursorBrush = SolidColor(colors.markX),
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Words,
-            autoCorrectEnabled = false,
-            imeAction = ImeAction.Done,
-        ),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
-        modifier = modifier
-            .heightIn(min = 52.dp)
-            .onFocusChanged { focused = it.isFocused }
-            .semantics {
-                contentDescription = "Your name"
-                if (errorText != null) error(errorText)
-            },
-        decorationBox = { inner ->
-            Box(
-                modifier = Modifier
-                    .height(52.dp)
-                    .background(colors.surface, XoShapes.Small)
-                    .border(2.dp, borderColor, XoShapes.Small)
-                    .padding(horizontal = 16.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) { inner() }
-        },
+        label = "Your name",
+        errorText = error?.message,
+        onImeAction = onDone,
+        modifier = modifier,
     )
 }
 

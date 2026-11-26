@@ -8,7 +8,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -91,6 +93,7 @@ fun SecondaryButton(
     height: Dp = 52.dp,
     variant: SecondaryVariant = SecondaryVariant.Blue,
     textStyle: TextStyle = MaterialTheme.typography.titleMedium,
+    leadingIcon: ImageVector? = null,
 ) {
     ShadowButton(
         text = text,
@@ -102,6 +105,7 @@ fun SecondaryButton(
         height = height,
         textStyle = textStyle,
         horizontalPadding = 20.dp,
+        leadingIcon = leadingIcon,
     )
 }
 
@@ -116,6 +120,7 @@ private fun ShadowButton(
     height: Dp,
     textStyle: TextStyle,
     horizontalPadding: Dp,
+    leadingIcon: ImageVector? = null,
 ) {
     val theme = XoTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
@@ -165,7 +170,15 @@ private fun ShadowButton(
                 .padding(horizontal = horizontalPadding),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text = text, style = textStyle, color = content, textAlign = TextAlign.Center, maxLines = 1)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (leadingIcon != null) {
+                    Icon(imageVector = leadingIcon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+                }
+                Text(text = text, style = textStyle, color = content, textAlign = TextAlign.Center, maxLines = 1)
+            }
         }
     }
 }

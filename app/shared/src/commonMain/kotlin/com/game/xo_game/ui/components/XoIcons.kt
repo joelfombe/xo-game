@@ -40,6 +40,8 @@ object XoIcons {
         stroke = listOf(circle(9f, 8f, 3f), "M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .6 3 2.4 3 5"),
     )
     val Plus: ImageVector = icon("Plus", stroke = listOf("M12 5v14M5 12h14"))
+    val Swap: ImageVector = icon("Swap", stroke = listOf("M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"))
+    val Undo: ImageVector = icon("Undo", stroke = listOf("M9 14L4 9l5-5", "M4 9h10a6 6 0 0 1 0 12h-3"))
     val Enter: ImageVector = icon("Enter", stroke = listOf("M10 7l5 5-5 5M15 12H3M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"))
 
     private fun circle(cx: Float, cy: Float, r: Float): String =

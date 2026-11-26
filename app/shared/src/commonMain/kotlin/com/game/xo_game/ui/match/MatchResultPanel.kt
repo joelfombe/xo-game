@@ -136,7 +136,7 @@ private fun TallyBox(state: MatchUiState, wide: Boolean) {
 }
 
 @Composable
-private fun TallyItem(value: Int, label: String, color: Color, wide: Boolean) {
+internal fun TallyItem(value: Int, label: String, color: Color, wide: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value.toString(),
