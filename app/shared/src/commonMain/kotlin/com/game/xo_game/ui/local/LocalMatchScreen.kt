@@ -262,12 +262,6 @@ private fun CompactLocalLayout(state: LocalMatchUiState, actions: LocalMatchActi
             .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        LocalStrip(
-            state = state,
-            seat = Seat.SECOND,
-            compact = true,
-            modifier = if (state.tabletop) Modifier.rotate(180f) else Modifier,
-        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             SquareIconButton(icon = XoIcons.Close, contentDescription = "Quit match", onClick = onQuit, iconSize = 18.dp)
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { ScorePill(state) }
@@ -278,6 +272,12 @@ private fun CompactLocalLayout(state: LocalMatchUiState, actions: LocalMatchActi
                 enabled = state.canUndo,
             )
         }
+        LocalStrip(
+            state = state,
+            seat = Seat.SECOND,
+            compact = true,
+            modifier = if (state.tabletop) Modifier.rotate(180f) else Modifier,
+        )
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
