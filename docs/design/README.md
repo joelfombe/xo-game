@@ -1,6 +1,6 @@
 # Design references
 
-Copies of the screens in the "XO — Core screens" canvas (https://claude.ai/artifact/LNYhd3ZmHjAKbyzexLvoHa), taken on 2026-11-25. Each file is a self-contained HTML mockup with the exact colors, sizes, spacing and copy. The canvas is the source of truth; refresh these copies when it changes.
+Copies of the screens in the "XO — Core screens" canvas (https://claude.ai/artifact/LNYhd3ZmHjAKbyzexLvoHa), taken on 2026-11-25 and refreshed on 2026-11-26 (solid shadows on secondary buttons). Each file is a self-contained HTML mockup with the exact colors, sizes, spacing and copy. The canvas is the source of truth; refresh these copies when it changes.
 
 Only screens in scope for the 7 December delivery are copied. Google sign-in, profile confirmation, ranking, out-of-match invites and the "M3 test" variants are left out (see "Fica para depois" in `docs/SPEC.md`).
 

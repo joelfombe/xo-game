@@ -57,6 +57,7 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 | Peça X | `#2F74D0` (azul) |
 | Peça O | `#0FA3A8` (turquesa); texto turquesa sobre branco usar `#0B8A8E` |
 | Ação principal | `#FFC531`, sombra sólida `#D9A200` (offset y 4–5 px) |
+| Ações secundárias | Também com sombra sólida sem desfoque, 4 px abaixo (3 px em botões com altura ≤ 40 px), num tom mais escuro da cor do botão: contorno ou fundo azul `#2F74D0` → `#1F5AA8`; contorno cinza `#D6E2EC` → `#C9D6E1`; contorno vermelho `#F3C6BA` → `#E8B2A4`; fundo escuro `#2E4A62` → `#1B2E3F`. Sem sombra: links de texto, botões só de ícone, seletores, chips de reação e botões desativados |
 | Texto | `#2E4A62`; texto secundário `#5E7387` |
 | Fundo | `#F3F8FB`; superfícies `#FFFFFF`; bordas `#D6E2EC` / `#DCE6EE` |
 | Erro / perigo | `#B4432A`, fundo `#FDE6E0` |
