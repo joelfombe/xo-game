@@ -174,14 +174,14 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "2 players, 1 device · works offline",
+                        text = "2 players, 1 device",
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                         color = colors.textSecondary,
                     )
                 }
             }
             Box(contentAlignment = Alignment.Center) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
                     PlayerCard(form, first = true, wide = false)
                     PlayerCard(form, first = false, wide = false)
                 }
@@ -284,17 +284,22 @@ private fun PlayerCard(form: LocalSetupForm, first: Boolean, wide: Boolean, modi
     val playsX = form.player1PlaysX == first
     val number = if (first) 1 else 2
     val label = "Player $number · " + if (playsX) "X · goes first" else "O"
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .background(if (wide) colors.background else colors.surface, RoundedCornerShape(if (wide) 22.dp else 20.dp))
             .padding(if (wide) 16.dp else 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Avatar(color = colors.avatars[if (first) LocalPlayers.PLAYER_1_AVATAR else LocalPlayers.PLAYER_2_AVATAR], size = 48.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = label, style = MaterialTheme.typography.labelSmall, color = colors.textSecondary, maxLines = 1)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.textSecondary,
+            maxLines = 1,
+            modifier = Modifier.padding(start = AvatarSize + RowGap),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RowGap)) {
+            Avatar(color = colors.avatars[if (first) LocalPlayers.PLAYER_1_AVATAR else LocalPlayers.PLAYER_2_AVATAR], size = AvatarSize)
             XoTextField(
                 value = if (first) form.player1 else form.player2,
                 onValueChange = if (first) form.onPlayer1 else form.onPlayer2,
@@ -303,25 +308,28 @@ private fun PlayerCard(form: LocalSetupForm, first: Boolean, wide: Boolean, modi
                 height = 44.dp,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
                 imeAction = if (first) ImeAction.Next else ImeAction.Done,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
+            )
+            MarkGlyph(
+                mark = if (playsX) Mark.X else Mark.O,
+                strokeWidth = 7f,
+                modifier = Modifier
+                    .size(34.dp)
+                    .semantics { contentDescription = if (playsX) "Plays X" else "Plays O" },
             )
         }
-        MarkGlyph(
-            mark = if (playsX) Mark.X else Mark.O,
-            strokeWidth = 7f,
-            modifier = Modifier
-                .size(34.dp)
-                .semantics { contentDescription = if (playsX) "Plays X" else "Plays O" },
-        )
     }
 }
+
+private val AvatarSize = 48.dp
+private val RowGap = 12.dp
 
 @Composable
 private fun SwapButton(onClick: () -> Unit, ring: Boolean) {
     val colors = XoTheme.colors
     Box(
         modifier = Modifier
-            .size(if (ring) 56.dp else 48.dp)
+            .size(48.dp)
             .then(if (ring) Modifier.background(colors.background, CircleShape).padding(4.dp) else Modifier)
             .clip(CircleShape)
             .background(colors.action)
