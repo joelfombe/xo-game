@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -185,7 +186,7 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
                     PlayerCard(form, first = true, wide = false)
                     PlayerCard(form, first = false, wide = false)
                 }
-                SwapButton(form.onSwap, ring = true)
+                SwapButton(form.onSwap, compact = true)
             }
             OptionGroup(
                 title = "Match",
@@ -233,7 +234,7 @@ private fun WideLocalSetup(form: LocalSetupForm) {
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "2 players, 1 computer. Take turns at the mouse or keyboard.",
+                        text = "2 players",
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                         color = colors.textSecondary,
                     )
@@ -242,7 +243,7 @@ private fun WideLocalSetup(form: LocalSetupForm) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PlayerCard(form, first = true, wide = true, modifier = Modifier.weight(1f))
-                SwapButton(form.onSwap, ring = false)
+                SwapButton(form.onSwap, compact = false)
                 PlayerCard(form, first = false, wide = true, modifier = Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -325,19 +326,24 @@ private val AvatarSize = 48.dp
 private val RowGap = 12.dp
 
 @Composable
-private fun SwapButton(onClick: () -> Unit, ring: Boolean) {
+private fun SwapButton(onClick: () -> Unit, compact: Boolean) {
     val colors = XoTheme.colors
     Box(
         modifier = Modifier
             .size(48.dp)
-            .then(if (ring) Modifier.background(colors.background, CircleShape).padding(4.dp) else Modifier)
+            .then(if (compact) Modifier.background(colors.background, CircleShape).padding(4.dp) else Modifier)
             .clip(CircleShape)
             .background(colors.action)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = "Swap X and O" },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(imageVector = XoIcons.Swap, contentDescription = null, tint = colors.text, modifier = Modifier.size(22.dp))
+        Icon(
+            imageVector = XoIcons.Swap,
+            contentDescription = null,
+            tint = colors.text,
+            modifier = Modifier.size(22.dp).rotate(if (compact) 0f else 90f),
+        )
     }
 }
 
