@@ -121,48 +121,56 @@ private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>) {
 
 @Composable
 private fun WideHome(profile: PlayerProfile, modes: List<GameMode>) {
-    val colors = XoTheme.colors
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .verticalScroll(rememberScrollState()),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Column(
+    Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        Sidebar(profile)
+        Box(
             modifier = Modifier
-                .widthIn(max = WideContentMaxWidth)
-                .fillMaxWidth()
-                .padding(horizontal = 40.dp, vertical = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(28.dp),
+                .weight(1f)
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = "Hey, ${profile.shortName}! Ready for a round?",
-                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 36.sp),
-                    color = colors.text,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    text = "Pick a mode. Every online match is cross-platform.",
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),
-                    color = colors.textSecondary,
-                )
-            }
-            QuickMatchHero(
-                titleStyle = MaterialTheme.typography.displayMedium.copy(fontSize = 42.sp),
-                body = "We'll find you an opponent in seconds — on Android or the web.",
-                bodyStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
-                bodyMaxWidth = 380.dp,
-                padding = 34.dp,
-                shape = RoundedCornerShape(28.dp),
-                buttonHeight = 56.dp,
-                decorationScale = 1.7f,
+            WideHomeContent(profile, modes)
+        }
+    }
+}
+
+@Composable
+private fun WideHomeContent(profile: PlayerProfile, modes: List<GameMode>) {
+    val colors = XoTheme.colors
+    Column(
+        modifier = Modifier
+            .widthIn(max = WideContentMaxWidth)
+            .fillMaxWidth()
+            .padding(horizontal = 40.dp, vertical = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(28.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "Hey, ${profile.shortName}! Ready for a round?",
+                style = MaterialTheme.typography.displaySmall.copy(fontSize = 36.sp),
+                color = colors.text,
+                modifier = Modifier.semantics { heading() },
             )
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val columns = ((maxWidth + ModeGridGap) / (ModeCardMinWidth + ModeGridGap)).toInt().coerceIn(2, 4)
-                ModeGrid(modes, columns = columns, gap = ModeGridGap, wide = true)
-            }
+            Text(
+                text = "Pick a mode. Every online match is cross-platform.",
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),
+                color = colors.textSecondary,
+            )
+        }
+        QuickMatchHero(
+            titleStyle = MaterialTheme.typography.displayMedium.copy(fontSize = 42.sp),
+            body = "We'll find you an opponent in seconds — on Android or the web.",
+            bodyStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
+            bodyMaxWidth = 380.dp,
+            padding = 34.dp,
+            shape = RoundedCornerShape(28.dp),
+            buttonHeight = 56.dp,
+            decorationScale = 1.7f,
+        )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = ((maxWidth + ModeGridGap) / (ModeCardMinWidth + ModeGridGap)).toInt().coerceIn(2, 4)
+            ModeGrid(modes, columns = columns, gap = ModeGridGap, wide = true)
         }
     }
 }
