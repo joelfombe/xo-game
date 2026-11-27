@@ -111,12 +111,6 @@ private val Difficulty.description: String
         Difficulty.IMPOSSIBLE -> "Never loses. Can you force a draw?"
     }
 
-private val Mark.note: String
-    get() = when (this) {
-        Mark.X -> "X · goes first"
-        Mark.O -> "O · goes second"
-    }
-
 @Composable
 private fun CompactBotSetup(selection: BotSelection) {
     val colors = XoTheme.colors
@@ -145,22 +139,19 @@ private fun CompactBotSetup(selection: BotSelection) {
                 CompactLevelOption(level, selected = level == selection.difficulty) { selection.onDifficulty(level) }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = "You play", style = MaterialTheme.typography.labelMedium, color = colors.text)
-            Row(
-                modifier = Modifier.selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Mark.entries.forEach { mark ->
-                    PieceOption(
-                        mark = mark,
-                        selected = mark == selection.mark,
-                        onClick = { selection.onMark(mark) },
-                        height = 60.dp,
-                        glyphSize = 30.dp,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
+        Row(
+            modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Mark.entries.forEach { mark ->
+                PieceOption(
+                    mark = mark,
+                    selected = mark == selection.mark,
+                    onClick = { selection.onMark(mark) },
+                    height = 60.dp,
+                    glyphSize = 30.dp,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
         PrimaryButton(
@@ -204,7 +195,6 @@ private fun WideBotSetup(selection: BotSelection) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(text = "You play", style = MaterialTheme.typography.labelLarge, color = colors.text)
                 Row(
                     modifier = Modifier.selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -216,7 +206,7 @@ private fun WideBotSetup(selection: BotSelection) {
                             onClick = { selection.onMark(mark) },
                             height = 54.dp,
                             glyphSize = 26.dp,
-                            horizontalPadding = 18.dp,
+                            modifier = Modifier.width(88.dp),
                         )
                     }
                 }
@@ -333,18 +323,14 @@ private fun PieceOption(
     height: Dp,
     glyphSize: Dp,
     modifier: Modifier = Modifier,
-    horizontalPadding: Dp = 0.dp,
 ) {
-    Row(
+    Box(
         modifier = modifier
             .height(height)
             .then(optionModifier(selected, RoundedCornerShape(16.dp), onClick))
-            .semantics { contentDescription = "Play as ${mark.name}" }
-            .padding(horizontal = horizontalPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+            .semantics { contentDescription = "Play as ${mark.name}" },
+        contentAlignment = Alignment.Center,
     ) {
         MarkGlyph(mark = mark, strokeWidth = 7f, modifier = Modifier.size(glyphSize))
-        Text(text = mark.note, style = MaterialTheme.typography.labelMedium, color = XoTheme.colors.text)
     }
 }
