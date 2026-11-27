@@ -18,6 +18,7 @@ import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.navigation.BotMatchRoute
 import com.game.xo_game.navigation.HomeRoute
 import com.game.xo_game.navigation.LocalMatchRoute
+import com.game.xo_game.navigation.PlatformNavigationEffect
 import com.game.xo_game.profile.ProfileStore
 import com.game.xo_game.profile.SettingsProfileStore
 import com.game.xo_game.ui.home.HomeDestination
@@ -45,6 +46,7 @@ private const val HomeOverlayKey = "homeOverlay"
 @Composable
 private fun AppNavHost(profile: PlayerProfile) {
     val navController = rememberNavController()
+    PlatformNavigationEffect(navController)
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
