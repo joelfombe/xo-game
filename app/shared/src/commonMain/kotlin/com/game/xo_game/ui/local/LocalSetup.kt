@@ -188,7 +188,7 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
                 SwapButton(form.onSwap, ring = true)
             }
             OptionGroup(
-                title = "Match length",
+                title = "Match",
                 options = SeriesLength.entries,
                 selected = form.length,
                 label = { it.label },
@@ -196,7 +196,7 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
                 wide = false,
             )
             OptionGroup(
-                title = "Time per move",
+                title = "Time",
                 options = MoveTimeLimit.LOCAL_OPTIONS,
                 selected = form.timeLimit,
                 label = { it.label },
@@ -247,7 +247,7 @@ private fun WideLocalSetup(form: LocalSetupForm) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 OptionGroup(
-                    title = "Match length",
+                    title = "Match",
                     options = SeriesLength.entries,
                     selected = form.length,
                     label = { it.label },
@@ -256,7 +256,7 @@ private fun WideLocalSetup(form: LocalSetupForm) {
                     modifier = Modifier.weight(1f),
                 )
                 OptionGroup(
-                    title = "Time per move",
+                    title = "Time",
                     options = MoveTimeLimit.LOCAL_OPTIONS,
                     selected = form.timeLimit,
                     label = { it.label },
@@ -283,7 +283,7 @@ private fun PlayerCard(form: LocalSetupForm, first: Boolean, wide: Boolean, modi
     val colors = XoTheme.colors
     val playsX = form.player1PlaysX == first
     val number = if (first) 1 else 2
-    val label = "Player $number · " + if (playsX) "X · goes first" else "O"
+    val label = "Player $number · " + if (playsX) "X" else "O"
     Column(
         modifier = modifier
             .fillMaxWidth()
