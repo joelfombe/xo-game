@@ -296,11 +296,11 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 
 ### 26–28 nov · Interface offline
 - [x] Tema: cores, Fredoka e Nunito, componentes (botões, cartões, tabuleiro)
-- [ ] Telas: Sign in (convidado), Home, partida, fim de partida
-- [ ] vs Bot: dificuldade e peça
-- [ ] Local: nomes, trocar lados, desfazer, tabletop no mobile
-- [ ] Layout web com barra lateral e atalhos 1–9
-- [ ] **Marco: jogo completo offline no Android e na web**
+- [x] Telas: Sign in (convidado), Home, partida, fim de partida
+- [x] vs Bot: dificuldade e peça
+- [x] Local: nomes, trocar lados, desfazer, tabletop no mobile
+- [x] Layout web com barra lateral e atalhos 1–9
+- [x] **Marco: jogo completo offline no Android e na web**
 
 ### 29 nov–2 dez · Online
 - [ ] Servidor Ktor com WebSocket e as mensagens do protocolo
