@@ -28,7 +28,18 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.1.0"
+    }
+    val releaseStoreFile = providers.gradleProperty("xo.release.storeFile").orNull
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = providers.gradleProperty("xo.release.storePassword").get()
+                keyAlias = providers.gradleProperty("xo.release.keyAlias").get()
+                keyPassword = providers.gradleProperty("xo.release.keyPassword").get()
+            }
+        }
     }
     packaging {
         resources {
@@ -37,6 +48,7 @@ android {
     }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
