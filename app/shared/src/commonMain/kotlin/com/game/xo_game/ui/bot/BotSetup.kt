@@ -120,16 +120,10 @@ private fun CompactBotSetup(selection: BotSelection) {
             .background(colors.surface, XoShapes.Sheet)
             .windowInsetsPadding(WindowInsets.navigationBars)
             .verticalScroll(rememberScrollState())
-            .padding(start = 22.dp, end = 22.dp, top = 12.dp, bottom = 26.dp)
+            .padding(start = 22.dp, end = 22.dp, top = 35.dp, bottom = 26.dp)
             .semantics { paneTitle = Title },
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Box(
-            Modifier
-                .align(Alignment.CenterHorizontally)
-                .size(width = 40.dp, height = 5.dp)
-                .background(colors.border, RoundedCornerShape(3.dp)),
-        )
         Header(selection.onClose, titleSize = 26, subtitleSize = 14)
         Column(
             modifier = Modifier.selectableGroup().semantics { contentDescription = "Difficulty" },
