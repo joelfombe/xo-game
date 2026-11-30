@@ -5,6 +5,7 @@ import com.game.xo_game.match.Outcome
 
 sealed interface GameCue {
     data class Move(val mark: Mark, val byYou: Boolean) : GameCue
+    data object Tick : GameCue
     data object LowTime : GameCue
     data class GameOver(val outcome: Outcome) : GameCue
     data object RematchOffer : GameCue

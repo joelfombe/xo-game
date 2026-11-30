@@ -3,6 +3,7 @@ package com.game.xo_game
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,11 @@ import com.game.xo_game.navigation.LocalMatchRoute
 import com.game.xo_game.navigation.PlatformNavigationEffect
 import com.game.xo_game.profile.ProfileStore
 import com.game.xo_game.profile.SettingsProfileStore
+import com.game.xo_game.settings.Preferences
+import com.game.xo_game.settings.SettingsPreferences
+import com.game.xo_game.ui.feedback.LocalSoundEnabled
+import com.game.xo_game.ui.feedback.LocalSoundPlayer
+import com.game.xo_game.ui.feedback.rememberPlatformSoundPlayer
 import com.game.xo_game.ui.home.HomeDestination
 import com.game.xo_game.ui.home.HomeOverlay
 import com.game.xo_game.ui.local.LocalMatchDestination
@@ -29,14 +35,23 @@ import com.game.xo_game.ui.signin.SignInDestination
 import com.game.xo_game.ui.theme.XoTheme
 
 @Composable
-fun App(profileStore: ProfileStore = remember { SettingsProfileStore() }) {
+fun App(
+    profileStore: ProfileStore = remember { SettingsProfileStore() },
+    preferences: Preferences = remember { SettingsPreferences() },
+) {
     XoTheme {
         var profile by remember { mutableStateOf(profileStore.load()) }
-        val current = profile
-        if (current == null) {
-            SignInDestination(store = profileStore, onSignedIn = { profile = it })
-        } else {
-            AppNavHost(current)
+        var soundEnabled by remember { mutableStateOf(preferences.soundEnabled) }
+        CompositionLocalProvider(
+            LocalSoundPlayer provides rememberPlatformSoundPlayer(),
+            LocalSoundEnabled provides soundEnabled,
+        ) {
+            val current = profile
+            if (current == null) {
+                SignInDestination(store = profileStore, onSignedIn = { profile = it })
+            } else {
+                AppNavHost(current)
+            }
         }
     }
 }

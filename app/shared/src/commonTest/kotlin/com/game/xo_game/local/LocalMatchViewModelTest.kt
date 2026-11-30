@@ -207,6 +207,15 @@ class LocalMatchViewModelTest {
     }
 
     @Test
+    fun theLastSecondsTick() = runTest(dispatcher) {
+        val viewModel = viewModel(timeLimit = MoveTimeLimit.TEN_SECONDS)
+        val events = collectEvents(viewModel)
+        advanceTimeBy(7.seconds)
+        runCurrent()
+        assertEquals(listOf(GameCue.LowTime, GameCue.Tick, GameCue.Tick), events)
+    }
+
+    @Test
     fun aTimeoutPlaysARandomMoveForThePlayer() = runTest(dispatcher) {
         val viewModel = viewModel(timeLimit = MoveTimeLimit.TEN_SECONDS)
         val events = collectEvents(viewModel)

@@ -119,7 +119,10 @@ class LocalMatchViewModel(
                 return
             }
             secondsLeft = left
-            if (left == MoveTimeLimit.LOW_TIME_SECONDS) _cues.trySend(GameCue.LowTime)
+            when {
+                left == MoveTimeLimit.LOW_TIME_SECONDS -> _cues.trySend(GameCue.LowTime)
+                left < MoveTimeLimit.LOW_TIME_SECONDS -> _cues.trySend(GameCue.Tick)
+            }
             publish()
         }
     }
