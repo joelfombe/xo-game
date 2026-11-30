@@ -1,5 +1,7 @@
 package com.game.xo_game.ui.local
 
+import com.game.xo_game.ui.ShortScreenBoardSize
+import com.game.xo_game.ui.ShortScreenMaxHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -187,6 +189,7 @@ fun LocalMatchScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(XoTheme.colors.surface, XoShapes.Sheet)
+                        .verticalScroll(rememberScrollState())
                         .windowInsetsPadding(WindowInsets.navigationBars)
                         .padding(PaddingValues(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 26.dp)),
                 )
@@ -251,11 +254,17 @@ private fun LocalStrip(state: LocalMatchUiState, seat: Seat, compact: Boolean, m
 }
 
 @Composable
-private fun CompactLocalLayout(state: LocalMatchUiState, actions: LocalMatchActions, onQuit: () -> Unit) {
+private fun CompactLocalLayout(
+    state: LocalMatchUiState,
+    actions: LocalMatchActions,
+    onQuit: () -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val colors = XoTheme.colors
+    val short = maxHeight < ShortScreenMaxHeight
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .then(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -277,15 +286,15 @@ private fun CompactLocalLayout(state: LocalMatchUiState, actions: LocalMatchActi
             modifier = if (state.tabletop) Modifier.rotate(180f) else Modifier,
         )
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = if (short) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             BoxWithConstraints(
-                modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                modifier = (if (short) Modifier else Modifier.weight(1f, fill = false)).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                val side = if (maxWidth < maxHeight) maxWidth else maxHeight
+                val side = if (short) ShortScreenBoardSize else if (maxWidth < maxHeight) maxWidth else maxHeight
                 GameBoard(
                     cells = state.cells,
                     onCellClick = actions.onCell.takeIf { state.turn != null },

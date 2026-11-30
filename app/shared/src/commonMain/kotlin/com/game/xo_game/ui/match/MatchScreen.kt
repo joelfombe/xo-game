@@ -1,5 +1,7 @@
 package com.game.xo_game.ui.match
 
+import com.game.xo_game.ui.ShortScreenBoardSize
+import com.game.xo_game.ui.ShortScreenMaxHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -215,10 +217,12 @@ private fun CompactMatchLayout(
     onCell: (Int) -> Unit,
     onLeave: () -> Unit,
     onResign: () -> Unit,
-) {
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val short = maxHeight < ShortScreenMaxHeight
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .then(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -234,14 +238,14 @@ private fun CompactMatchLayout(
         )
         TurnLabel(state, Modifier.fillMaxWidth())
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = if (short) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             BoxWithConstraints(
-                modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                modifier = (if (short) Modifier else Modifier.weight(1f, fill = false)).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                val side = if (maxWidth < maxHeight) maxWidth else maxHeight
+                val side = if (short) ShortScreenBoardSize else if (maxWidth < maxHeight) maxWidth else maxHeight
                 GameBoard(
                     cells = state.cells,
                     onCellClick = onCell.takeIf { state.turn == Turn.YOU },
@@ -354,6 +358,7 @@ private fun CompactResultSheet(state: MatchUiState, result: MatchResult, actions
         modifier = Modifier
             .fillMaxWidth()
             .background(XoTheme.colors.surface, XoShapes.Sheet)
+            .verticalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(PaddingValues(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp)),
     )
