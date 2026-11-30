@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -69,6 +70,7 @@ import com.game.xo_game.ui.components.GameBoard
 import com.game.xo_game.ui.components.LinkButton
 import com.game.xo_game.ui.components.ModalOverlay
 import com.game.xo_game.ui.components.OverlayStyle
+import com.game.xo_game.ui.components.ResultPeekBar
 import com.game.xo_game.ui.components.PlayerStrip
 import com.game.xo_game.ui.components.SecondaryButton
 import com.game.xo_game.ui.components.SecondaryVariant
@@ -142,15 +144,27 @@ fun LocalMatchScreen(
     ) {
         val wide = maxWidth >= WideLayoutMinWidth
         val showResult = resultVisible && state.matchOver
-        if (wide) {
-            WideLocalLayout(state, actions, onQuit = requestQuit)
-        } else {
-            CompactLocalLayout(state, actions, onQuit = requestQuit)
+        var collapsed by rememberSaveable(state.matchOver) { mutableStateOf(false) }
+        when {
+            wide -> WideLocalLayout(state, actions, onQuit = requestQuit)
+            showResult && collapsed -> Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) {
+                    CompactLocalLayout(state, actions, onQuit = requestQuit)
+                }
+                ResultPeekBar(
+                    title = state.resultTitle(),
+                    titleColor = state.matchWinner?.let { markTextColor(state.player(it).mark) } ?: XoTheme.colors.text,
+                    onExpand = { collapsed = false },
+                )
+            }
+            else -> CompactLocalLayout(state, actions, onQuit = requestQuit)
         }
         ModalOverlay(
-            visible = showResult,
+            visible = showResult && (wide || !collapsed),
             style = if (wide) OverlayStyle.CenteredDialog else OverlayStyle.BottomSheet,
             scrimAlpha = 0.3f,
+            onDismiss = if (wide) null else ({ collapsed = true }),
+            dismissLabel = "Hide result",
         ) {
             if (wide) {
                 Box(Modifier.padding(24.dp)) {

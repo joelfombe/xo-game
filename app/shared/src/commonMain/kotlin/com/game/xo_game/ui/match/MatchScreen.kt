@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -62,6 +63,7 @@ import com.game.xo_game.ui.components.GameBoard
 import com.game.xo_game.ui.components.LinkButton
 import com.game.xo_game.ui.components.ModalOverlay
 import com.game.xo_game.ui.components.OverlayStyle
+import com.game.xo_game.ui.components.ResultPeekBar
 import com.game.xo_game.ui.components.PlayerStrip
 import com.game.xo_game.ui.components.SquareIconButton
 import com.game.xo_game.ui.components.XoIcons
@@ -141,12 +143,28 @@ fun MatchScreen(
                 panelResult?.let { WideResultDialog(state, it, actions) }
             }
         } else {
-            if (panelResult == null) {
-                CompactMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
-            } else {
-                CompactEndBackdrop(state)
+            var collapsed by rememberSaveable(result) { mutableStateOf(false) }
+            when {
+                panelResult == null -> CompactMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
+                collapsed -> Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) {
+                        CompactMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
+                    }
+                    ResultPeekBar(
+                        title = resultTitle(panelResult.outcome),
+                        titleColor = resultColor(panelResult.outcome, state.you.mark),
+                        onExpand = { collapsed = false },
+                    )
+                }
+                else -> CompactEndBackdrop(state)
             }
-            ModalOverlay(visible = panelResult != null, style = OverlayStyle.BottomSheet, scrimAlpha = 0.28f) {
+            ModalOverlay(
+                visible = panelResult != null && !collapsed,
+                style = OverlayStyle.BottomSheet,
+                scrimAlpha = 0.28f,
+                onDismiss = { collapsed = true },
+                dismissLabel = "Hide result",
+            ) {
                 panelResult?.let { CompactResultSheet(state, it, actions) }
             }
         }
