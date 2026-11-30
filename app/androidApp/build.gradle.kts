@@ -10,6 +10,13 @@ kotlin {
         jvmTarget = JvmTarget.JVM_11
     }
 }
+
+val appVersion = "0.1.0"
+
+base {
+    archivesName = "xo-$appVersion"
+}
+
 dependencies {
     implementation(project(":app:shared"))
 
@@ -29,7 +36,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = appVersion
     }
     val releaseStoreFile = providers.gradleProperty("xo.release.storeFile").orNull
     signingConfigs {
