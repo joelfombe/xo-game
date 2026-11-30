@@ -38,7 +38,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -47,7 +46,6 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -62,7 +60,6 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.game.xo_game.core.series.GameEndReason
 import com.game.xo_game.core.series.Seat
-import com.game.xo_game.local.LocalMatchEvent
 import com.game.xo_game.local.LocalMatchUiState
 import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.components.ConfirmDialog
@@ -87,6 +84,8 @@ import com.game.xo_game.ui.match.markTextColor
 import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
 import kotlinx.coroutines.delay
+import com.game.xo_game.feedback.GameCue
+import com.game.xo_game.ui.feedback.GameFeedback
 import kotlinx.coroutines.flow.Flow
 
 data class LocalMatchActions(
@@ -107,10 +106,10 @@ private val MinBoardWidth = 280.dp
 @Composable
 fun LocalMatchScreen(
     state: LocalMatchUiState,
-    events: Flow<LocalMatchEvent>,
+    cues: Flow<GameCue>,
     actions: LocalMatchActions,
 ) {
-    LocalMatchHaptics(events)
+    GameFeedback(cues)
     var confirmQuit by rememberSaveable { mutableStateOf(false) }
     var resultVisible by remember { mutableStateOf(false) }
     val lineWin = state.lastGame?.reason == GameEndReason.LINE
@@ -235,21 +234,6 @@ private fun Key.digit(): Int? = when (this) {
     else -> null
 }
 
-@Composable
-private fun LocalMatchHaptics(events: Flow<LocalMatchEvent>) {
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(events, haptics) {
-        events.collect { event ->
-            when (event) {
-                LocalMatchEvent.Moved -> haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                LocalMatchEvent.LowTime -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                is LocalMatchEvent.GameFinished -> if (event.winner != null) {
-                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun LocalStrip(state: LocalMatchUiState, seat: Seat, compact: Boolean, modifier: Modifier = Modifier) {

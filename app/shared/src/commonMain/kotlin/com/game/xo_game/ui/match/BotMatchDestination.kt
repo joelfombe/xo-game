@@ -33,5 +33,5 @@ fun BotMatchDestination(
             onHome = onExit,
         )
     }
-    MatchScreen(state = state, events = viewModel.events, actions = actions)
+    MatchScreen(state = state, cues = viewModel.cues, actions = actions)
 }

@@ -1,5 +1,6 @@
 package com.game.xo_game.match
 
+import com.game.xo_game.feedback.GameCue
 import com.game.xo_game.core.bot.Bot
 import com.game.xo_game.core.bot.Difficulty
 import com.game.xo_game.core.engine.Mark
@@ -63,10 +64,10 @@ class BotMatchViewModelTest {
         BotMatchViewModel(profile, difficulty, mark, Random(7), thinkTime, bot)
     }
 
-    private fun TestScope.collectEvents(viewModel: BotMatchViewModel): MutableList<MatchEvent> {
-        val events = mutableListOf<MatchEvent>()
+    private fun TestScope.collectEvents(viewModel: BotMatchViewModel): MutableList<GameCue> {
+        val events = mutableListOf<GameCue>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.events.collect { events += it }
+            viewModel.cues.collect { events += it }
         }
         return events
     }
@@ -114,9 +115,10 @@ class BotMatchViewModelTest {
         viewModel.play(0)
         assertEquals(Mark.X, viewModel.state.value.cells[0])
         assertEquals(Turn.OPPONENT, viewModel.state.value.turn)
-        assertEquals(listOf<MatchEvent>(MatchEvent.YouMoved), events)
+        assertEquals(listOf<GameCue>(GameCue.Move(Mark.X, byYou = true)), events)
         advanceUntilIdle()
         assertEquals(Mark.O, viewModel.state.value.cells[4])
+        assertEquals(GameCue.Move(Mark.O, byYou = false), events.last())
         assertEquals(
             listOf(MoveEntry(1, Mark.X, 0, byYou = true), MoveEntry(2, Mark.O, 4, byYou = false)),
             viewModel.state.value.moves,
@@ -137,8 +139,8 @@ class BotMatchViewModelTest {
         assertEquals(Turn.NONE, state.turn)
         assertEquals(Tally(you = 1, draws = 0, opponent = 0), state.tally)
         assertEquals(false, state.canResign)
-        assertEquals(MatchEvent.Finished(Outcome.WIN), events.last())
-        assertEquals(1, events.count { it is MatchEvent.Finished })
+        assertEquals(GameCue.GameOver(Outcome.WIN), events.last())
+        assertEquals(1, events.count { it is GameCue.GameOver })
     }
 
     @Test
@@ -152,7 +154,7 @@ class BotMatchViewModelTest {
         val state = viewModel.state.value
         assertEquals(MatchResult(Outcome.LOSS, ResultReason.Line(WinLine.TOP_ROW)), state.result)
         assertEquals(Tally(you = 0, draws = 0, opponent = 1), state.tally)
-        assertEquals(MatchEvent.Finished(Outcome.LOSS), events.last())
+        assertEquals(GameCue.GameOver(Outcome.LOSS), events.last())
     }
 
     @Test
@@ -190,7 +192,7 @@ class BotMatchViewModelTest {
         val state = viewModel.state.value
         assertEquals(MatchResult(Outcome.LOSS, ResultReason.Resignation), state.result)
         assertEquals(1, state.cells.count { it != null })
-        assertEquals(MatchEvent.Finished(Outcome.LOSS), events.last())
+        assertEquals(GameCue.GameOver(Outcome.LOSS), events.last())
     }
 
     @Test

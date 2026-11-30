@@ -26,5 +26,5 @@ fun LocalMatchDestination(
             onHome = onHome,
         )
     }
-    LocalMatchScreen(state = state, events = viewModel.events, actions = actions)
+    LocalMatchScreen(state = state, cues = viewModel.cues, actions = actions)
 }

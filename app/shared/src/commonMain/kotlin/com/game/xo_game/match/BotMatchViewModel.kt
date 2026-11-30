@@ -13,6 +13,7 @@ import com.game.xo_game.core.series.Series
 import com.game.xo_game.core.series.SeriesLength
 import com.game.xo_game.core.series.SeriesResult
 import com.game.xo_game.core.series.SeriesStatus
+import com.game.xo_game.feedback.GameCue
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -45,8 +46,8 @@ class BotMatchViewModel(
     private val _state = MutableStateFlow(render())
     val state: StateFlow<MatchUiState> = _state.asStateFlow()
 
-    private val _events = Channel<MatchEvent>(Channel.BUFFERED)
-    val events: Flow<MatchEvent> = _events.receiveAsFlow()
+    private val _cues = Channel<GameCue>(Channel.BUFFERED)
+    val cues: Flow<GameCue> = _cues.receiveAsFlow()
 
     init {
         scheduleBotIfNeeded()
@@ -55,7 +56,7 @@ class BotMatchViewModel(
     fun play(cell: Int) {
         if (series.turnSeat != YOU) return
         val next = series.play(YOU, cell) as? SeriesResult.Accepted ?: return
-        _events.trySend(MatchEvent.YouMoved)
+        _cues.trySend(GameCue.Move(series.markOf(YOU), byYou = true))
         apply(next.series)
     }
 
@@ -88,7 +89,7 @@ class BotMatchViewModel(
         val result = rendered.result
         if (wasPlaying && result != null) {
             botJob?.cancel()
-            _events.trySend(MatchEvent.Finished(result.outcome))
+            _cues.trySend(GameCue.GameOver(result.outcome))
         }
         scheduleBotIfNeeded()
     }
@@ -102,6 +103,7 @@ class BotMatchViewModel(
             val cell = bot.chooseMove(current.game)
             val next = current.play(BOT, cell) as? SeriesResult.Accepted ?: return@launch
             botJob = null
+            _cues.trySend(GameCue.Move(current.markOf(BOT), byYou = false))
             apply(next.series)
         }
     }

@@ -37,13 +37,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -52,10 +50,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.game.xo_game.match.MatchEvent
 import com.game.xo_game.match.MatchResult
 import com.game.xo_game.match.MatchUiState
-import com.game.xo_game.match.Outcome
 import com.game.xo_game.match.ResultReason
 import com.game.xo_game.match.Turn
 import com.game.xo_game.ui.components.ConfirmDialog
@@ -71,6 +67,8 @@ import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
 import kotlinx.coroutines.delay
+import com.game.xo_game.feedback.GameCue
+import com.game.xo_game.ui.feedback.GameFeedback
 import kotlinx.coroutines.flow.Flow
 
 data class MatchActions(
@@ -90,11 +88,11 @@ private const val OtherRevealMillis = 250L
 @Composable
 fun MatchScreen(
     state: MatchUiState,
-    events: Flow<MatchEvent>,
+    cues: Flow<GameCue>,
     actions: MatchActions,
     modifier: Modifier = Modifier,
 ) {
-    MatchHaptics(events)
+    GameFeedback(cues)
     var confirmation by rememberSaveable { mutableStateOf<Confirmation?>(null) }
     val result = state.result
     var resultVisible by remember { mutableStateOf(false) }
@@ -197,22 +195,6 @@ fun MatchScreen(
     }
 }
 
-@Composable
-private fun MatchHaptics(events: Flow<MatchEvent>) {
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(events, haptics) {
-        events.collect { event ->
-            when (event) {
-                MatchEvent.YouMoved -> haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                is MatchEvent.Finished -> when (event.outcome) {
-                    Outcome.WIN -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                    Outcome.LOSS -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
-                    Outcome.DRAW -> Unit
-                }
-            }
-        }
-    }
-}
 
 private fun Key.digit(): Int? = when (this) {
     Key.One, Key.NumPad1 -> 1

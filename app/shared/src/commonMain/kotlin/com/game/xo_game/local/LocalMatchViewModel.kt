@@ -8,6 +8,8 @@ import com.game.xo_game.core.series.Seat
 import com.game.xo_game.core.series.Series
 import com.game.xo_game.core.series.SeriesResult
 import com.game.xo_game.core.series.SeriesStatus
+import com.game.xo_game.feedback.GameCue
+import com.game.xo_game.match.Outcome
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -39,8 +41,8 @@ class LocalMatchViewModel(
     private val _state = MutableStateFlow(render())
     val state: StateFlow<LocalMatchUiState> = _state.asStateFlow()
 
-    private val _events = Channel<LocalMatchEvent>(Channel.BUFFERED)
-    val events: Flow<LocalMatchEvent> = _events.receiveAsFlow()
+    private val _cues = Channel<GameCue>(Channel.BUFFERED)
+    val cues: Flow<GameCue> = _cues.receiveAsFlow()
 
     init {
         startTurn()
@@ -49,7 +51,7 @@ class LocalMatchViewModel(
     fun play(cell: Int) {
         val seat = series.turnSeat ?: return
         val next = series.play(seat, cell) as? SeriesResult.Accepted ?: return
-        _events.trySend(LocalMatchEvent.Moved)
+        _cues.trySend(GameCue.Move(series.markOf(seat), byYou = true))
         advance(next.series)
     }
 
@@ -90,7 +92,7 @@ class LocalMatchViewModel(
     private fun finishGame(winner: Seat?) {
         stopTimer()
         publish()
-        _events.trySend(LocalMatchEvent.GameFinished(winner))
+        _cues.trySend(GameCue.GameOver(if (winner == null) Outcome.DRAW else Outcome.WIN))
     }
 
     private fun startTurn() {
@@ -112,11 +114,12 @@ class LocalMatchViewModel(
                 secondsLeft = 0
                 val next = series.timeout(random) as? SeriesResult.Accepted ?: return
                 timerJob = null
+                _cues.trySend(GameCue.Move(series.markOf(checkNotNull(series.turnSeat)), byYou = false))
                 advance(next.series)
                 return
             }
             secondsLeft = left
-            if (left == MoveTimeLimit.LOW_TIME_SECONDS) _events.trySend(LocalMatchEvent.LowTime)
+            if (left == MoveTimeLimit.LOW_TIME_SECONDS) _cues.trySend(GameCue.LowTime)
             publish()
         }
     }

@@ -56,8 +56,3 @@ data class MatchUiState(
 ) {
     val isOver: Boolean get() = result != null
 }
-
-sealed interface MatchEvent {
-    data object YouMoved : MatchEvent
-    data class Finished(val outcome: Outcome) : MatchEvent
-}
