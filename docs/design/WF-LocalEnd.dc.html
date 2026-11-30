@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XO · Local match end (web)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; min-height: 900px; background: #F3F8FB; font-family: 'Nunito', system-ui, sans-serif; color: #2E4A62">
+  <dc-import name="WF-LocalMatch" ended="{{ true }}" hint-size="100%,900px"></dc-import>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(46, 74, 98, 0.32)"></div>
+
+  <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box">
+    <section role="dialog" aria-label="Match result" style="position: relative; overflow: hidden; width: 100%; max-width: 480px; box-sizing: border-box; background: #FFFFFF; border-radius: 32px; padding: 36px 32px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; box-shadow: 0 24px 60px rgba(46, 74, 98, 0.25)">
+      <div aria-hidden="true" style="position: absolute; top: 22px; left: 40px; width: 10px; height: 18px; border-radius: 3px; background: #FFC531; transform: rotate(-20deg)"></div>
+      <div aria-hidden="true" style="position: absolute; top: 56px; left: 92px; width: 8px; height: 8px; border-radius: 50%; background: #0FA3A8"></div>
+      <div aria-hidden="true" style="position: absolute; top: 28px; right: 56px; width: 10px; height: 18px; border-radius: 3px; background: #F26B4B; transform: rotate(25deg)"></div>
+      <div aria-hidden="true" style="position: absolute; top: 78px; right: 104px; width: 9px; height: 9px; border-radius: 50%; background: #2F74D0"></div>
+
+      <svg role="img" aria-label="Trophy" width="68" height="68" viewBox="0 0 24 24" fill="#FFE9A8" stroke="#D9A200" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path><path d="M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3" fill="none"></path></svg>
+      <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 40px; line-height: 1.05; color: #2F74D0; text-align: center">Ana wins the match!</h2>
+      <p style="margin: 0; font-size: 16px; color: #5E7387; font-weight: 700">Best of 3 · 2 games to 0</p>
+
+      <div style="width: 100%; display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap">
+        <a href="WF-LocalMatch.dc.html" style="flex: 1 1 180px; height: 56px; box-sizing: border-box; border-radius: 16px; background: #FFC531; box-shadow: 0 5px 0 #D9A200; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 19px; color: #2E4A62; text-decoration: none">Play again · sides swap</a>
+        <a href="WF-LocalSetup.dc.html" style="flex: 1 1 160px; height: 56px; box-sizing: border-box; border-radius: 16px; border: 2px solid #2F74D0; box-shadow: 0 4px 0 #1F5AA8; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px; color: #2F74D0; text-decoration: none">Change players</a>
+      </div>
+      <a href="W-Home.dc.html" style="font-weight: 800; font-size: 15px; padding: 8px; color: #2F74D0; text-decoration: none">Back to home</a>
+      <p style="margin: 0; font-size: 13px; color: #5E7387; text-align: center">Local games don't count toward rating or ranking.</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

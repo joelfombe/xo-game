@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XO · Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F3F8FB; font-family: 'Nunito', system-ui, sans-serif; color: #2E4A62; display: flex; flex-direction: column">
+  <div style="flex: 1; min-height: 0; padding: 20px 20px 0; display: flex; flex-direction: column; gap: 14px">
+    <header style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 26px">Profile</h1>
+      <a href="F-Settings.dc.html" aria-label="Settings" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 2px solid #D6E2EC; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E4A62" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
+      </a>
+    </header>
+
+    <div style="display: flex; align-items: center; gap: 16px">
+      <span aria-hidden="true" style="width: 76px; height: 76px; border-radius: 50%; background: #2F74D0; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="44" height="44" viewBox="0 0 32 32"><circle cx="11" cy="13" r="2.4" fill="#FFFFFF"></circle><circle cx="21" cy="13" r="2.4" fill="#FFFFFF"></circle><path d="M10 20c3 3 9 3 12 0" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none"></path></svg></span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 24px">Fox#4821</span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap">
+          <span style="font-size: 12px; font-weight: 800; color: #5E4A00; background: #FFE9A8; padding: 3px 9px; border-radius: 999px">Guest</span>
+          <span style="font-size: 12px; font-weight: 800; color: #46607A; background: #EAF0F5; padding: 3px 9px; border-radius: 999px">Unrated</span>
+        </div>
+      </div>
+      <button aria-label="Edit name and avatar" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid #D6E2EC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E4A62" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>
+      </button>
+    </div>
+
+    <section style="background: #FFF6DA; border: 2px solid #FFE08A; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 17px">Save your progress</span>
+        <span style="font-size: 13px; color: #5C5030">Link Google to keep your stats on any device and get ranked.</span>
+      </div>
+      <a href="F-Google.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; background: #2E4A62; box-shadow: 0 4px 0 #1B2E3F; color: #FFFFFF; display: flex; align-items: center; font-weight: 800; font-size: 14px; text-decoration: none; white-space: nowrap">Link Google</a>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border-radius: 16px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+          <span style="font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 24px; color: {{s.color}}">{{s.value}}</span>
+          <span style="font-size: 12px; font-weight: 800; color: #5E7387">{{s.label}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 800">
+        <span>Win rate 50%</span>
+        <span style="color: #5E7387">Best streak 4 · Current 2</span>
+      </div>
+      <div role="img" aria-label="12 wins, 5 draws, 7 losses" style="display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px">
+        <span style="flex: 12; background: #2F74D0"></span>
+        <span style="flex: 5; background: #B8C7D4"></span>
+        <span style="flex: 7; background: #F26B4B"></span>
+      </div>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 18px">Match history</h2>
+      <sc-for list="{{history}}" as="r" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 16px; padding: 9px 14px">
+          <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: {{r.color}}; flex-shrink: 0"></span>
+          <span style="flex: 1; display: flex; flex-direction: column">
+            <span style="font-weight: 800; font-size: 15px">vs {{r.name}}</span>
+            <span style="font-size: 12px; color: #5E7387">{{r.meta}}</span>
+          </span>
+          <span style="font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: {{r.badgeBg}}; color: {{r.badgeInk}}">{{r.result}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <nav aria-label="Main" style="background: #FFFFFF; border-top: 2px solid #E4ECF2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 8px 14px">
+    <a href="M-Home.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #5E7387; font-weight: 800; font-size: 12px; padding: 6px 0">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"></path></svg>Play</a>
+    <a href="F-Ranking.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #5E7387; font-weight: 800; font-size: 12px; padding: 6px 0">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"></path></svg>Ranking</a>
+    <a href="F-Profile.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #2F74D0; font-weight: 800; font-size: 12px; padding: 6px 0">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>Profile</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      stats: [
+        { label: 'Games', value: '24', color: '#2E4A62' },
+        { label: 'Wins', value: '12', color: '#2F74D0' },
+        { label: 'Draws', value: '5', color: '#5E7387' },
+        { label: 'Losses', value: '7', color: '#C24E33' }
+      ],
+      history: [
+        { name: 'Lion#2210', meta: 'Quick match · Web · 2 min ago', result: 'Win', color: '#F26B4B', badgeBg: '#DDF5E7', badgeInk: '#1C6B3F' },
+        { name: 'Bot · Medium', meta: 'vs Bot · Today', result: 'Draw', color: '#8B6CEF', badgeBg: '#EAF0F5', badgeInk: '#46607A' },
+        { name: 'Owl#7731', meta: 'Private room · Android · Yesterday', result: 'Loss', color: '#0FA3A8', badgeBg: '#FDE6E0', badgeInk: '#9A3A24' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

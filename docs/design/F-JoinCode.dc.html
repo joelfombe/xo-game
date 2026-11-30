@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XO · Join room</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #F3F8FB; font-family: 'Nunito', system-ui, sans-serif; color: #2E4A62; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 22px">
+  <header style="display: flex; align-items: center; gap: 12px">
+    <a href="M-Home.dc.html" aria-label="Back" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 2px solid #D6E2EC; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E4A62" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 24px">Join room</h1>
+  </header>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px">
+    <span aria-hidden="true" style="width: 80px; height: 80px; border-radius: 24px; background: #FDE6E0; display: flex; align-items: center; justify-content: center">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B4432A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7l5 5-5 5M15 12H3M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"></path></svg>
+    </span>
+    <p style="margin: 0; font-size: 16px; color: #5E7387; text-align: center; max-width: 280px">Enter the 6-character code your friend shared.</p>
+  </div>
+
+  <fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+    <legend style="font-weight: 800; font-size: 14px; margin-bottom: 8px">Room code</legend>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{boxes}}" as="b" hint-placeholder-count="6">
+        <input aria-label="{{b.label}}" maxlength="1" value="{{b.v}}" style="width: 100%; height: 60px; box-sizing: border-box; border-radius: 14px; border: 2px solid {{b.border}}; background: #FFFFFF; text-align: center; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 26px; color: #2E4A62; text-transform: uppercase">
+      </sc-for>
+    </div>
+    <sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+      <span role="alert" style="font-size: 14px; font-weight: 800; color: #B4432A">Room not found, or it's already full. Check the code and try again.</span>
+    </sc-if>
+    <button style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 12px; border: 2px solid #D6E2EC; background: #FFFFFF; box-shadow: 0 3px 0 #C9D6E1; display: flex; align-items: center; gap: 8px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; color: #2E4A62; cursor: pointer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E4A62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"></rect><path d="M9 4V3h6v1"></path></svg>Paste code</button>
+  </fieldset>
+
+  <div style="display: flex; gap: 12px; background: #FFFFFF; border-radius: 18px; padding: 14px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F74D0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>
+    <span style="font-size: 14px; color: #5E7387">Got an invite link? Just open it — the app or the website takes you straight to the room.</span>
+  </div>
+
+  <a href="F-RoomGuest.dc.html" style="margin-top: auto; height: 58px; box-sizing: border-box; border-radius: 16px; background: #FFC531; box-shadow: 0 5px 0 #D9A200; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 20px; color: #2E4A62; text-decoration: none; display: flex; align-items: center; justify-content: center">Join room</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"error":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const error = this.props.error ?? false;
+    const code = ['K', '7', 'Q', '4', 'Z', ''];
+    return {
+      error,
+      boxes: code.map((v, i) => ({
+        v, label: 'Character ' + (i + 1),
+        border: error ? '#D0553A' : (v ? '#B8C7D4' : '#2F74D0')
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

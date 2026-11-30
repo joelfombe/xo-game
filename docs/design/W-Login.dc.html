@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XO · Sign in (web)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; background: #F3F8FB; font-family: 'Nunito', system-ui, sans-serif; color: #2E4A62; display: flex; flex-wrap: wrap">
+
+  <section style="flex: 1 1 560px; min-width: 0; position: relative; overflow: hidden; background: #2F74D0; color: #FFFFFF; padding: 56px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 40px">
+    <svg aria-hidden="true" width="260" height="260" viewBox="0 0 40 40" style="position: absolute; right: -80px; top: -70px; opacity: 0.12"><circle cx="20" cy="20" r="12" stroke="#FFFFFF" stroke-width="7" fill="none"></circle></svg>
+    <svg aria-hidden="true" width="180" height="180" viewBox="0 0 40 40" style="position: absolute; left: -50px; bottom: -40px; opacity: 0.12"><path d="M10 10L30 30M30 10L10 30" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" fill="none"></path></svg>
+
+    <div role="img" aria-label="XO logo" style="display: flex; align-items: center; gap: 2px">
+      <svg width="48" height="48" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 10L30 30M30 10L10 30" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" fill="none"></path></svg>
+      <svg width="48" height="48" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" stroke="#FFC531" stroke-width="7" fill="none"></circle></svg>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px; max-width: 520px; position: relative">
+      <h1 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 56px; line-height: 1.05">Tic Tac Toe with the whole world</h1>
+      <p style="margin: 0; font-size: 19px; line-height: 1.5">Quick matches, private rooms and a bot that never sleeps. Your friends can join from Android or the web.</p>
+    </div>
+
+    <div aria-hidden="true" style="width: 300px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: rgba(255,255,255,0.18); padding: 8px; border-radius: 26px; transform: rotate(-4deg); position: relative">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="9">
+        <div style="aspect-ratio: 1; border-radius: 18px; background: #FFFFFF; display: flex; align-items: center; justify-content: center">
+          <sc-if value="{{c.isX}}" hint-placeholder-val="{{ false }}"><svg width="58" height="58" viewBox="0 0 40 40"><path d="M10 10L30 30M30 10L10 30" stroke="#2F74D0" stroke-width="6.5" stroke-linecap="round" fill="none"></path></svg></sc-if>
+          <sc-if value="{{c.isO}}" hint-placeholder-val="{{ false }}"><svg width="58" height="58" viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" stroke="#0FA3A8" stroke-width="6.5" fill="none"></circle></svg></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="flex: 1 1 440px; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 48px 24px; box-sizing: border-box">
+    <div style="width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h2 style="margin: 0; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 34px">Ready to play?</h2>
+        <p style="margin: 0; font-size: 16px; color: #5E7387">Sign in to keep your stats, or jump right in.</p>
+      </div>
+
+      <a href="WF-Google.dc.html" style="height: 56px; box-sizing: border-box; text-decoration: none; border-radius: 16px; border: 2px solid #D6E2EC; background: #FFFFFF; box-shadow: 0 4px 0 #C9D6E1; display: flex; align-items: center; justify-content: center; gap: 12px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 17px; color: #2E4A62">
+        <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 50%; background: #EAF1F7; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 16px; color: #2F74D0">G</span>
+        Continue with Google
+      </a>
+
+      <div style="display: flex; align-items: center; gap: 12px; color: #5E7387; font-size: 14px; font-weight: 700">
+        <div style="flex: 1; height: 2px; background: #DCE6EE"></div>
+        or play as a guest
+        <div style="flex: 1; height: 2px; background: #DCE6EE"></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <label for="w-guest-name" style="font-weight: 800; font-size: 14px">Your name</label>
+        <div style="display: flex; gap: 10px">
+          <input id="w-guest-name" value="Fox#4821" style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border-radius: 14px; border: 2px solid #2F74D0; background: #FFFFFF; padding: 0 16px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 17px; color: #2E4A62">
+          <button aria-label="Random name" style="width: 52px; height: 52px; border-radius: 14px; border: 2px solid #D6E2EC; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E4A62" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.2" fill="#2E4A62"></circle><circle cx="15.5" cy="15.5" r="1.2" fill="#2E4A62"></circle><circle cx="12" cy="12" r="1.2" fill="#2E4A62"></circle></svg>
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span style="font-weight: 800; font-size: 14px">Pick an avatar</span>
+        <div style="display: flex; gap: 14px; flex-wrap: wrap">
+          <sc-for list="{{avatars}}" as="a" hint-placeholder-count="5">
+            <button aria-label="{{a.label}}" onClick="{{a.pick}}" style="width: 56px; height: 56px; border-radius: 50%; padding: 0; background: {{a.color}}; border: none; box-shadow: {{a.ring}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+              <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="13" r="2.4" fill="#FFFFFF"></circle><circle cx="21" cy="13" r="2.4" fill="#FFFFFF"></circle><path d="M10 20c3 3 9 3 12 0" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none"></path></svg>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+
+      <a href="W-Home.dc.html" style="height: 58px; box-sizing: border-box; text-decoration: none; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: #FFC531; box-shadow: 0 5px 0 #D9A200; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 21px; color: #2E4A62; margin-top: 6px">Let's play</a>
+      <p style="margin: 0; font-size: 13px; color: #5E7387; line-height: 1.4">Guests can link a Google account later and keep their progress. <a href="#" style="color: #2F74D0">Terms</a></p>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 0 }; }
+  renderVals() {
+    const board = ['x','','o','','x','o','','','x'];
+    const colors = [['#2F74D0','Blue'],['#0FA3A8','Teal'],['#F2B200','Yellow'],['#F26B4B','Coral'],['#8B6CEF','Purple']];
+    return {
+      cells: board.map((v) => ({ isX: v === 'x', isO: v === 'o' })),
+      avatars: colors.map(([c, n], i) => ({
+        color: c,
+        label: n + ' avatar',
+        ring: this.state.picked === i ? '0 0 0 3px #F3F8FB, 0 0 0 6px #2E4A62' : 'none',
+        pick: () => this.setState({ picked: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

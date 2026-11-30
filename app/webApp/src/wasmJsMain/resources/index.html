@@ -3,18 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>xo-game</title>
+    <meta name="theme-color" content="#F3F8FB">
+    <title>XO</title>
     <link type="text/css" rel="stylesheet" href="styles.css">
 </head>
-<body style="text-align: center; align-content: center">
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 50 50" role="presentation">
-    <circle cx="25" cy="25" r="20" stroke="#ccc" stroke-width="4" fill="none"/>
-    <circle cx="25" cy="25" r="20" stroke="#333" stroke-width="4" fill="none" stroke-linecap="round"
-            stroke-dasharray="90 125">
-        <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"
-                          repeatCount="indefinite"/>
-    </circle>
-</svg>
-<script type="application/javascript" src="webApp.js"></script>
+<body>
+<div id="loading" role="presentation">
+    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 50 50">
+        <circle cx="25" cy="25" r="20" stroke="#D6E2EC" stroke-width="4" fill="none"/>
+        <circle cx="25" cy="25" r="20" stroke="#2F74D0" stroke-width="4" fill="none" stroke-linecap="round"
+                stroke-dasharray="90 125">
+            <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"
+                              repeatCount="indefinite"/>
+        </circle>
+    </svg>
+</div>
+<main id="unsupported" hidden>
+    <section>
+        <svg width="72" height="36" viewBox="0 0 80 40" aria-hidden="true">
+            <path d="M10 10L30 30M30 10L10 30" stroke="#2F74D0" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="60" cy="20" r="12" stroke="#0FA3A8" stroke-width="7" fill="none"/>
+        </svg>
+        <h1>XO can't run in this browser</h1>
+        <p id="unsupported-reason"></p>
+        <p>Try a recent version of Chrome, Firefox, Edge or Safari.</p>
+    </section>
+</main>
+<div id="app"></div>
+<script>
+    (function () {
+        function hasWebGl2() {
+            try {
+                return !!document.createElement("canvas").getContext("webgl2");
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function hasWasmGc() {
+            try {
+                return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        var reason = null;
+        if (typeof WebAssembly !== "object" || !hasWasmGc()) {
+            reason = "It needs WebAssembly with garbage collection, which this browser doesn't support.";
+        } else if (!hasWebGl2()) {
+            reason = "It needs WebGL 2 to draw the game. Check that hardware acceleration is turned on in your browser settings.";
+        }
+        if (reason) {
+            document.getElementById("loading").remove();
+            document.getElementById("unsupported-reason").textContent = reason;
+            document.getElementById("unsupported").hidden = false;
+            return;
+        }
+        var script = document.createElement("script");
+        script.src = "webApp.js";
+        document.body.appendChild(script);
+    })();
+</script>
 </body>
 </html>

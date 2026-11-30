@@ -37,6 +37,17 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 | Ações rápidas | Telas e bottom sheets | Modais sobre a Home |
 | Extras | Vibração, compartilhamento nativo, modo tabletop no Local | Teclas 1–9, Ctrl+Z no Local |
 
+**Vibração (Android):** curta e só onde informa algo, inspirada no chess.com, que vibra nas jogadas e no aviso de tempo baixo, mas não nos botões. Usa o `LocalHapticFeedback` do Compose, que respeita a configuração de vibração do aparelho; na web não faz nada. Não há opção própria em Settings nesta entrega.
+
+| Evento | Vibração |
+| --- | --- |
+| Sua jogada no tabuleiro | Toque leve, no momento do toque |
+| Jogada do adversário (online e bot) | Nenhuma |
+| Tempo da jogada entra nos últimos 5 s | Um pulso |
+| Fim da partida | Vitória: confirmação; derrota: rejeição; empate: nenhuma |
+| Notificação de revanche chega | Um pulso |
+| Botões e navegação | Nenhuma |
+
 **Cross-play:** web × mobile, mobile × mobile e web × web. Um ícone de plataforma (celular ou computador) aparece ao lado do nome do adversário.
 
 **Visual (tema claro):**
@@ -46,6 +57,7 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 | Peça X | `#2F74D0` (azul) |
 | Peça O | `#0FA3A8` (turquesa); texto turquesa sobre branco usar `#0B8A8E` |
 | Ação principal | `#FFC531`, sombra sólida `#D9A200` (offset y 4–5 px) |
+| Ações secundárias | Também com sombra sólida sem desfoque, 4 px abaixo (3 px em botões com altura ≤ 40 px), num tom mais escuro da cor do botão: contorno ou fundo azul `#2F74D0` → `#1F5AA8`; contorno cinza `#D6E2EC` → `#C9D6E1`; contorno vermelho `#F3C6BA` → `#E8B2A4`; fundo escuro `#2E4A62` → `#1B2E3F`. Sem sombra: links de texto, botões só de ícone, seletores, chips de reação e botões desativados |
 | Texto | `#2E4A62`; texto secundário `#5E7387` |
 | Fundo | `#F3F8FB`; superfícies `#FFFFFF`; bordas `#D6E2EC` / `#DCE6EE` |
 | Erro / perigo | `#B4432A`, fundo `#FDE6E0` |
@@ -96,33 +108,35 @@ Depois (não implementar agora): login Google, tela "Almost there!" para confirm
 - Duração (1 jogo, melhor de 3 ou de 5) e tempo por jogada (Off, 10 s, 15 s), desligado por padrão.
 - **Tabletop (mobile):** a carta do jogador de cima fica girada 180°.
 - **Undo:** desfaz a última jogada; "Restart game" reinicia a partida atual.
-- "Play again" troca quem começa. Partidas locais não contam em nada.
+- "Play again" inverte as peças, então quem começa também troca. Partidas locais não contam em nada.
 
 ## Regras da partida
 
-Tabuleiro 3×3; vence quem completar uma linha, coluna ou diagonal. Tabuleiro cheio sem linha é empate. X sempre joga primeiro.
+Tabuleiro 3×3; vence quem completar uma linha, coluna ou diagonal. Tabuleiro cheio sem linha é empate. X sempre joga primeiro, como as brancas no xadrez: o que muda é quem fica com X.
 
 | Regra | Padrão | Onde muda |
 | --- | --- | --- |
 | Tempo por jogada | 15 s | Sala: 10 s, 15 s, 30 s ou Off. Local: Off, 10 s ou 15 s |
 | Tempo esgotado | O jogo faz uma jogada aleatória pelo jogador | — |
 | Dois estouros seguidos | Derrota de quem estourou | — |
-| Quem começa | Cara ou coroa | Sala: Coin toss, Alternate ou Me (anfitrião) |
-| Peça | Aleatória na quick match | Sala: anfitrião escolhe X, O ou Random |
-| Duração | 1 jogo | Sala e Local: melhor de 3 ou de 5 |
-| Desistir | Botão "Resign", conta como derrota | — |
-| Sair da partida | Conta como desistência | — |
+| Peça no 1º jogo | Aleatória na quick match | vs Bot: jogador escolhe X ou O. Sala: anfitrião escolhe X, O ou Random. Local: botão para trocar os lados |
+| Peça nos jogos seguintes | As peças se invertem a cada jogo da série e na revanche | — |
+| Duração | 1 jogo | Sala e Local: melhor de 3 ou de 5 (no máximo N jogos; ver abaixo) |
+| Desistir ("Resign") | Perde o jogo atual, com confirmação; a série segue para o próximo jogo | — |
+| Sair da partida ("Leave match") | Perde a série inteira, com confirmação. Vale para a seta de voltar, o voltar do Android, o menu "⋯", fechar o app ou não voltar em 30 s | — |
 
 - **Linha vencedora:** as três casas são destacadas no fim.
 - **Reações:** cinco frases fixas: GG, Nice!, Oops, Haha, Wow. Sem chat livre.
 - **Fim da partida:** resultado, placar (você · empates · adversário), "Rematch", "New match", "Back to home".
-- **Revanche:** os dois precisam aceitar; na revanche, quem começa se inverte.
+- **Série (melhor de 3 ou de 5):** joga no máximo N jogos e termina antes quando o resultado já está decidido (quem lidera não pode mais ser alcançado). Ao fim dos N jogos vence quem tem mais vitórias; com vitórias iguais, a série termina empatada. Empates contam como jogos disputados.
+- **Dois estouros seguidos** do mesmo jogador, no mesmo jogo, fazem ele perder esse jogo.
+- **Revanche:** os dois precisam aceitar; na revanche, as peças se invertem em relação ao último jogo.
 
 ## Salas privadas e convites
 
 Uma sala tem dois lugares: o anfitrião (cria e inicia) e um convidado. Só entra quem tem o código.
 
-1. O anfitrião define as regras (duração, peça, tempo por jogada, quem começa) e toca em "Create room".
+1. O anfitrião define as regras (duração, sua peça no 1º jogo e tempo por jogada) e toca em "Create room".
 2. A sala ganha um código de 6 caracteres alfanuméricos (exibido como `K7Q 4ZP`), com "Copy code" e "Share invite".
 3. Enquanto o segundo lugar está vazio, "Start match" fica desativado.
 4. O convidado entra digitando o código (6 campos, com "Paste code").
@@ -281,12 +295,12 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 - [x] Testes do motor e do bot (o Impossible nunca perde)
 
 ### 26–28 nov · Interface offline
-- [ ] Tema: cores, Fredoka e Nunito, componentes (botões, cartões, tabuleiro)
-- [ ] Telas: Sign in (convidado), Home, partida, fim de partida
-- [ ] vs Bot: dificuldade e peça
-- [ ] Local: nomes, trocar lados, desfazer, tabletop no mobile
-- [ ] Layout web com barra lateral e atalhos 1–9
-- [ ] **Marco: jogo completo offline no Android e na web**
+- [x] Tema: cores, Fredoka e Nunito, componentes (botões, cartões, tabuleiro)
+- [x] Telas: Sign in (convidado), Home, partida, fim de partida
+- [x] vs Bot: dificuldade e peça
+- [x] Local: nomes, trocar lados, desfazer, tabletop no mobile
+- [x] Layout web com barra lateral e atalhos 1–9
+- [x] **Marco: jogo completo offline no Android e na web**
 
 ### 29 nov–2 dez · Online
 - [ ] Servidor Ktor com WebSocket e as mensagens do protocolo
