@@ -62,6 +62,7 @@ import com.game.xo_game.ui.components.Avatar
 import com.game.xo_game.ui.components.MarkGlyph
 import com.game.xo_game.ui.components.ModalOverlay
 import com.game.xo_game.ui.components.OverlayStyle
+import com.game.xo_game.ui.components.XoSwitch
 import com.game.xo_game.ui.components.PrimaryButton
 import com.game.xo_game.ui.components.SquareIconButton
 import com.game.xo_game.ui.components.XoIcons
@@ -414,24 +415,7 @@ private fun TabletopRow(checked: Boolean, onChange: (Boolean) -> Unit) {
                 color = colors.textSecondary,
             )
         }
-        SwitchTrack(checked)
-    }
-}
-
-@Composable
-private fun SwitchTrack(checked: Boolean, width: Dp = 52.dp) {
-    val colors = XoTheme.colors
-    Box(
-        modifier = Modifier
-            .size(width = width, height = 30.dp)
-            .background(if (checked) colors.markX else colors.radioOutline, XoShapes.Pill),
-    ) {
-        Box(
-            Modifier
-                .offset(x = if (checked) width - 27.dp else 3.dp, y = 3.dp)
-                .size(24.dp)
-                .background(colors.surface, CircleShape),
-        )
+        XoSwitch(checked)
     }
 }
 

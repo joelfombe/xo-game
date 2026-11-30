@@ -1,5 +1,7 @@
 package com.game.xo_game.local
 
+import com.game.xo_game.feedback.GameCue
+import com.game.xo_game.match.Outcome
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.series.GameEndReason
 import com.game.xo_game.core.series.MoveTimeLimit
@@ -54,10 +56,10 @@ class LocalMatchViewModelTest {
         nextGameDelay = nextGameDelay,
     )
 
-    private fun TestScope.collectEvents(viewModel: LocalMatchViewModel): MutableList<LocalMatchEvent> {
-        val events = mutableListOf<LocalMatchEvent>()
+    private fun TestScope.collectEvents(viewModel: LocalMatchViewModel): MutableList<GameCue> {
+        val events = mutableListOf<GameCue>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.events.collect { events += it }
+            viewModel.cues.collect { events += it }
         }
         return events
     }
@@ -95,7 +97,7 @@ class LocalMatchViewModelTest {
         assertEquals(listOf(Seat.FIRST, Seat.SECOND), state.moves.map { it.seat })
         assertEquals(Mark.X, state.cells[4])
         assertEquals(Mark.O, state.cells[0])
-        assertEquals(listOf<LocalMatchEvent>(LocalMatchEvent.Moved, LocalMatchEvent.Moved), events)
+        assertEquals(listOf<GameCue>(GameCue.Move(Mark.X, byYou = true), GameCue.Move(Mark.O, byYou = true)), events)
     }
 
     @Test
@@ -119,7 +121,7 @@ class LocalMatchViewModelTest {
         assertEquals(setOf(0, 1, 2), state.winningCells)
         assertEquals(LocalGameResult(1, Seat.FIRST, GameEndReason.LINE), state.lastGame)
         assertNull(state.turn)
-        assertEquals(LocalMatchEvent.GameFinished(Seat.FIRST), events.last())
+        assertEquals(GameCue.GameOver(Outcome.WIN), events.last())
     }
 
     @Test
@@ -201,7 +203,26 @@ class LocalMatchViewModelTest {
         advanceTimeBy(5.seconds)
         runCurrent()
         assertEquals(5, viewModel.state.value.secondsLeft)
-        assertEquals(listOf<LocalMatchEvent>(LocalMatchEvent.LowTime), events)
+        assertEquals(listOf<GameCue>(GameCue.LowTime), events)
+    }
+
+    @Test
+    fun theLastSecondsTick() = runTest(dispatcher) {
+        val viewModel = viewModel(timeLimit = MoveTimeLimit.TEN_SECONDS)
+        val events = collectEvents(viewModel)
+        advanceTimeBy(7.seconds)
+        runCurrent()
+        assertEquals(listOf(GameCue.LowTime, GameCue.Tick, GameCue.Tick), events)
+    }
+
+    @Test
+    fun aTimeoutPlaysARandomMoveForThePlayer() = runTest(dispatcher) {
+        val viewModel = viewModel(timeLimit = MoveTimeLimit.TEN_SECONDS)
+        val events = collectEvents(viewModel)
+        advanceTimeBy(10.seconds)
+        runCurrent()
+        assertEquals(1, viewModel.state.value.cells.count { it == Mark.X })
+        assertEquals(GameCue.Move(Mark.X, byYou = false), events.last())
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.game.xo_game.ui.match
 
+import com.game.xo_game.ui.ShortScreenBoardSize
+import com.game.xo_game.ui.ShortScreenMaxHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,13 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -52,10 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.game.xo_game.match.MatchEvent
 import com.game.xo_game.match.MatchResult
 import com.game.xo_game.match.MatchUiState
-import com.game.xo_game.match.Outcome
 import com.game.xo_game.match.ResultReason
 import com.game.xo_game.match.Turn
 import com.game.xo_game.ui.components.ConfirmDialog
@@ -71,6 +69,8 @@ import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
 import kotlinx.coroutines.delay
+import com.game.xo_game.feedback.GameCue
+import com.game.xo_game.ui.feedback.GameFeedback
 import kotlinx.coroutines.flow.Flow
 
 data class MatchActions(
@@ -90,11 +90,11 @@ private const val OtherRevealMillis = 250L
 @Composable
 fun MatchScreen(
     state: MatchUiState,
-    events: Flow<MatchEvent>,
+    cues: Flow<GameCue>,
     actions: MatchActions,
     modifier: Modifier = Modifier,
 ) {
-    MatchHaptics(events)
+    GameFeedback(cues)
     var confirmation by rememberSaveable { mutableStateOf<Confirmation?>(null) }
     val result = state.result
     var resultVisible by remember { mutableStateOf(false) }
@@ -197,22 +197,6 @@ fun MatchScreen(
     }
 }
 
-@Composable
-private fun MatchHaptics(events: Flow<MatchEvent>) {
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(events, haptics) {
-        events.collect { event ->
-            when (event) {
-                MatchEvent.YouMoved -> haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                is MatchEvent.Finished -> when (event.outcome) {
-                    Outcome.WIN -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                    Outcome.LOSS -> haptics.performHapticFeedback(HapticFeedbackType.Reject)
-                    Outcome.DRAW -> Unit
-                }
-            }
-        }
-    }
-}
 
 private fun Key.digit(): Int? = when (this) {
     Key.One, Key.NumPad1 -> 1
@@ -233,10 +217,12 @@ private fun CompactMatchLayout(
     onCell: (Int) -> Unit,
     onLeave: () -> Unit,
     onResign: () -> Unit,
-) {
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val short = maxHeight < ShortScreenMaxHeight
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .then(if (short) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -252,14 +238,14 @@ private fun CompactMatchLayout(
         )
         TurnLabel(state, Modifier.fillMaxWidth())
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = if (short) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             BoxWithConstraints(
-                modifier = Modifier.weight(1f, fill = false).fillMaxWidth(),
+                modifier = (if (short) Modifier else Modifier.weight(1f, fill = false)).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                val side = if (maxWidth < maxHeight) maxWidth else maxHeight
+                val side = if (short) ShortScreenBoardSize else if (maxWidth < maxHeight) maxWidth else maxHeight
                 GameBoard(
                     cells = state.cells,
                     onCellClick = onCell.takeIf { state.turn == Turn.YOU },
@@ -372,6 +358,7 @@ private fun CompactResultSheet(state: MatchUiState, result: MatchResult, actions
         modifier = Modifier
             .fillMaxWidth()
             .background(XoTheme.colors.surface, XoShapes.Sheet)
+            .verticalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(PaddingValues(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 28.dp)),
     )

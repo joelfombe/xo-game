@@ -51,9 +51,3 @@ data class LocalMatchUiState(
         Seat.SECOND -> player2
     }
 }
-
-sealed interface LocalMatchEvent {
-    data object Moved : LocalMatchEvent
-    data object LowTime : LocalMatchEvent
-    data class GameFinished(val winner: Seat?) : LocalMatchEvent
-}

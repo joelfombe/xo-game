@@ -49,6 +49,7 @@ import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.components.Avatar
 import com.game.xo_game.ui.components.MarkGlyph
 import com.game.xo_game.ui.components.PrimaryButton
+import com.game.xo_game.ui.components.SquareIconButton
 import com.game.xo_game.ui.components.XoIcons
 import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
@@ -56,6 +57,7 @@ import com.game.xo_game.ui.theme.XoTheme
 data class HomeActions(
     val onBot: () -> Unit,
     val onLocal: () -> Unit,
+    val onSettings: () -> Unit,
 )
 
 private data class GameMode(
@@ -76,9 +78,9 @@ fun HomeScreen(profile: PlayerProfile, actions: HomeActions) {
     val modes = gameModes(actions)
     BoxWithConstraints(Modifier.fillMaxSize().background(XoTheme.colors.background)) {
         if (maxWidth >= WideLayoutMinWidth) {
-            WideHome(profile, modes)
+            WideHome(profile, modes, actions.onSettings)
         } else {
-            CompactHome(profile, modes)
+            CompactHome(profile, modes, actions.onSettings)
         }
     }
 }
@@ -95,7 +97,7 @@ private fun gameModes(actions: HomeActions): List<GameMode> {
 }
 
 @Composable
-private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>) {
+private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>, onSettings: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -104,7 +106,7 @@ private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>) {
             .padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        PlayerHeader(profile)
+        PlayerHeader(profile, onSettings)
         QuickMatchHero(
             titleStyle = MaterialTheme.typography.headlineLarge,
             body = "Face a random player on Android or web.",
@@ -120,9 +122,9 @@ private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>) {
 }
 
 @Composable
-private fun WideHome(profile: PlayerProfile, modes: List<GameMode>) {
+private fun WideHome(profile: PlayerProfile, modes: List<GameMode>, onSettings: () -> Unit) {
     Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-        Sidebar(profile)
+        Sidebar(profile, SidebarItem.Play, onSettings = onSettings)
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -176,7 +178,7 @@ private fun WideHomeContent(profile: PlayerProfile, modes: List<GameMode>) {
 }
 
 @Composable
-private fun PlayerHeader(profile: PlayerProfile) {
+private fun PlayerHeader(profile: PlayerProfile, onSettings: () -> Unit) {
     val colors = XoTheme.colors
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -184,7 +186,7 @@ private fun PlayerHeader(profile: PlayerProfile) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Avatar(color = colors.avatars[profile.avatar], size = 48.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = profile.name,
                 style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
@@ -200,6 +202,7 @@ private fun PlayerHeader(profile: PlayerProfile) {
                     .padding(horizontal = 8.dp, vertical = 2.dp),
             )
         }
+        SquareIconButton(icon = XoIcons.Settings, contentDescription = "Settings", onClick = onSettings)
     }
 }
 
