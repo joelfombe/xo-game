@@ -1,6 +1,7 @@
 package com.game.xo_game.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,8 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
@@ -39,8 +42,16 @@ import com.game.xo_game.ui.theme.XoTheme
 
 private val SidebarWidth = 240.dp
 
+internal enum class SidebarItem { Play, Settings }
+
 @Composable
-internal fun Sidebar(profile: PlayerProfile, modifier: Modifier = Modifier) {
+internal fun Sidebar(
+    profile: PlayerProfile,
+    selected: SidebarItem,
+    modifier: Modifier = Modifier,
+    onPlay: () -> Unit = {},
+    onSettings: () -> Unit = {},
+) {
     val colors = XoTheme.colors
     Row(modifier.fillMaxHeight()) {
         Column(
@@ -61,9 +72,9 @@ internal fun Sidebar(profile: PlayerProfile, modifier: Modifier = Modifier) {
                 MarkGlyph(mark = Mark.O, strokeWidth = 7f, modifier = Modifier.size(36.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                NavItem("Play", XoIcons.Play, selected = true)
-                NavItem("Profile", XoIcons.Profile, selected = false)
-                NavItem("Settings", XoIcons.Settings, selected = false)
+                NavItem("Play", XoIcons.Play, selected = selected == SidebarItem.Play, onClick = onPlay)
+                NavItem("Profile", XoIcons.Profile, selected = false, onClick = null)
+                NavItem("Settings", XoIcons.Settings, selected = selected == SidebarItem.Settings, onClick = onSettings)
             }
             Spacer(Modifier.weight(1f))
             PlayerCard(profile)
@@ -73,22 +84,28 @@ internal fun Sidebar(profile: PlayerProfile, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun NavItem(label: String, icon: ImageVector, selected: Boolean) {
+private fun NavItem(label: String, icon: ImageVector, selected: Boolean, onClick: (() -> Unit)?) {
     val colors = XoTheme.colors
     val ink: Color = if (selected) colors.markX else colors.text
+    val available = onClick != null
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (selected) colors.blueContainer else Color.Transparent, RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) colors.blueContainer else Color.Transparent)
+            .then(
+                if (onClick != null && !selected) Modifier.clickable(role = Role.Tab, onClick = onClick) else Modifier,
+            )
             .padding(12.dp)
             .semantics {
-                if (selected) this.selected = true else disabled()
+                if (selected) this.selected = true
+                if (!available) disabled()
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
-            modifier = Modifier.weight(1f).alpha(if (selected) 1f else 0.5f),
+            modifier = Modifier.weight(1f).alpha(if (available) 1f else 0.5f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -99,7 +116,7 @@ private fun NavItem(label: String, icon: ImageVector, selected: Boolean) {
                 color = ink,
             )
         }
-        if (!selected) {
+        if (!available) {
             Text(
                 text = "Soon",
                 style = MaterialTheme.typography.labelSmall,

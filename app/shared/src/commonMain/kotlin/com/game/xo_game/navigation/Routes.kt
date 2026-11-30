@@ -19,6 +19,9 @@ data class BotMatchRoute(val difficulty: String, val mark: String) {
 data object HomeRoute
 
 @Serializable
+data object SettingsRoute
+
+@Serializable
 data class LocalMatchRoute(
     val player1: String,
     val player2: String,

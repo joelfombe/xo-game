@@ -94,6 +94,7 @@ private class BrowserHistory(
         return when {
             destination.hasRoute<BotMatchRoute>() -> "#bot"
             destination.hasRoute<LocalMatchRoute>() -> "#local"
+            destination.hasRoute<SettingsRoute>() -> "#settings"
             else -> null
         }
     }
