@@ -5,18 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F3F8FB">
     <title>XO</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link type="text/css" rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="loading" role="presentation">
-    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 50 50">
-        <circle cx="25" cy="25" r="20" stroke="#D6E2EC" stroke-width="4" fill="none"/>
-        <circle cx="25" cy="25" r="20" stroke="#2F74D0" stroke-width="4" fill="none" stroke-linecap="round"
-                stroke-dasharray="90 125">
-            <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"
-                              repeatCount="indefinite"/>
-        </circle>
+<div id="loading">
+    <svg role="img" aria-label="XO" width="240" height="130" viewBox="86 171 340 184">
+        <path d="M126 225L216 315M216 225L126 315" stroke="#1F5AA8" stroke-width="40" stroke-linecap="round" fill="none"/>
+        <circle cx="331" cy="270" r="55" stroke="#D9A200" stroke-width="40" fill="none"/>
+        <path d="M126 211L216 301M216 211L126 301" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" fill="none"/>
+        <circle cx="331" cy="256" r="55" stroke="#FFC531" stroke-width="40" fill="none"/>
     </svg>
+    <div class="status">
+        <span class="title">Loading the game…</span>
+        <div class="bar" role="progressbar" aria-label="Loading"><div></div></div>
+        <span class="note">The first visit can take a few seconds.</span>
+    </div>
 </div>
 <main id="unsupported" hidden>
     <section>
