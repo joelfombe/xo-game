@@ -54,6 +54,20 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 | Notificação de revanche chega | Um pulso |
 | Botões e navegação | Nenhuma |
 
+**Som:** efeitos curtos, ligados por padrão, com o interruptor "Sound effects" em Settings (guardado no aparelho). Os arquivos são sintetizados por `tools/generate_sounds.py` (sem licença de terceiros). Android usa SoundPool; a web usa Web Audio, que só toca depois do primeiro toque na página. Vibração e som saem do mesmo evento de jogo (`GameCue`), que o online também vai emitir.
+
+| Evento | Som |
+| --- | --- |
+| Jogada (qualquer jogador, inclusive a aleatória por estouro) | Clique: um para X, outro mais grave para O |
+| Tempo da jogada nos últimos 5 s | Aviso duplo aos 5 s, depois um tique por segundo |
+| Fim do jogo | Vitória: arpejo subindo; derrota: duas notas descendo; empate: nota neutra |
+| Notificação de revanche chega | Duas notas curtas |
+| Botões e navegação | Nenhum |
+
+**Settings:** no mobile abre pela engrenagem no topo da Home; na web, pela barra lateral. Nesta entrega tem só "Sound effects" e "Delete guest data & sign out".
+
+**Orientação:** celulares Android ficam em retrato; tablets giram. Em telas com menos de 560 dp de altura (web em paisagem no celular), a partida rola com o tabuleiro em tamanho fixo.
+
 **Cross-play:** web × mobile, mobile × mobile e web × web. Um ícone de plataforma (celular ou computador) aparece ao lado do nome do adversário.
 
 **Visual (tema claro):**
