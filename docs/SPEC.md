@@ -37,6 +37,12 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 | Ações rápidas | Telas e bottom sheets | Modais sobre a Home |
 | Extras | Vibração, compartilhamento nativo, modo tabletop no Local | Teclas 1–9, Ctrl+Z no Local |
 
+**Bottom sheets (mobile, também na web em tela estreita):**
+
+- Todo sheet tem a barra no topo. Arrastar para baixo (ou tocar na barra ou fora do sheet) fecha; um arraste curto volta ao lugar.
+- Setup do vs Bot: fecha pela barra, pelo X, pelo voltar ou arrastando para baixo.
+- Resultado da partida (vs Bot e Local): arrastar para baixo recolhe o sheet numa faixa no rodapé ("<resultado> · Show result") e mostra o tabuleiro final. Tocar na faixa ou arrastá-la para cima reabre o resultado.
+
 **Vibração (Android):** curta e só onde informa algo, inspirada no chess.com, que vibra nas jogadas e no aviso de tempo baixo, mas não nos botões. Usa o `LocalHapticFeedback` do Compose, que respeita a configuração de vibração do aparelho; na web não faz nada. Não há opção própria em Settings nesta entrega.
 
 | Evento | Vibração |
@@ -76,6 +82,7 @@ Nesta entrega só existe **convidado**.
 - O `#tag` de 4 dígitos garante nomes únicos.
 - O perfil é criado no servidor; o aparelho guarda um token anônimo (Multiplatform Settings).
 - Convidado aparece como "Guest · Unrated".
+- Online, convidado só joga contra convidado (quick match e salas). Nesta entrega todos são convidados; a regra passa a separar filas e salas quando o login Google existir.
 - Settings tem "Delete guest data & sign out" (com confirmação).
 
 Depois (não implementar agora): login Google, tela "Almost there!" para confirmar nome/foto, migração do progresso de convidado para a conta Google.
