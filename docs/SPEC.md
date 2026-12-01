@@ -326,7 +326,7 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 - [x] **Marco: jogo completo offline no Android e na web**
 
 ### 29 nov–2 dez · Online
-- [ ] Servidor Ktor com WebSocket e as mensagens do protocolo
+- [x] Servidor Ktor com WebSocket e as mensagens do protocolo
 - [ ] Perfil de convidado com token
 - [ ] Criar sala, entrar com código, lobby do anfitrião e do convidado
 - [ ] Partida validada no servidor com o motor de `core`
