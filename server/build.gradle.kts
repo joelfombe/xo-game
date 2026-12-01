@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.game.xo_game"
-version = "1.0.0"
+version = providers.gradleProperty("xo.version").get()
 application {
     mainClass = "com.game.xo_game.ApplicationKt"
 }

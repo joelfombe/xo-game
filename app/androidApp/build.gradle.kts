@@ -11,7 +11,10 @@ kotlin {
     }
 }
 
-val appVersion = "0.1.0"
+val appVersion = providers.gradleProperty("xo.version").get()
+val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+    major * 10_000 + minor * 100 + patch
+}
 
 base {
     archivesName = "xo-$appVersion"
@@ -35,7 +38,7 @@ android {
         applicationId = "com.game.xo_game"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
+        versionCode = appVersionCode
         versionName = appVersion
     }
     val releaseStoreFile = providers.gradleProperty("xo.release.storeFile").orNull
