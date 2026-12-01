@@ -274,8 +274,10 @@ O que depende de plataforma fica atrás de `expect`/`actual` ou de uma interface
 
 ### Mensagens do protocolo (WebSocket, JSON, kotlinx.serialization)
 
-- **Cliente → servidor:** `Hello(token)`, `CreateRoom(settings)`, `JoinRoom(code)`, `QuickMatch`, `CancelQueue`, `StartMatch`, `Move(cell)`, `Resign`, `Rematch(accept)`, `Emote(id)`, `LeaveRoom`
-- **Servidor → cliente:** `Welcome(profile)`, `RoomState(room)`, `MatchStarted(match)`, `MatchState(board, turn, deadline)`, `OpponentDisconnected(deadline)`, `OpponentReconnected`, `MatchEnded(result)`, `RematchOffer(from)`, `EmoteReceived(id)`, `Error(code)`
+- **Cliente → servidor:** `Hello(token, name, avatar, platform, version)`, `CreateRoom(settings)`, `JoinRoom(code)`, `QuickMatch`, `CancelQueue`, `StartMatch`, `Move(cell)`, `Resign`, `Rematch(accept)`, `Emote(emote)`, `Leave` (sai do lobby ou da partida; na partida vale como "Leave match")
+- **Servidor → cliente:** `Welcome(token, profile, serverTime)`, `RoomState(room)`, `RoomClosed(reason)`, `MatchStarted(match)`, `MatchState(state)`, `OpponentDisconnected(deadline)`, `OpponentReconnected`, `MatchEnded(result)`, `RematchOffer(from, deadline)`, `RematchDeclined`, `EmoteReceived(emote)`, `Error(code)`
+- Cada mensagem é um objeto JSON com o campo `type`. O `Hello` sem token cria um convidado; com token válido, retoma o perfil. Uma `version` diferente da do servidor recebe `Error(UPDATE_REQUIRED)`.
+- Código de sala: 6 caracteres sem os ambíguos 0, O, 1 e I.
 
 O `deadline` é um horário do servidor; o cliente só desenha a contagem. Quem decide o fim do tempo é o servidor.
 
