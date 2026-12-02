@@ -33,7 +33,7 @@ class OnlineStateTest {
         turn = Seat.FIRST,
         gameNumber = 1,
         score = Score(0, 0, 0),
-        lastMove = null,
+        moves = emptyList(),
         lastGame = null,
         turnTimeouts = 0,
         deadline = deadline,

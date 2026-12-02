@@ -32,7 +32,7 @@ class SnapshotsTest {
         assertEquals(Seat.SECOND, snapshot.xSeat)
         assertEquals(Seat.FIRST, snapshot.turn)
         assertEquals(1, snapshot.gameNumber)
-        assertEquals(4, snapshot.lastMove)
+        assertEquals(listOf(4), snapshot.moves)
         assertNull(snapshot.lastGame)
         assertEquals(15_000, snapshot.deadline)
         assertEquals(1_000, snapshot.serverTime)

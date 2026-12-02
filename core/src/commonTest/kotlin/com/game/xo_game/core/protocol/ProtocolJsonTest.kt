@@ -46,7 +46,7 @@ class ProtocolJsonTest {
                 turn = null,
                 gameNumber = 1,
                 score = Score(1, 0, 0),
-                lastMove = 2,
+                moves = listOf(0, 3, 1, 4, 2),
                 lastGame = GameSummary(Seat.FIRST, GameEndReason.LINE, listOf(WinLine.TOP_ROW)),
                 turnTimeouts = 0,
                 deadline = null,
