@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.game.xo_game"
-version = "1.0.0"
+version = rootProject.version
 application {
     mainClass = "com.game.xo_game.ApplicationKt"
 }
@@ -14,6 +14,8 @@ dependencies {
     implementation(libs.logback)
     implementation(libs.ktor.serverCore)
     implementation(libs.ktor.serverNetty)
+    implementation(libs.ktor.serverWebsockets)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.kotlin.testJunit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
