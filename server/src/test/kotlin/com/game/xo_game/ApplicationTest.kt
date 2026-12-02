@@ -127,6 +127,6 @@ private const val NOW = 1_000L
 
 private fun serverTest(block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit) =
     io.ktor.server.testing.testApplication {
-        application { module(GameServer(InMemoryGuestStore(), clock = { NOW })) }
+        application { module(GameServer(InMemoryGuestStore(), scope = this, clock = { NOW })) }
         block()
     }

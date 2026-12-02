@@ -29,7 +29,7 @@ fun main() {
         .start(wait = true)
 }
 
-fun Application.module(server: GameServer = GameServer(InMemoryGuestStore())) {
+fun Application.module(server: GameServer = GameServer(InMemoryGuestStore(), scope = this)) {
     install(WebSockets) {
         pingPeriod = 15.seconds
         timeout = 15.seconds
