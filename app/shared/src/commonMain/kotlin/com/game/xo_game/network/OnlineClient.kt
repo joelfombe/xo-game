@@ -48,12 +48,31 @@ class OnlineClient(
 
     fun now(): Long = clock()
 
+    private var keepAlive = false
+
     fun connect() {
+        keepAlive = true
+        start()
+    }
+
+    fun resume(window: Duration = 3.seconds) {
+        if (job?.isActive == true) return
+        keepAlive = false
+        start()
+        scope.launch {
+            delay(window)
+            val current = _state.value
+            if (!keepAlive && current.room == null && current.match == null) disconnect()
+        }
+    }
+
+    private fun start() {
         if (job?.isActive == true) return
         job = scope.launch { run() }
     }
 
     fun disconnect() {
+        keepAlive = false
         job?.cancel()
         job = null
         _state.value = OnlineState()

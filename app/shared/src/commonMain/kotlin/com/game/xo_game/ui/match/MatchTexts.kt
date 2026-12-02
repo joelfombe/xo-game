@@ -29,6 +29,12 @@ internal fun resultMessage(result: MatchResult, opponent: String): String = when
     } else {
         "You ran out of time twice."
     }
+    ResultReason.Left -> if (result.outcome == Outcome.WIN) "$opponent left the match." else "You left the match."
+    ResultReason.Disconnected -> if (result.outcome == Outcome.WIN) {
+        "$opponent didn't come back in time."
+    } else {
+        "You didn't reconnect in time."
+    }
 }
 
 private val WinLine.phrase: String
@@ -44,7 +50,7 @@ internal fun turnText(state: MatchUiState): String {
         result != null -> resultTitle(result.outcome)
         state.turn == Turn.YOU -> "Your turn"
         state.turn == Turn.OPPONENT -> "${state.opponentShortName}'s turn"
-        else -> ""
+        else -> state.gameNote.orEmpty()
     }
 }
 

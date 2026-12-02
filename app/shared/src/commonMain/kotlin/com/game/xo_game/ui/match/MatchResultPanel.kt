@@ -72,7 +72,9 @@ internal fun MatchResultPanel(
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    PrimaryButton(text = "Rematch", onClick = actions.onRematch, modifier = Modifier.weight(1f))
+                    if (state.canRematch) {
+                        PrimaryButton(text = "Rematch", onClick = actions.onRematch, modifier = Modifier.weight(1f))
+                    }
                     SecondaryButton(
                         text = "New match",
                         onClick = actions.onNewMatch,
@@ -88,8 +90,12 @@ internal fun MatchResultPanel(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    PrimaryButton(text = "Rematch", onClick = actions.onRematch, modifier = Modifier.fillMaxWidth())
-                    SecondaryButton(text = "New match", onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
+                    if (state.canRematch) {
+                        PrimaryButton(text = "Rematch", onClick = actions.onRematch, modifier = Modifier.fillMaxWidth())
+                        SecondaryButton(text = "New match", onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
+                    } else {
+                        PrimaryButton(text = "New match", onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
+                    }
                     LinkButton(text = "Back to home", onClick = actions.onHome)
                 }
             }

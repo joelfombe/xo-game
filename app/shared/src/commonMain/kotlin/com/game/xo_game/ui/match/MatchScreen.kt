@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -64,6 +66,8 @@ import com.game.xo_game.ui.components.OverlayStyle
 import com.game.xo_game.ui.components.ResultPeekBar
 import com.game.xo_game.ui.components.PlayerStrip
 import com.game.xo_game.ui.components.SquareIconButton
+import com.game.xo_game.ui.components.TimeBar
+import com.game.xo_game.ui.components.markColor
 import com.game.xo_game.ui.components.XoIcons
 import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.theme.XoShapes
@@ -170,6 +174,11 @@ fun MatchScreen(
         }
     }
 
+    val notice = state.connectionNotice.takeIf { result == null }
+    ModalOverlay(visible = notice != null && confirmation == null, style = OverlayStyle.CenteredDialog, scrimAlpha = 0.4f) {
+        notice?.let { ConnectionNoticeCard(it, onLeave = requestLeave) }
+    }
+
     when (confirmation) {
         Confirmation.RESIGN -> ConfirmDialog(
             title = "Resign this game?",
@@ -237,6 +246,7 @@ private fun CompactMatchLayout(
             dimmed = state.turn == Turn.YOU,
         )
         TurnLabel(state, Modifier.fillMaxWidth())
+        MatchTimeBar(state)
         Column(
             modifier = if (short) Modifier.fillMaxWidth() else Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -270,6 +280,14 @@ private fun CompactMatchLayout(
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
     }
+}
+
+@Composable
+internal fun MatchTimeBar(state: MatchUiState) {
+    val total = state.totalSeconds ?: return
+    val seconds = state.secondsLeft ?: return Spacer(Modifier.height(8.dp))
+    val mark = if (state.turn == Turn.YOU) state.you.mark else state.opponent.mark
+    TimeBar(secondsLeft = seconds, totalSeconds = total, color = markColor(mark))
 }
 
 @Composable

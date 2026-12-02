@@ -5,6 +5,8 @@ import com.game.xo_game.core.protocol.ClientMessage
 import com.game.xo_game.core.protocol.ErrorCode
 import com.game.xo_game.core.protocol.Platform
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.RoomSettings
+import com.game.xo_game.core.protocol.RoomView
 import com.game.xo_game.core.protocol.ServerMessage
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -126,5 +128,34 @@ class OnlineClientTest {
         assertEquals(OnlineState(), client.state.value)
         advanceTimeBy(10.seconds)
         assertEquals(1, transport.sessions.size)
+    }
+
+    @Test
+    fun resumingWithNothingToResumeDisconnects() = runTest {
+        val client = client()
+        client.resume(window = 3.seconds)
+        runCurrent()
+        transport.current.receive(ServerMessage.Welcome("token-1", profile, serverTime = 0))
+        runCurrent()
+
+        advanceTimeBy(3.seconds)
+        runCurrent()
+        assertTrue(transport.current.closed)
+        assertEquals(ConnectionStatus.IDLE, client.state.value.connection)
+    }
+
+    @Test
+    fun resumingIntoARoomStaysConnected() = runTest {
+        val client = client()
+        client.resume(window = 3.seconds)
+        runCurrent()
+        transport.current.receive(ServerMessage.Welcome("token-1", profile, serverTime = 0))
+        transport.current.receive(ServerMessage.RoomState(RoomView("K7Q4ZP", profile, null, RoomSettings(), expiresAt = 1)))
+        runCurrent()
+
+        advanceTimeBy(3.seconds)
+        runCurrent()
+        assertFalse(transport.current.closed)
+        assertEquals(ConnectionStatus.CONNECTED, client.state.value.connection)
     }
 }

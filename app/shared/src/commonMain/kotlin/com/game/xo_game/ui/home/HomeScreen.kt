@@ -58,6 +58,8 @@ data class HomeActions(
     val onBot: () -> Unit,
     val onLocal: () -> Unit,
     val onSettings: () -> Unit,
+    val onCreateRoom: () -> Unit,
+    val onJoinRoom: () -> Unit,
 )
 
 private data class GameMode(
@@ -91,8 +93,8 @@ private fun gameModes(actions: HomeActions): List<GameMode> {
     return listOf(
         GameMode("vs Bot", "Easy · Medium · Impossible", XoIcons.Bot, colors.tealContainer, colors.tealInk, actions.onBot),
         GameMode("Local", "2 players", XoIcons.TwoPlayers, colors.amberContainer, colors.amberInk, actions.onLocal),
-        GameMode("Create room", "Invite with a code", XoIcons.Plus, colors.blueContainer, colors.markX, null),
-        GameMode("Join room", "Enter a 6-digit code", XoIcons.Enter, colors.dangerContainer, colors.danger, null),
+        GameMode("Create room", "Invite with a code", XoIcons.Plus, colors.blueContainer, colors.markX, actions.onCreateRoom),
+        GameMode("Join room", "Enter a 6-digit code", XoIcons.Enter, colors.dangerContainer, colors.danger, actions.onJoinRoom),
     )
 }
 

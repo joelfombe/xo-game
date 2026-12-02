@@ -32,6 +32,27 @@ object XoIcons {
     val Profile: ImageVector = icon("Profile", stroke = listOf(circle(12f, 8f, 4f), "M4 21c0-4 4-6 8-6s8 2 8 6"))
     val Phone: ImageVector = icon("Phone", stroke = listOf("M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M11 18h2"))
     val Desktop: ImageVector = icon("Desktop", stroke = listOf("M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "M8 20h8M12 16v4"))
+    val WifiOff: ImageVector = icon(
+        "WifiOff",
+        stroke = listOf("M2 8.8a15 15 0 0 1 4.2-2.6M10 5.2a15 15 0 0 1 12 3.6M5 12.5a10 10 0 0 1 3.5-2M14.5 10.2a10 10 0 0 1 4.5 2.3M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"),
+        strokeWidth = 2.2f,
+    )
+    val Copy: ImageVector = icon(
+        "Copy",
+        stroke = listOf("M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z", "M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"),
+        strokeWidth = 2.2f,
+    )
+    val Share: ImageVector = icon(
+        "Share",
+        stroke = listOf(circle(18f, 5f, 3f), circle(6f, 12f, 3f), circle(18f, 19f, 3f), "M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"),
+        strokeWidth = 2.2f,
+    )
+    val Clipboard: ImageVector = icon(
+        "Clipboard",
+        stroke = listOf("M8 4h8a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z", "M9 4V3h6v1"),
+        strokeWidth = 2.2f,
+    )
+    val Clock: ImageVector = icon("Clock", stroke = listOf(circle(12f, 12f, 9f), "M12 7v5l3 2"), strokeWidth = 2.4f)
     val Close: ImageVector = icon("Close", stroke = listOf("M6 6l12 12M18 6L6 18"), strokeWidth = 2.6f)
     val Check: ImageVector = icon("Check", stroke = listOf("M5 12.5l4.5 4.5L19 7.5"), strokeWidth = 2.6f)
     val Trophy: ImageVector = icon("Trophy", stroke = listOf("M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z", "M17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"), strokeWidth = 1.8f)

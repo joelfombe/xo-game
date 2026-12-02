@@ -11,7 +11,11 @@ sealed interface ResultReason {
     data object BoardFull : ResultReason
     data object Resignation : ResultReason
     data object Timeout : ResultReason
+    data object Left : ResultReason
+    data object Disconnected : ResultReason
 }
+
+data class ConnectionNotice(val opponentName: String?, val secondsLeft: Int?, val totalSeconds: Int)
 
 enum class Turn { YOU, OPPONENT, NONE }
 
@@ -53,6 +57,12 @@ data class MatchUiState(
     val tally: Tally = Tally.ZERO,
     val result: MatchResult? = null,
     val canResign: Boolean = false,
+    val canRematch: Boolean = true,
+    val gameNote: String? = null,
+    val gameOutcome: Outcome? = null,
+    val secondsLeft: Int? = null,
+    val totalSeconds: Int? = null,
+    val connectionNotice: ConnectionNotice? = null,
 ) {
     val isOver: Boolean get() = result != null
 }

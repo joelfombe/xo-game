@@ -4,12 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +19,21 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.navigation.BotMatchRoute
+import com.game.xo_game.navigation.CreateRoomRoute
+import com.game.xo_game.navigation.JoinRoomRoute
+import com.game.xo_game.navigation.OnlineMatchRoute
+import com.game.xo_game.navigation.RoomRoute
+import com.game.xo_game.network.KtorTransport
+import com.game.xo_game.network.OnlineClient
+import com.game.xo_game.network.SessionStore
+import com.game.xo_game.network.SettingsSessionStore
+import com.game.xo_game.ui.online.CreateRoomDestination
+import com.game.xo_game.ui.online.JoinRoomDestination
+import com.game.xo_game.ui.online.OnlineMatchDestination
+import com.game.xo_game.ui.online.RoomDestination
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import com.game.xo_game.navigation.HomeRoute
 import com.game.xo_game.navigation.LocalMatchRoute
 import com.game.xo_game.navigation.PlatformNavigationEffect
@@ -41,26 +58,41 @@ import com.game.xo_game.ui.theme.XoTheme
 fun App(
     profileStore: ProfileStore = remember { SettingsProfileStore() },
     preferences: Preferences = remember { SettingsPreferences() },
+    sessionStore: SessionStore = remember { SettingsSessionStore() },
 ) {
     XoTheme {
         var profile by remember { mutableStateOf(profileStore.load()) }
+        val onlineClient = remember {
+            OnlineClient(
+                transport = KtorTransport(),
+                sessionStore = sessionStore,
+                profile = { profileStore.load() },
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+            )
+        }
         var soundEnabled by remember { mutableStateOf(preferences.soundEnabled) }
         CompositionLocalProvider(
             LocalSoundPlayer provides rememberPlatformSoundPlayer(),
             LocalSoundEnabled provides soundEnabled,
         ) {
             val current = profile
+            LaunchedEffect(current != null) {
+                if (current != null && sessionStore.token != null) onlineClient.resume()
+            }
             if (current == null) {
                 SignInDestination(store = profileStore, onSignedIn = { profile = it })
             } else {
                 AppNavHost(
                     profile = current,
+                    onlineClient = onlineClient,
                     soundEnabled = soundEnabled,
                     onSoundChange = {
                         soundEnabled = it
                         preferences.soundEnabled = it
                     },
                     onDeleteData = {
+                        onlineClient.disconnect()
+                        sessionStore.clear()
                         profileStore.clear()
                         preferences.clear()
                         soundEnabled = preferences.soundEnabled
@@ -77,12 +109,27 @@ private const val HomeOverlayKey = "homeOverlay"
 @Composable
 private fun AppNavHost(
     profile: PlayerProfile,
+    onlineClient: OnlineClient,
     soundEnabled: Boolean,
     onSoundChange: (Boolean) -> Unit,
     onDeleteData: () -> Unit,
 ) {
     val navController = rememberNavController()
     PlatformNavigationEffect(navController)
+    LaunchedEffect(onlineClient, navController) {
+        onlineClient.state.collect { online ->
+            val destination = navController.currentDestination ?: return@collect
+            when {
+                online.match != null && !destination.hasRoute<OnlineMatchRoute>() ->
+                    navController.navigate(OnlineMatchRoute) {
+                        popUpTo<HomeRoute>()
+                        launchSingleTop = true
+                    }
+                online.room != null && online.match == null && destination.hasRoute<HomeRoute>() ->
+                    navController.navigate(RoomRoute) { launchSingleTop = true }
+            }
+        }
+    }
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
@@ -104,6 +151,38 @@ private fun AppNavHost(
                     navController.navigate(LocalMatchRoute(config))
                 },
                 onOpenSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
+                onCreateRoom = { navController.navigate(CreateRoomRoute) { launchSingleTop = true } },
+                onJoinRoom = { navController.navigate(JoinRoomRoute) { launchSingleTop = true } },
+            )
+        }
+        composable<CreateRoomRoute> {
+            CreateRoomDestination(
+                client = onlineClient,
+                profile = profile,
+                onRoom = { navController.navigate(RoomRoute) { popUpTo<HomeRoute>() } },
+                onBack = { navController.popBackStack<HomeRoute>(inclusive = false) },
+            )
+        }
+        composable<JoinRoomRoute> {
+            JoinRoomDestination(
+                client = onlineClient,
+                profile = profile,
+                onRoom = { navController.navigate(RoomRoute) { popUpTo<HomeRoute>() } },
+                onBack = { navController.popBackStack<HomeRoute>(inclusive = false) },
+            )
+        }
+        composable<RoomRoute> {
+            RoomDestination(
+                client = onlineClient,
+                profile = profile,
+                onExit = { navController.popBackStack<HomeRoute>(inclusive = false) },
+            )
+        }
+        composable<OnlineMatchRoute> {
+            OnlineMatchDestination(
+                client = onlineClient,
+                onHome = { navController.popBackStack<HomeRoute>(inclusive = false) },
+                onNewMatch = { navController.navigate(CreateRoomRoute) { popUpTo<HomeRoute>() } },
             )
         }
         composable<SettingsRoute> {
