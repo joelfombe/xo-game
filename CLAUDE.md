@@ -28,7 +28,7 @@ A especificação completa (regras, telas, arquitetura, protocolo, plano) está 
 ## Comandos
 
 - Web (Wasm, dev): `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
-- Servidor: `./gradlew :server:run`
+- Servidor: `./gradlew :server:run` (porta 8081; o app usa `ws://<host>:8081/ws`, ou `-Pxo.serverUrl=...` no build)
 - Testes do servidor: `./gradlew :server:test`
 - Testes da UI compartilhada (Android host): `./gradlew :app:shared:testAndroidHostTest`
 - Testes Wasm: `./gradlew :app:shared:wasmJsTest`

@@ -9,6 +9,22 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
 }
 
+val serverUrl = providers.gradleProperty("xo.serverUrl").orElse("")
+
+val generateServerConfig by tasks.registering {
+    val url = serverUrl
+    val output = layout.buildDirectory.dir("generated/xo/kotlin")
+    inputs.property("serverUrl", url)
+    outputs.dir(output)
+    doLast {
+        val file = output.get().file("com/game/xo_game/network/ServerConfig.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            "package com.game.xo_game.network\n\ninternal const val CONFIGURED_SERVER_URL: String = \"${url.get()}\"\n",
+        )
+    }
+}
+
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -38,6 +54,13 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
+            implementation(libs.ktor.clientOkhttp)
+        }
+        wasmJsMain.dependencies {
+            implementation(libs.ktor.clientJs)
+        }
+        commonMain {
+            kotlin.srcDir(generateServerConfig)
         }
         commonMain.dependencies {
             api(project(":core"))
@@ -53,6 +76,7 @@ kotlin {
             implementation(libs.navigationevent.compose)
             implementation(libs.kotlinx.serialization.core)
             implementation(libs.multiplatformSettings.noArg)
+            implementation(libs.ktor.clientCore)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
