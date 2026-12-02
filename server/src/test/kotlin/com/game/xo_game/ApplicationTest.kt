@@ -1,8 +1,10 @@
 package com.game.xo_game
 
+import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.protocol.ClientMessage
 import com.game.xo_game.core.protocol.ErrorCode
 import com.game.xo_game.core.protocol.Platform
+import com.game.xo_game.core.protocol.RoomSettings
 import com.game.xo_game.core.protocol.ServerMessage
 import com.game.xo_game.server.GameServer
 import com.game.xo_game.server.InMemoryGuestStore
@@ -110,6 +112,37 @@ class ApplicationTest {
                 assertIs<ServerMessage.Welcome>(receiveMessage())
             }
             assertFailsWith<ClosedReceiveChannelException> { withTimeout(5_000) { incoming.receive() } }
+        }
+    }
+
+    @Test
+    fun twoClientsPlayInARoomOverWebSockets() = serverTest {
+        val client = wsClient()
+        client.webSocket("/ws") {
+            val host = this
+            host.sendMessage(hello)
+            assertIs<ServerMessage.Welcome>(host.receiveMessage())
+            host.sendMessage(ClientMessage.CreateRoom(RoomSettings()))
+            val code = assertIs<ServerMessage.RoomState>(host.receiveMessage()).room.code
+
+            client.session {
+                sendMessage(hello.copy(name = "Owl", platform = Platform.WEB))
+                assertIs<ServerMessage.Welcome>(receiveMessage())
+                sendMessage(ClientMessage.JoinRoom(code))
+                assertEquals(Platform.WEB, assertIs<ServerMessage.RoomState>(receiveMessage()).room.guest?.platform)
+                assertIs<ServerMessage.RoomState>(host.receiveMessage())
+
+                host.sendMessage(ClientMessage.StartMatch)
+                val match = assertIs<ServerMessage.MatchStarted>(receiveMessage()).match
+                assertIs<ServerMessage.MatchStarted>(host.receiveMessage())
+                val state = assertIs<ServerMessage.MatchState>(receiveMessage()).state
+                assertIs<ServerMessage.MatchState>(host.receiveMessage())
+
+                val mover = if (state.turn == match.you) this else host
+                mover.sendMessage(ClientMessage.Move(4))
+                val after = assertIs<ServerMessage.MatchState>(receiveMessage()).state
+                assertEquals(Mark.X, after.board[4])
+            }
         }
     }
 

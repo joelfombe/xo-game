@@ -10,7 +10,9 @@ class Player(var info: PlayerInfo) {
     val id: String get() = info.id
     var connection: Connection? = null
     var room: Room? = null
+    var match: MatchSession? = null
     var graceJob: Job? = null
+    var graceDeadline: Long? = null
 
     val isConnected: Boolean get() = connection != null
 
