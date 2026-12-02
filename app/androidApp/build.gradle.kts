@@ -11,8 +11,8 @@ kotlin {
     }
 }
 
-val appVersion = providers.gradleProperty("xo.version").get()
-val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+val appVersion = rootProject.version.toString()
+val appVersionCode = appVersion.substringBefore('-').split(".").map(String::toInt).let { (major, minor, patch) ->
     major * 10_000 + minor * 100 + patch
 }
 
