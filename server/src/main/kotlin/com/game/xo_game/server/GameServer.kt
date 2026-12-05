@@ -8,6 +8,7 @@ import com.game.xo_game.core.protocol.MatchMode
 import com.game.xo_game.core.protocol.MatchResult
 import com.game.xo_game.core.protocol.PROTOCOL_VERSION
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomCode
 import com.game.xo_game.core.protocol.RoomSettings
@@ -58,7 +59,8 @@ class GameServer(
             ClientMessage.Resign -> inMatch(player) { match -> match.series.resign(match.seatOf(player)) }
             is ClientMessage.Rematch -> rematch(player, message.accept)
             ClientMessage.Leave -> leave(player)
-            is ClientMessage.Hello, is ClientMessage.Emote -> Unit
+            is ClientMessage.Emote -> emote(player, message.emote)
+            is ClientMessage.Hello -> Unit
         }
     }
 
@@ -285,6 +287,15 @@ class GameServer(
             }
             else -> Unit
         }
+    }
+
+    private fun emote(player: Player, emote: Reaction) {
+        val match = player.match ?: player.lastMatch ?: return player.send(ServerMessage.Error(ErrorCode.NOT_PLAYING))
+        val now = clock()
+        val last = player.lastEmoteAt
+        if (last != null && now - last < timings.emoteInterval.inWholeMilliseconds) return
+        player.lastEmoteAt = now
+        match.opponentOf(player).send(ServerMessage.EmoteReceived(emote))
     }
 
     private fun abandonRematch(player: Player) {
