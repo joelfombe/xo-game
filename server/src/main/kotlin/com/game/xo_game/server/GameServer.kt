@@ -15,7 +15,9 @@ import com.game.xo_game.core.protocol.ServerMessage
 import com.game.xo_game.core.protocol.snapshot
 import com.game.xo_game.core.protocol.toErrorCode
 import com.game.xo_game.core.protocol.toScore
+import com.game.xo_game.core.series.MoveTimeLimit
 import com.game.xo_game.core.series.Seat
+import com.game.xo_game.core.series.SeriesLength
 import com.game.xo_game.core.series.Series
 import com.game.xo_game.core.series.SeriesResult
 import com.game.xo_game.core.series.SeriesStatus
@@ -40,6 +42,7 @@ class GameServer(
     private val mutex = Mutex()
     private val players = mutableMapOf<String, Player>()
     private val rooms = mutableMapOf<String, Room>()
+    private val queue = LinkedHashSet<Player>()
 
     suspend fun onMessage(connection: Connection, message: ClientMessage) = mutex.withLock {
         if (message is ClientMessage.Hello) return@withLock hello(connection, message)
@@ -49,6 +52,8 @@ class GameServer(
             is ClientMessage.CreateRoom -> createRoom(player, message.settings)
             is ClientMessage.JoinRoom -> joinRoom(player, message.code)
             ClientMessage.StartMatch -> startMatch(player)
+            ClientMessage.QuickMatch -> quickMatch(player)
+            ClientMessage.CancelQueue -> queue.remove(player)
             is ClientMessage.Move -> inMatch(player) { match -> match.series.play(match.seatOf(player), message.cell) }
             ClientMessage.Resign -> inMatch(player) { match -> match.series.resign(match.seatOf(player)) }
             ClientMessage.Leave -> leave(player)
@@ -60,6 +65,7 @@ class GameServer(
         val player = connection.guest?.let { players[it.id] } ?: return@withLock
         if (player.connection !== connection) return@withLock
         player.connection = null
+        queue.remove(player)
         player.graceDeadline = clock() + timings.reconnectGrace.inWholeMilliseconds
         player.graceJob = after(timings.reconnectGrace) { expireGrace(player) }
         player.match?.let { match ->
@@ -136,22 +142,68 @@ class GameServer(
             HostMark.O -> false
             HostMark.RANDOM -> random.nextBoolean()
         }
-        val match = MatchSession(
-            id = UUID.randomUUID().toString(),
+        beginMatch(
             mode = MatchMode.ROOM,
             first = room.host,
             second = guest,
+            length = room.settings.length,
             timeLimit = room.settings.timeLimit,
-            series = Series.start(room.settings.length, firstXSeat = if (hostSeatHoldsX) Seat.FIRST else Seat.SECOND),
+            firstXSeat = if (hostSeatHoldsX) Seat.FIRST else Seat.SECOND,
+        )
+    }
+
+    private fun quickMatch(player: Player) {
+        if (player.match != null || player.room != null) return player.send(ServerMessage.Error(ErrorCode.ALREADY_PLAYING))
+        if (player in queue) return
+        val opponent = queue.firstOrNull { it.isConnected } ?: run {
+            queue.add(player)
+            return
+        }
+        queue.remove(opponent)
+        beginMatch(
+            mode = MatchMode.QUICK_MATCH,
+            first = opponent,
+            second = player,
+            length = SeriesLength.SINGLE_GAME,
+            timeLimit = MoveTimeLimit.ONLINE_DEFAULT,
+            firstXSeat = if (random.nextBoolean()) Seat.FIRST else Seat.SECOND,
+        )
+    }
+
+    private fun beginMatch(
+        mode: MatchMode,
+        first: Player,
+        second: Player,
+        length: SeriesLength,
+        timeLimit: MoveTimeLimit,
+        firstXSeat: Seat,
+    ) {
+        val match = MatchSession(
+            id = UUID.randomUUID().toString(),
+            mode = mode,
+            first = first,
+            second = second,
+            timeLimit = timeLimit,
+            series = Series.start(length, firstXSeat),
         )
         match.players.forEach { it.match = match }
         match.players.forEach { it.send(ServerMessage.MatchStarted(match.info(it))) }
-        startTurnClock(match)
-        broadcastState(match)
+        if (mode == MatchMode.QUICK_MATCH) {
+            broadcastState(match)
+            match.introJob = after(timings.matchIntro) {
+                match.introJob = null
+                startTurnClock(match)
+                broadcastState(match)
+            }
+        } else {
+            startTurnClock(match)
+            broadcastState(match)
+        }
     }
 
     private fun inMatch(player: Player, action: (MatchSession) -> SeriesResult) {
         val match = player.match ?: return player.send(ServerMessage.Error(ErrorCode.NOT_PLAYING))
+        if (match.introJob != null) return player.send(ServerMessage.Error(ErrorCode.NOT_YOUR_TURN))
         when (val result = action(match)) {
             is SeriesResult.Rejected -> player.send(ServerMessage.Error(result.error.toErrorCode()))
             is SeriesResult.Accepted -> apply(match, result.series)
@@ -236,11 +288,12 @@ class GameServer(
 
     private fun resumeClock(match: MatchSession) {
         val remaining = match.pausedRemaining ?: return
-        if (match.players.any { !it.isConnected }) return
+        if (match.players.any { !it.isConnected } || match.introJob != null) return
         startTurnClock(match, remaining)
     }
 
     private fun leave(player: Player) {
+        if (queue.remove(player)) return
         player.match?.let { return forfeit(player, it, MatchEndReason.FORFEIT) }
         val room = player.room ?: return player.send(ServerMessage.Error(ErrorCode.NOT_PLAYING))
         if (player === room.host) {

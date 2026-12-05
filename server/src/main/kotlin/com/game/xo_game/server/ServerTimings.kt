@@ -9,4 +9,5 @@ data class ServerTimings(
     val roomExpiry: Duration = 10.minutes,
     val reconnectGrace: Duration = 30.seconds,
     val nextGameDelay: Duration = 1800.milliseconds,
+    val matchIntro: Duration = 3.seconds,
 )
