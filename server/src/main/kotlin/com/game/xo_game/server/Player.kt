@@ -11,6 +11,7 @@ class Player(var info: PlayerInfo) {
     var connection: Connection? = null
     var room: Room? = null
     var match: MatchSession? = null
+    var lastMatch: MatchSession? = null
     var graceJob: Job? = null
     var graceDeadline: Long? = null
 

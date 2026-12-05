@@ -21,6 +21,8 @@ class MatchSession(
     var clockJob: Job? = null
     var nextGameJob: Job? = null
     var introJob: Job? = null
+    var rematchFrom: Player? = null
+    var rematchJob: Job? = null
 
     val players: List<Player> get() = listOf(first, second)
 

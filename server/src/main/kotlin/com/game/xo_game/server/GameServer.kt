@@ -56,8 +56,9 @@ class GameServer(
             ClientMessage.CancelQueue -> queue.remove(player)
             is ClientMessage.Move -> inMatch(player) { match -> match.series.play(match.seatOf(player), message.cell) }
             ClientMessage.Resign -> inMatch(player) { match -> match.series.resign(match.seatOf(player)) }
+            is ClientMessage.Rematch -> rematch(player, message.accept)
             ClientMessage.Leave -> leave(player)
-            else -> Unit
+            is ClientMessage.Hello, is ClientMessage.Emote -> Unit
         }
     }
 
@@ -66,6 +67,7 @@ class GameServer(
         if (player.connection !== connection) return@withLock
         player.connection = null
         queue.remove(player)
+        abandonRematch(player)
         player.graceDeadline = clock() + timings.reconnectGrace.inWholeMilliseconds
         player.graceJob = after(timings.reconnectGrace) { expireGrace(player) }
         player.match?.let { match ->
@@ -111,6 +113,7 @@ class GameServer(
     }
 
     private fun createRoom(player: Player, settings: RoomSettings) {
+        abandonRematch(player)
         if (player.room != null) return player.send(ServerMessage.Error(ErrorCode.ALREADY_PLAYING))
         val code = generateSequence { RoomCode.generate(random) }.first { it !in rooms }
         val room = Room(code, player, settings)
@@ -121,6 +124,7 @@ class GameServer(
     }
 
     private fun joinRoom(player: Player, input: String) {
+        abandonRematch(player)
         if (player.room != null) return player.send(ServerMessage.Error(ErrorCode.ALREADY_PLAYING))
         val room = RoomCode.normalize(input)?.let(rooms::get)?.takeIf { it.guest == null }
             ?: return player.send(ServerMessage.Error(ErrorCode.ROOM_NOT_FOUND))
@@ -155,6 +159,7 @@ class GameServer(
     private fun quickMatch(player: Player) {
         if (player.match != null || player.room != null) return player.send(ServerMessage.Error(ErrorCode.ALREADY_PLAYING))
         if (player in queue) return
+        abandonRematch(player)
         val opponent = queue.firstOrNull { it.isConnected } ?: run {
             queue.add(player)
             return
@@ -246,10 +251,52 @@ class GameServer(
         val status = match.series.status as SeriesStatus.SeriesFinished
         match.broadcast(ServerMessage.MatchEnded(MatchResult(status.winner, reason, match.series.score.toScore())))
         match.players.forEach { it.match = null }
+        if (reason == MatchEndReason.DECIDED) match.players.forEach { it.lastMatch = match }
         match.first.room?.let { room ->
             room.expiryJob?.cancel()
             rooms.remove(room.code)
             room.players.forEach { it.room = null }
+        }
+    }
+
+    private fun rematch(player: Player, accept: Boolean) {
+        val last = player.lastMatch ?: return player.send(ServerMessage.Error(ErrorCode.NOT_PLAYING))
+        val opponent = last.opponentOf(player)
+        if (!accept) return abandonRematch(player)
+        if (opponent.lastMatch !== last || !opponent.isConnected) return abandonRematch(player)
+        when (last.rematchFrom) {
+            null -> {
+                last.rematchFrom = player
+                val deadline = clock() + timings.rematchWindow.inWholeMilliseconds
+                opponent.send(ServerMessage.RematchOffer(player.info, deadline, clock()))
+                last.rematchJob = after(timings.rematchWindow) { abandonRematch(opponent) }
+            }
+            opponent -> {
+                last.rematchJob?.cancel()
+                last.players.forEach { it.lastMatch = null }
+                beginMatch(
+                    mode = last.mode,
+                    first = last.first,
+                    second = last.second,
+                    length = last.series.length,
+                    timeLimit = last.timeLimit,
+                    firstXSeat = last.series.xSeat.other,
+                )
+            }
+            else -> Unit
+        }
+    }
+
+    private fun abandonRematch(player: Player) {
+        val last = player.lastMatch ?: return
+        last.rematchJob?.cancel()
+        last.rematchJob = null
+        last.rematchFrom = null
+        last.players.forEach { participant ->
+            if (participant.lastMatch === last) {
+                participant.lastMatch = null
+                if (participant !== player) participant.send(ServerMessage.RematchDeclined)
+            }
         }
     }
 
@@ -294,6 +341,7 @@ class GameServer(
 
     private fun leave(player: Player) {
         if (queue.remove(player)) return
+        if (player.lastMatch != null) return abandonRematch(player)
         player.match?.let { return forfeit(player, it, MatchEndReason.FORFEIT) }
         val room = player.room ?: return player.send(ServerMessage.Error(ErrorCode.NOT_PLAYING))
         if (player === room.host) {
