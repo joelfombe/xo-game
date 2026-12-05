@@ -6,6 +6,7 @@ import com.game.xo_game.core.protocol.QUICK_MATCH_INTRO_MILLIS
 import com.game.xo_game.core.protocol.MatchResult
 import com.game.xo_game.core.protocol.MatchSnapshot
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.ProfileView
 import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomView
@@ -37,6 +38,7 @@ data class OnlineState(
     val opponentReactionUntil: Long? = null,
     val yourReaction: Reaction? = null,
     val yourReactionUntil: Long? = null,
+    val profileView: ProfileView? = null,
 ) {
     val isConnected: Boolean get() = connection == ConnectionStatus.CONNECTED
 
@@ -89,9 +91,10 @@ data class OnlineState(
             opponentReaction = message.emote,
             opponentReactionUntil = now + REACTION_SHOWN_MILLIS,
         )
+        is ServerMessage.Profile -> copy(profileView = message.profile)
         is ServerMessage.Error -> this
     }
 
     fun clearGame(): OnlineState =
-        OnlineState(connection = connection, profile = profile)
+        OnlineState(connection = connection, profile = profile, profileView = profileView)
 }

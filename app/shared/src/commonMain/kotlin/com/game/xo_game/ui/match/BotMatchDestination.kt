@@ -9,6 +9,7 @@ import com.game.xo_game.core.bot.Difficulty
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.match.BotMatchViewModel
+import com.game.xo_game.match.Outcome
 
 @Composable
 fun BotMatchDestination(
@@ -17,8 +18,9 @@ fun BotMatchDestination(
     yourFirstMark: Mark,
     onExit: () -> Unit,
     onNewMatch: () -> Unit,
+    onFinished: (Outcome) -> Unit = {},
 ) {
-    val viewModel = viewModel { BotMatchViewModel(profile, difficulty, yourFirstMark) }
+    val viewModel = viewModel { BotMatchViewModel(profile, difficulty, yourFirstMark, onFinished = onFinished) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val actions = remember(viewModel, onExit, onNewMatch) {
         MatchActions(

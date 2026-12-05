@@ -34,6 +34,7 @@ class BotMatchViewModel(
     private val random: Random = Random.Default,
     private val thinkTime: ClosedRange<Duration> = 450.milliseconds..800.milliseconds,
     private val bot: Bot = difficulty.createBot(random),
+    private val onFinished: (Outcome) -> Unit = {},
 ) : ViewModel() {
 
     private var series = Series.start(
@@ -90,6 +91,7 @@ class BotMatchViewModel(
         if (wasPlaying && result != null) {
             botJob?.cancel()
             _cues.trySend(GameCue.GameOver(result.outcome))
+            onFinished(result.outcome)
         }
         scheduleBotIfNeeded()
     }

@@ -190,22 +190,34 @@ private fun PlayerHeader(profile: PlayerProfile, onSettings: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Avatar(color = colors.avatars[profile.avatar], size = 48.dp)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = profile.name,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
-                color = colors.text,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = "Guest · Unrated",
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onGuestBadge,
-                modifier = Modifier
-                    .background(colors.guestBadge, XoShapes.Pill)
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
-            )
+        val openProfile = LocalOpenProfile.current
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(16.dp))
+                .then(
+                    if (openProfile != null) Modifier.clickable(role = Role.Button, onClickLabel = "Open profile", onClick = openProfile) else Modifier,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Avatar(color = colors.avatars[profile.avatar], size = 48.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = profile.name,
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
+                    color = colors.text,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    text = "Guest · Unrated",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.onGuestBadge,
+                    modifier = Modifier
+                        .background(colors.guestBadge, XoShapes.Pill)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+            }
         }
         SquareIconButton(icon = XoIcons.Settings, contentDescription = "Settings", onClick = onSettings)
     }

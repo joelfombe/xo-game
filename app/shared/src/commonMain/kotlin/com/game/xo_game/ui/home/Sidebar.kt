@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,7 +43,9 @@ import com.game.xo_game.ui.theme.XoTheme
 
 private val SidebarWidth = 240.dp
 
-internal enum class SidebarItem { Play, Settings }
+internal enum class SidebarItem { Play, Profile, Settings }
+
+val LocalOpenProfile = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
 internal fun Sidebar(
@@ -73,7 +76,7 @@ internal fun Sidebar(
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 NavItem("Play", XoIcons.Play, selected = selected == SidebarItem.Play, onClick = onPlay)
-                NavItem("Profile", XoIcons.Profile, selected = false, onClick = null)
+                NavItem("Profile", XoIcons.Profile, selected = selected == SidebarItem.Profile, onClick = LocalOpenProfile.current)
                 NavItem("Settings", XoIcons.Settings, selected = selected == SidebarItem.Settings, onClick = onSettings)
             }
             Spacer(Modifier.weight(1f))

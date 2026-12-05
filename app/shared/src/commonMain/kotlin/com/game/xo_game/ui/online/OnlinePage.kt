@@ -47,6 +47,7 @@ internal fun OnlinePage(
     title: String,
     onBack: () -> Unit,
     backLabel: String = "Back",
+    sidebarItem: SidebarItem = SidebarItem.Play,
     trailing: @Composable () -> Unit = {},
     bottom: @Composable ColumnScope.() -> Unit = {},
     content: @Composable ColumnScope.(wide: Boolean) -> Unit,
@@ -58,7 +59,7 @@ internal fun OnlinePage(
     BoxWithConstraints(Modifier.fillMaxSize().background(XoTheme.colors.background)) {
         if (maxWidth >= WideLayoutMinWidth) {
             Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-                Sidebar(profile, SidebarItem.Play, onPlay = onBack)
+                Sidebar(profile, sidebarItem, onPlay = onBack)
                 Box(
                     modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                     contentAlignment = Alignment.TopCenter,
