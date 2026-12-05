@@ -4,6 +4,7 @@ import com.game.xo_game.core.engine.Board
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.protocol.MatchEndReason
 import com.game.xo_game.core.protocol.MatchInfo
+import com.game.xo_game.core.protocol.MatchMode
 import com.game.xo_game.core.protocol.Platform
 import com.game.xo_game.core.protocol.PlayerInfo
 import com.game.xo_game.core.protocol.Score
@@ -100,7 +101,7 @@ internal fun onlineMatchUiState(state: OnlineState, now: Long): MatchUiState? {
     val games = match.length.games
     val timer = match.timeLimit.seconds?.let { "$it s per move" } ?: "No timer"
     return MatchUiState(
-        title = "Private room",
+        title = if (match.mode == MatchMode.QUICK_MATCH) "Quick match" else "Private room",
         subtitle = if (games > 1) "Game ${snapshot?.gameNumber ?: 1} of $games · $timer" else timer,
         you = card(you),
         opponent = card(opponent),

@@ -11,11 +11,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.core.protocol.ClientMessage
+import com.game.xo_game.core.protocol.MatchMode
 import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomCode
 import com.game.xo_game.core.protocol.ServerMessage
 import com.game.xo_game.match.MatchUiState
 import com.game.xo_game.network.OnlineClient
+import com.game.xo_game.network.OnlineState
+import com.game.xo_game.online.player
+import com.game.xo_game.online.secondsUntil
+import kotlinx.coroutines.delay
 import com.game.xo_game.online.OnlineMatchViewModel
 import com.game.xo_game.ui.components.ConfirmDialog
 import com.game.xo_game.ui.match.MatchActions
@@ -140,13 +145,37 @@ fun RoomDestination(client: OnlineClient, profile: PlayerProfile, onExit: () -> 
 }
 
 @Composable
-fun OnlineMatchDestination(client: OnlineClient, onHome: () -> Unit, onNewMatch: () -> Unit) {
+private fun rememberIntroSeconds(online: OnlineState, now: () -> Long): Int? {
+    val endsAt = online.introEndsAt ?: return null
+    if (online.snapshot?.moves?.isNotEmpty() == true || online.result != null) return null
+    var seconds by remember(endsAt) { mutableStateOf(secondsUntil(endsAt, now())) }
+    LaunchedEffect(endsAt) {
+        while (true) {
+            seconds = secondsUntil(endsAt, now())
+            if (seconds == 0) break
+            delay(100)
+        }
+    }
+    return seconds?.takeIf { it > 0 }
+}
+
+@Composable
+fun OnlineMatchDestination(client: OnlineClient, onHome: () -> Unit, onNewMatch: (MatchMode) -> Unit) {
     val viewModel = viewModel { OnlineMatchViewModel(client) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val exit = { next: () -> Unit ->
         client.clearGame()
         client.disconnect()
         next()
+    }
+    val online by client.state.collectAsStateWithLifecycle()
+    val intro = rememberIntroSeconds(online, client::now)
+    val match = online.match
+    if (intro != null && match != null) {
+        val opponent = match.player(match.you.other)
+        val youPlayX = online.snapshot?.xSeat?.let { it == match.you } ?: true
+        MatchFoundScreen(you = match.player(match.you), opponent = opponent, youPlayX = youPlayX, secondsLeft = intro)
+        return
     }
     val current: MatchUiState = state ?: return
     val actions = remember(viewModel, onHome, onNewMatch) {
@@ -158,7 +187,10 @@ fun OnlineMatchDestination(client: OnlineClient, onHome: () -> Unit, onNewMatch:
                 exit(onHome)
             },
             onRematch = {},
-            onNewMatch = { exit(onNewMatch) },
+            onNewMatch = {
+                val mode = client.state.value.match?.mode ?: MatchMode.ROOM
+                exit { onNewMatch(mode) }
+            },
             onHome = { exit(onHome) },
         )
     }

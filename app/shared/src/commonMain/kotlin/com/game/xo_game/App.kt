@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.game.xo_game.core.player.PlayerProfile
+import com.game.xo_game.core.protocol.MatchMode
 import com.game.xo_game.navigation.BotMatchRoute
 import com.game.xo_game.navigation.CreateRoomRoute
 import com.game.xo_game.navigation.JoinRoomRoute
@@ -47,6 +48,7 @@ import com.game.xo_game.ui.feedback.LocalSoundPlayer
 import com.game.xo_game.ui.feedback.rememberPlatformSoundPlayer
 import com.game.xo_game.ui.home.HomeDestination
 import com.game.xo_game.ui.home.HomeOverlay
+import com.game.xo_game.ui.home.QuickMatchSearch
 import com.game.xo_game.ui.local.LocalMatchDestination
 import com.game.xo_game.ui.match.BotMatchDestination
 import com.game.xo_game.ui.settings.SettingsActions
@@ -116,6 +118,7 @@ private fun AppNavHost(
 ) {
     val navController = rememberNavController()
     PlatformNavigationEffect(navController)
+    val online by onlineClient.state.collectAsStateWithLifecycle()
     LaunchedEffect(onlineClient, navController) {
         onlineClient.state.collect { online ->
             val destination = navController.currentDestination ?: return@collect
@@ -153,6 +156,16 @@ private fun AppNavHost(
                 onOpenSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
                 onCreateRoom = { navController.navigate(CreateRoomRoute) { launchSingleTop = true } },
                 onJoinRoom = { navController.navigate(JoinRoomRoute) { launchSingleTop = true } },
+                search = QuickMatchSearch(
+                    since = online.searchingSince,
+                    connection = online.connection,
+                    now = onlineClient::now,
+                    onStart = onlineClient::startSearch,
+                    onCancel = {
+                        onlineClient.cancelSearch()
+                        onlineClient.disconnect()
+                    },
+                ),
             )
         }
         composable<CreateRoomRoute> {
@@ -182,7 +195,14 @@ private fun AppNavHost(
             OnlineMatchDestination(
                 client = onlineClient,
                 onHome = { navController.popBackStack<HomeRoute>(inclusive = false) },
-                onNewMatch = { navController.navigate(CreateRoomRoute) { popUpTo<HomeRoute>() } },
+                onNewMatch = { mode ->
+                    if (mode == MatchMode.QUICK_MATCH) {
+                        navController.popBackStack<HomeRoute>(inclusive = false)
+                        onlineClient.startSearch()
+                    } else {
+                        navController.navigate(CreateRoomRoute) { popUpTo<HomeRoute>() }
+                    }
+                },
             )
         }
         composable<SettingsRoute> {

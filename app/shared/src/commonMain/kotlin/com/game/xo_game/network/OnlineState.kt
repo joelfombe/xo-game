@@ -1,6 +1,8 @@
 package com.game.xo_game.network
 
 import com.game.xo_game.core.protocol.MatchInfo
+import com.game.xo_game.core.protocol.MatchMode
+import com.game.xo_game.core.protocol.QUICK_MATCH_INTRO_MILLIS
 import com.game.xo_game.core.protocol.MatchResult
 import com.game.xo_game.core.protocol.MatchSnapshot
 import com.game.xo_game.core.protocol.PlayerInfo
@@ -20,6 +22,8 @@ data class OnlineState(
     val turnEndsAt: Long? = null,
     val opponentAwayUntil: Long? = null,
     val result: MatchResult? = null,
+    val searchingSince: Long? = null,
+    val introEndsAt: Long? = null,
 ) {
     val isConnected: Boolean get() = connection == ConnectionStatus.CONNECTED
 
@@ -29,6 +33,12 @@ data class OnlineState(
         is ServerMessage.RoomClosed -> copy(room = null, roomClosed = message.reason)
         is ServerMessage.MatchStarted -> copy(
             room = null,
+            searchingSince = null,
+            introEndsAt = when {
+                message.match.mode != MatchMode.QUICK_MATCH -> null
+                message.match.matchId == match?.matchId -> introEndsAt
+                else -> now + QUICK_MATCH_INTRO_MILLIS
+            },
             match = message.match,
             snapshot = null,
             turnEndsAt = null,

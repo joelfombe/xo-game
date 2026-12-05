@@ -60,6 +60,7 @@ data class HomeActions(
     val onSettings: () -> Unit,
     val onCreateRoom: () -> Unit,
     val onJoinRoom: () -> Unit,
+    val onQuickMatch: () -> Unit,
 )
 
 private data class GameMode(
@@ -80,9 +81,9 @@ fun HomeScreen(profile: PlayerProfile, actions: HomeActions) {
     val modes = gameModes(actions)
     BoxWithConstraints(Modifier.fillMaxSize().background(XoTheme.colors.background)) {
         if (maxWidth >= WideLayoutMinWidth) {
-            WideHome(profile, modes, actions.onSettings)
+            WideHome(profile, modes, actions.onSettings, actions.onQuickMatch)
         } else {
-            CompactHome(profile, modes, actions.onSettings)
+            CompactHome(profile, modes, actions.onSettings, actions.onQuickMatch)
         }
     }
 }
@@ -94,12 +95,12 @@ private fun gameModes(actions: HomeActions): List<GameMode> {
         GameMode("vs Bot", "Easy · Medium · Impossible", XoIcons.Bot, colors.tealContainer, colors.tealInk, actions.onBot),
         GameMode("Local", "2 players", XoIcons.TwoPlayers, colors.amberContainer, colors.amberInk, actions.onLocal),
         GameMode("Create room", "Invite with a code", XoIcons.Plus, colors.blueContainer, colors.markX, actions.onCreateRoom),
-        GameMode("Join room", "Enter a 6-digit code", XoIcons.Enter, colors.dangerContainer, colors.danger, actions.onJoinRoom),
+        GameMode("Join room", "Enter a 6-character code", XoIcons.Enter, colors.dangerContainer, colors.danger, actions.onJoinRoom),
     )
 }
 
 @Composable
-private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>, onSettings: () -> Unit) {
+private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>, onSettings: () -> Unit, onQuickMatch: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -110,6 +111,7 @@ private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>, onSetting
     ) {
         PlayerHeader(profile, onSettings)
         QuickMatchHero(
+            onPlay = onQuickMatch,
             titleStyle = MaterialTheme.typography.headlineLarge,
             body = "Face a random player on Android or web.",
             bodyStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
@@ -124,7 +126,7 @@ private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>, onSetting
 }
 
 @Composable
-private fun WideHome(profile: PlayerProfile, modes: List<GameMode>, onSettings: () -> Unit) {
+private fun WideHome(profile: PlayerProfile, modes: List<GameMode>, onSettings: () -> Unit, onQuickMatch: () -> Unit) {
     Row(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         Sidebar(profile, SidebarItem.Play, onSettings = onSettings)
         Box(
@@ -134,13 +136,13 @@ private fun WideHome(profile: PlayerProfile, modes: List<GameMode>, onSettings: 
                 .verticalScroll(rememberScrollState()),
             contentAlignment = Alignment.TopCenter,
         ) {
-            WideHomeContent(profile, modes)
+            WideHomeContent(profile, modes, onQuickMatch)
         }
     }
 }
 
 @Composable
-private fun WideHomeContent(profile: PlayerProfile, modes: List<GameMode>) {
+private fun WideHomeContent(profile: PlayerProfile, modes: List<GameMode>, onQuickMatch: () -> Unit) {
     val colors = XoTheme.colors
     Column(
         modifier = Modifier
@@ -163,6 +165,7 @@ private fun WideHomeContent(profile: PlayerProfile, modes: List<GameMode>) {
             )
         }
         QuickMatchHero(
+            onPlay = onQuickMatch,
             titleStyle = MaterialTheme.typography.displayMedium.copy(fontSize = 42.sp),
             body = "We'll find you an opponent in seconds — on Android or the web.",
             bodyStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
@@ -210,6 +213,7 @@ private fun PlayerHeader(profile: PlayerProfile, onSettings: () -> Unit) {
 
 @Composable
 private fun QuickMatchHero(
+    onPlay: () -> Unit,
     titleStyle: TextStyle,
     body: String,
     bodyStyle: TextStyle,
@@ -256,15 +260,9 @@ private fun QuickMatchHero(
             ) {
                 PrimaryButton(
                     text = "Play now",
-                    onClick = {},
-                    enabled = false,
+                    onClick = onPlay,
                     height = buttonHeight,
                     textStyle = MaterialTheme.typography.titleLarge.copy(fontSize = if (buttonHeight > 52.dp) 21.sp else 19.sp),
-                )
-                Text(
-                    text = "Coming soon",
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
-                    color = colors.surface,
                 )
             }
         }

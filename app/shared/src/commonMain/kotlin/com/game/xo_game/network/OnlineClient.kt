@@ -62,7 +62,7 @@ class OnlineClient(
         scope.launch {
             delay(window)
             val current = _state.value
-            if (!keepAlive && current.room == null && current.match == null) disconnect()
+            if (!keepAlive && current.room == null && current.match == null && current.searchingSince == null) disconnect()
         }
     }
 
@@ -84,6 +84,17 @@ class OnlineClient(
     }
 
     fun clearGame() = _state.update { it.clearGame() }
+
+    fun startSearch() {
+        connect()
+        _state.update { it.copy(searchingSince = it.searchingSince ?: clock()) }
+        send(ClientMessage.QuickMatch)
+    }
+
+    fun cancelSearch() {
+        send(ClientMessage.CancelQueue)
+        _state.update { it.copy(searchingSince = null) }
+    }
 
     private suspend fun run() {
         var attempt = 0
@@ -128,6 +139,9 @@ class OnlineClient(
                 }
                 if (message == ServerMessage.Error(ErrorCode.UPDATE_REQUIRED)) updateRequired = true
                 _state.update { it.reduce(message, clock()) }
+                if (message is ServerMessage.Welcome && _state.value.searchingSince != null) {
+                    outgoing.trySend(ClientMessage.QuickMatch)
+                }
                 _events.tryEmit(message)
             }
             updateRequired

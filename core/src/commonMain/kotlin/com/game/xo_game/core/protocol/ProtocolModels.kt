@@ -10,6 +10,8 @@ import kotlinx.serialization.Serializable
 
 const val PROTOCOL_VERSION = 1
 
+const val QUICK_MATCH_INTRO_MILLIS = 3_000L
+
 @Serializable
 enum class Platform { ANDROID, WEB }
 

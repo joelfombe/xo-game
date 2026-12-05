@@ -67,6 +67,29 @@ class OnlineClientTest {
     }
 
     @Test
+    fun searchingJoinsTheQueueOnceConnectedAndAgainAfterReconnecting() = runTest {
+        val client = client()
+        client.startSearch()
+        runCurrent()
+        assertEquals(0L, client.state.value.searchingSince)
+        transport.current.receive(ServerMessage.Welcome("token-1", profile, serverTime = 0))
+        runCurrent()
+        assertEquals(ClientMessage.QuickMatch, transport.current.sent.last())
+
+        transport.current.drop()
+        advanceTimeBy(1_500)
+        runCurrent()
+        transport.current.receive(ServerMessage.Welcome("token-1", profile, serverTime = 0))
+        runCurrent()
+        assertEquals(ClientMessage.QuickMatch, transport.current.sent.last())
+
+        client.cancelSearch()
+        runCurrent()
+        assertEquals(ClientMessage.CancelQueue, transport.current.sent.last())
+        assertEquals(null, client.state.value.searchingSince)
+    }
+
+    @Test
     fun aDroppedConnectionIsRetriedWithTheSavedToken() = runTest {
         val client = client()
         client.connect()
