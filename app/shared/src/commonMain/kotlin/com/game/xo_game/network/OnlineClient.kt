@@ -33,7 +33,7 @@ class OnlineClient(
     private val sessionStore: SessionStore,
     private val profile: () -> PlayerProfile?,
     private val scope: CoroutineScope,
-    private val url: String = serverUrl(),
+    private val urls: List<String> = serverUrls(),
     private val platform: Platform = currentPlatform,
     private val retryDelays: List<Duration> = listOf(1.seconds, 2.seconds, 4.seconds),
     private val clock: () -> Long = monotonicClock(),
@@ -50,6 +50,7 @@ class OnlineClient(
     fun now(): Long = clock()
 
     private var keepAlive = false
+    private var urlIndex = 0
 
     fun connect() {
         keepAlive = true
@@ -118,12 +119,20 @@ class OnlineClient(
             _state.update {
                 it.copy(connection = if (attempt == 0) ConnectionStatus.CONNECTING else ConnectionStatus.RECONNECTING)
             }
-            val updateRequired = runCatchingSession { attempt = 0 }
+            var welcomed = false
+            val updateRequired = runCatchingSession {
+                attempt = 0
+                welcomed = true
+            }
             if (updateRequired) {
                 _state.update { it.copy(connection = ConnectionStatus.UPDATE_REQUIRED) }
                 return
             }
             _state.update { it.copy(connection = ConnectionStatus.RECONNECTING) }
+            if (!welcomed) {
+                urlIndex = (urlIndex + 1) % urls.size
+                if (urlIndex != 0) continue
+            }
             delay(retryDelays[attempt.coerceAtMost(retryDelays.lastIndex)])
             attempt++
         }
@@ -139,7 +148,7 @@ class OnlineClient(
 
     private suspend fun session(onWelcome: () -> Unit): Boolean = coroutineScope {
         val me = profile() ?: return@coroutineScope false
-        val session = transport.open(url)
+        val session = transport.open(urls[urlIndex % urls.size])
         outgoing = Channel(Channel.UNLIMITED)
         val writer = launch {
             for (message in outgoing) session.send(ProtocolJson.encode(message))

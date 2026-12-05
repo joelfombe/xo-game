@@ -10,8 +10,10 @@ import kotlinx.coroutines.flow.consumeAsFlow
 class FakeTransport : Transport {
     val sessions = mutableListOf<FakeSession>()
     var failNext = false
+    val opened = mutableListOf<String>()
 
     override suspend fun open(url: String): TransportSession {
+        opened += url
         if (failNext) {
             failNext = false
             error("Connection refused")
