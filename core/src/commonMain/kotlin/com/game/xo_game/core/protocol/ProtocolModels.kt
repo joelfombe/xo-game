@@ -90,6 +90,39 @@ enum class MatchEndReason { DECIDED, FORFEIT, DISCONNECTED }
 data class MatchResult(val winner: Seat?, val reason: MatchEndReason, val score: Score)
 
 @Serializable
+enum class MatchOutcome { WIN, DRAW, LOSS }
+
+@Serializable
+data class PlayerStats(
+    val games: Int = 0,
+    val wins: Int = 0,
+    val draws: Int = 0,
+    val losses: Int = 0,
+    val bestStreak: Int = 0,
+    val currentStreak: Int = 0,
+) {
+    val winRate: Int get() = if (games == 0) 0 else (wins * 100 + games / 2) / games
+}
+
+@Serializable
+data class HistoryEntry(
+    val matchId: String,
+    val opponent: PlayerInfo,
+    val mode: MatchMode,
+    val length: SeriesLength,
+    val outcome: MatchOutcome,
+    val endedAt: Long,
+)
+
+@Serializable
+data class ProfileView(
+    val stats: PlayerStats,
+    val history: List<HistoryEntry>,
+    val joinedAt: Long,
+    val serverTime: Long,
+)
+
+@Serializable
 enum class ErrorCode {
     UPDATE_REQUIRED,
     NOT_SIGNED_IN,

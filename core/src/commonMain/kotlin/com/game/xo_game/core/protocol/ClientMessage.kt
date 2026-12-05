@@ -53,6 +53,10 @@ sealed interface ClientMessage {
     data class Emote(val emote: Reaction) : ClientMessage
 
     @Serializable
+    @SerialName("GetProfile")
+    data object GetProfile : ClientMessage
+
+    @Serializable
     @SerialName("Leave")
     data object Leave : ClientMessage
 }

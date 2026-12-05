@@ -8,6 +8,7 @@ import com.game.xo_game.core.protocol.MatchMode
 import com.game.xo_game.core.protocol.MatchResult
 import com.game.xo_game.core.protocol.PROTOCOL_VERSION
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.ProfileView
 import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomCode
@@ -39,6 +40,7 @@ class GameServer(
     private val clock: () -> Long = System::currentTimeMillis,
     private val random: Random = Random.Default,
     private val timings: ServerTimings = ServerTimings(),
+    private val matches: MatchStore = InMemoryMatchStore(),
 ) {
     private val mutex = Mutex()
     private val players = mutableMapOf<String, Player>()
@@ -60,6 +62,7 @@ class GameServer(
             is ClientMessage.Rematch -> rematch(player, message.accept)
             ClientMessage.Leave -> leave(player)
             is ClientMessage.Emote -> emote(player, message.emote)
+            ClientMessage.GetProfile -> sendProfile(player, checkNotNull(connection.guest))
             is ClientMessage.Hello -> Unit
         }
     }
@@ -252,6 +255,9 @@ class GameServer(
         match.cancelJobs()
         val status = match.series.status as SeriesStatus.SeriesFinished
         match.broadcast(ServerMessage.MatchEnded(MatchResult(status.winner, reason, match.series.score.toScore())))
+        matches.record(
+            MatchRecord(match.id, match.mode, match.series.length, match.first.info, match.second.info, status.winner, clock()),
+        )
         match.players.forEach { it.match = null }
         if (reason == MatchEndReason.DECIDED) match.players.forEach { it.lastMatch = match }
         match.first.room?.let { room ->
@@ -287,6 +293,12 @@ class GameServer(
             }
             else -> Unit
         }
+    }
+
+    private fun sendProfile(player: Player, guest: Guest) {
+        val history = matches.historyOf(player.id)
+        val view = ProfileView(statsOf(history), history.takeLast(HISTORY_SIZE).reversed(), guest.createdAt, clock())
+        player.send(ServerMessage.Profile(view))
     }
 
     private fun emote(player: Player, emote: Reaction) {
@@ -392,3 +404,5 @@ class GameServer(
         mutex.withLock { action() }
     }
 }
+
+private const val HISTORY_SIZE = 20

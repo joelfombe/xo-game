@@ -51,6 +51,10 @@ sealed interface ServerMessage {
     data class EmoteReceived(val emote: Reaction) : ServerMessage
 
     @Serializable
+    @SerialName("Profile")
+    data class Profile(val profile: ProfileView) : ServerMessage
+
+    @Serializable
     @SerialName("Error")
     data class Error(val code: ErrorCode) : ServerMessage
 }
