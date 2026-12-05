@@ -13,6 +13,8 @@ import com.game.xo_game.core.series.Seat
 import com.game.xo_game.match.ConnectionNotice
 import com.game.xo_game.match.MatchResult
 import com.game.xo_game.match.MatchUiState
+import com.game.xo_game.match.RematchOffer
+import com.game.xo_game.network.RematchStatus
 import com.game.xo_game.match.MoveEntry
 import com.game.xo_game.match.Outcome
 import com.game.xo_game.match.PlayerCard
@@ -23,6 +25,8 @@ import com.game.xo_game.network.ConnectionStatus
 import com.game.xo_game.network.OnlineState
 
 const val RECONNECT_SECONDS = 30
+
+const val REMATCH_SECONDS = 15
 
 internal val Platform.label: String
     get() = when (this) {
@@ -116,7 +120,15 @@ internal fun onlineMatchUiState(state: OnlineState, now: Long): MatchUiState? {
         tally = snapshot?.score?.tallyFor(you) ?: state.result?.score?.tallyFor(you) ?: Tally.ZERO,
         result = result,
         canResign = result == null && turn != Turn.NONE,
-        canRematch = false,
+        canRematch = state.result?.reason == MatchEndReason.DECIDED &&
+            state.rematch in setOf(RematchStatus.AVAILABLE, RematchStatus.REQUESTED),
+        rematchWaiting = state.rematch == RematchStatus.REQUESTED,
+        rematchNote = "$opponentName can't play again right now."
+            .takeIf { result != null && state.rematch == RematchStatus.OPPONENT_DECLINED },
+        rematchOffer = state.rematchOffer?.let { from ->
+            secondsUntil(state.rematchOfferEndsAt, now)?.takeIf { it > 0 && result != null }
+                ?.let { RematchOffer(from.name, from.avatar, it, REMATCH_SECONDS) }
+        },
         gameNote = gameNote,
         gameOutcome = gameOutcome,
         secondsLeft = secondsUntil(state.turnEndsAt, now).takeIf { result == null && turn != Turn.NONE },

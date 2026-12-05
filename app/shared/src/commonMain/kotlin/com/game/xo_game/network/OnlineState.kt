@@ -10,6 +10,8 @@ import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomView
 import com.game.xo_game.core.protocol.ServerMessage
 
+enum class RematchStatus { AVAILABLE, REQUESTED, OPPONENT_DECLINED, CLOSED }
+
 enum class ConnectionStatus { IDLE, CONNECTING, CONNECTED, RECONNECTING, UPDATE_REQUIRED }
 
 data class OnlineState(
@@ -24,21 +26,35 @@ data class OnlineState(
     val result: MatchResult? = null,
     val searchingSince: Long? = null,
     val introEndsAt: Long? = null,
+    val introIsRematch: Boolean = false,
+    val rematch: RematchStatus = RematchStatus.AVAILABLE,
+    val rematchOffer: PlayerInfo? = null,
+    val rematchOfferEndsAt: Long? = null,
 ) {
     val isConnected: Boolean get() = connection == ConnectionStatus.CONNECTED
 
     fun reduce(message: ServerMessage, now: Long): OnlineState = when (message) {
-        is ServerMessage.Welcome -> copy(connection = ConnectionStatus.CONNECTED, profile = message.profile)
+        is ServerMessage.Welcome -> copy(
+            connection = ConnectionStatus.CONNECTED,
+            profile = message.profile,
+            rematch = if (result != null) RematchStatus.CLOSED else rematch,
+            rematchOffer = null,
+            rematchOfferEndsAt = null,
+        )
         is ServerMessage.RoomState -> copy(room = message.room, roomClosed = null, result = null)
         is ServerMessage.RoomClosed -> copy(room = null, roomClosed = message.reason)
         is ServerMessage.MatchStarted -> copy(
             room = null,
             searchingSince = null,
+            rematch = RematchStatus.AVAILABLE,
+            rematchOffer = null,
+            rematchOfferEndsAt = null,
             introEndsAt = when {
                 message.match.mode != MatchMode.QUICK_MATCH -> null
                 message.match.matchId == match?.matchId -> introEndsAt
                 else -> now + QUICK_MATCH_INTRO_MILLIS
             },
+            introIsRematch = if (message.match.matchId == match?.matchId) introIsRematch else result != null,
             match = message.match,
             snapshot = null,
             turnEndsAt = null,
@@ -53,8 +69,16 @@ data class OnlineState(
             copy(opponentAwayUntil = now + (message.deadline - message.serverTime), turnEndsAt = null)
         ServerMessage.OpponentReconnected -> copy(opponentAwayUntil = null)
         is ServerMessage.MatchEnded -> copy(result = message.result, turnEndsAt = null, opponentAwayUntil = null)
-        is ServerMessage.RematchOffer, ServerMessage.RematchDeclined, is ServerMessage.EmoteReceived,
-        is ServerMessage.Error -> this
+        is ServerMessage.RematchOffer -> copy(
+            rematchOffer = message.from,
+            rematchOfferEndsAt = now + (message.deadline - message.serverTime),
+        )
+        ServerMessage.RematchDeclined -> copy(
+            rematch = RematchStatus.OPPONENT_DECLINED,
+            rematchOffer = null,
+            rematchOfferEndsAt = null,
+        )
+        is ServerMessage.EmoteReceived, is ServerMessage.Error -> this
     }
 
     fun clearGame(): OnlineState =

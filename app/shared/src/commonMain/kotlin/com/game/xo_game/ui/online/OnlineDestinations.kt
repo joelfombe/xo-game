@@ -174,7 +174,13 @@ fun OnlineMatchDestination(client: OnlineClient, onHome: () -> Unit, onNewMatch:
     if (intro != null && match != null) {
         val opponent = match.player(match.you.other)
         val youPlayX = online.snapshot?.xSeat?.let { it == match.you } ?: true
-        MatchFoundScreen(you = match.player(match.you), opponent = opponent, youPlayX = youPlayX, secondsLeft = intro)
+        MatchFoundScreen(
+            you = match.player(match.you),
+            opponent = opponent,
+            youPlayX = youPlayX,
+            secondsLeft = intro,
+            rematch = online.introIsRematch,
+        )
         return
     }
     val current: MatchUiState = state ?: return
@@ -186,7 +192,8 @@ fun OnlineMatchDestination(client: OnlineClient, onHome: () -> Unit, onNewMatch:
                 viewModel.leave()
                 exit(onHome)
             },
-            onRematch = {},
+            onRematch = client::requestRematch,
+            onDeclineRematch = client::declineRematch,
             onNewMatch = {
                 val mode = client.state.value.match?.mode ?: MatchMode.ROOM
                 exit { onNewMatch(mode) }

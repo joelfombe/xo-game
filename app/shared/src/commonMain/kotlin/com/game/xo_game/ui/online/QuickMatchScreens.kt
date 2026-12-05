@@ -272,7 +272,7 @@ private fun PlatformBubble(icon: androidx.compose.ui.graphics.vector.ImageVector
 }
 
 @Composable
-fun MatchFoundScreen(you: PlayerInfo, opponent: PlayerInfo, youPlayX: Boolean, secondsLeft: Int) {
+fun MatchFoundScreen(you: PlayerInfo, opponent: PlayerInfo, youPlayX: Boolean, secondsLeft: Int, rematch: Boolean = false) {
     val colors = XoTheme.colors
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
         val wide = maxWidth >= WideLayoutMinWidth
@@ -293,7 +293,7 @@ fun MatchFoundScreen(you: PlayerInfo, opponent: PlayerInfo, youPlayX: Boolean, s
                     color = colors.textSecondary,
                 )
                 Text(
-                    text = "Match found!",
+                    text = if (rematch) "Rematch!" else "Match found!",
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = if (wide) 40.sp else 36.sp),
                     color = colors.markX,
                     modifier = Modifier.semantics { heading() },
@@ -322,7 +322,10 @@ fun MatchFoundScreen(you: PlayerInfo, opponent: PlayerInfo, youPlayX: Boolean, s
                 }
             }
             Text(
-                text = if (youPlayX) "You go first · coin toss" else "${opponent.name.substringBefore('#')} goes first · coin toss",
+                text = buildString {
+                    append(if (youPlayX) "You go first" else "${opponent.name.substringBefore('#')} goes first")
+                    append(if (rematch) " · sides swapped" else " · coin toss")
+                },
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 15.sp),
                 color = colors.markXShadow,
                 modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(colors.blueContainer)

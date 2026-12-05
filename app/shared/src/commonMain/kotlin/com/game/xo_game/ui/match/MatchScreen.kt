@@ -84,6 +84,7 @@ data class MatchActions(
     val onRematch: () -> Unit,
     val onNewMatch: () -> Unit,
     val onHome: () -> Unit,
+    val onDeclineRematch: () -> Unit = {},
 )
 
 private enum class Confirmation { RESIGN, LEAVE }
@@ -173,6 +174,12 @@ fun MatchScreen(
             }
         }
     }
+
+    RematchInviteHost(
+        offer = state.rematchOffer.takeIf { resultVisible },
+        onAccept = actions.onRematch,
+        onDecline = actions.onDeclineRematch,
+    )
 
     val notice = state.connectionNotice.takeIf { result == null }
     ModalOverlay(visible = notice != null && confirmation == null, style = OverlayStyle.CenteredDialog, scrimAlpha = 0.4f) {

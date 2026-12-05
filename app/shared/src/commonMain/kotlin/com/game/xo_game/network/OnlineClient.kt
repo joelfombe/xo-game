@@ -85,6 +85,16 @@ class OnlineClient(
 
     fun clearGame() = _state.update { it.clearGame() }
 
+    fun requestRematch() {
+        if (!send(ClientMessage.Rematch(accept = true))) return
+        _state.update { it.copy(rematch = RematchStatus.REQUESTED, rematchOffer = null, rematchOfferEndsAt = null) }
+    }
+
+    fun declineRematch() {
+        send(ClientMessage.Rematch(accept = false))
+        _state.update { it.copy(rematch = RematchStatus.CLOSED, rematchOffer = null, rematchOfferEndsAt = null) }
+    }
+
     fun startSearch() {
         connect()
         _state.update { it.copy(searchingSince = it.searchingSince ?: clock()) }

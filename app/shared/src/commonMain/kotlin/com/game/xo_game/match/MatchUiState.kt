@@ -15,6 +15,8 @@ sealed interface ResultReason {
     data object Disconnected : ResultReason
 }
 
+data class RematchOffer(val name: String, val avatar: Int, val secondsLeft: Int, val totalSeconds: Int)
+
 data class ConnectionNotice(val opponentName: String?, val secondsLeft: Int?, val totalSeconds: Int)
 
 enum class Turn { YOU, OPPONENT, NONE }
@@ -63,6 +65,9 @@ data class MatchUiState(
     val secondsLeft: Int? = null,
     val totalSeconds: Int? = null,
     val connectionNotice: ConnectionNotice? = null,
+    val rematchWaiting: Boolean = false,
+    val rematchNote: String? = null,
+    val rematchOffer: RematchOffer? = null,
 ) {
     val isOver: Boolean get() = result != null
 }

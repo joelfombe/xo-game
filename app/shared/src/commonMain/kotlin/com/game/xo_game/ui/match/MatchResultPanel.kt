@@ -67,13 +67,21 @@ internal fun MatchResultPanel(
                 textAlign = TextAlign.Center,
             )
             TallyBox(state, wide)
+            state.rematchNote?.let { note ->
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                    color = colors.textSecondary,
+                    textAlign = TextAlign.Center,
+                )
+            }
             if (wide) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (state.canRematch) {
-                        PrimaryButton(text = "Rematch", onClick = actions.onRematch, modifier = Modifier.weight(1f))
+                        RematchButton(state, actions, Modifier.weight(1f))
                     }
                     SecondaryButton(
                         text = "New match",
@@ -91,7 +99,7 @@ internal fun MatchResultPanel(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     if (state.canRematch) {
-                        PrimaryButton(text = "Rematch", onClick = actions.onRematch, modifier = Modifier.fillMaxWidth())
+                        RematchButton(state, actions, Modifier.fillMaxWidth())
                         SecondaryButton(text = "New match", onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
                     } else {
                         PrimaryButton(text = "New match", onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
@@ -151,4 +159,14 @@ internal fun TallyItem(value: Int, label: String, color: Color, wide: Boolean) {
         )
         Text(text = label, style = MaterialTheme.typography.labelSmall, color = XoTheme.colors.textSecondary)
     }
+}
+
+@Composable
+private fun RematchButton(state: MatchUiState, actions: MatchActions, modifier: Modifier) {
+    PrimaryButton(
+        text = if (state.rematchWaiting) "Waiting for ${state.opponentShortName}…" else "Rematch",
+        onClick = actions.onRematch,
+        enabled = !state.rematchWaiting,
+        modifier = modifier,
+    )
 }
