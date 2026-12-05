@@ -7,6 +7,7 @@ import com.game.xo_game.core.protocol.MatchInfo
 import com.game.xo_game.core.protocol.MatchMode
 import com.game.xo_game.core.protocol.Platform
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.Score
 import com.game.xo_game.core.series.GameEndReason
 import com.game.xo_game.core.series.Seat
@@ -125,6 +126,9 @@ internal fun onlineMatchUiState(state: OnlineState, now: Long): MatchUiState? {
         rematchWaiting = state.rematch == RematchStatus.REQUESTED,
         rematchNote = "$opponentName can't play again right now."
             .takeIf { result != null && state.rematch == RematchStatus.OPPONENT_DECLINED },
+        reactions = Reaction.entries,
+        opponentReaction = state.opponentReaction.takeIf { (state.opponentReactionUntil ?: 0) > now },
+        yourReaction = state.yourReaction.takeIf { (state.yourReactionUntil ?: 0) > now },
         rematchOffer = state.rematchOffer?.let { from ->
             secondsUntil(state.rematchOfferEndsAt, now)?.takeIf { it > 0 && result != null }
                 ?.let { RematchOffer(from.name, from.avatar, it, REMATCH_SECONDS) }

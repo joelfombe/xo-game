@@ -5,6 +5,7 @@ import com.game.xo_game.core.protocol.ClientMessage
 import com.game.xo_game.core.protocol.ErrorCode
 import com.game.xo_game.core.protocol.Platform
 import com.game.xo_game.core.protocol.ProtocolJson
+import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.ServerMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -84,6 +85,11 @@ class OnlineClient(
     }
 
     fun clearGame() = _state.update { it.clearGame() }
+
+    fun react(reaction: Reaction) {
+        if (!send(ClientMessage.Emote(reaction))) return
+        _state.update { it.copy(yourReaction = reaction, yourReactionUntil = clock() + REACTION_SHOWN_MILLIS) }
+    }
 
     fun requestRematch() {
         if (!send(ClientMessage.Rematch(accept = true))) return

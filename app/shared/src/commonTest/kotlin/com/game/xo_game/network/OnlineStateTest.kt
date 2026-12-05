@@ -8,6 +8,7 @@ import com.game.xo_game.core.protocol.MatchResult
 import com.game.xo_game.core.protocol.MatchSnapshot
 import com.game.xo_game.core.protocol.Platform
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomSettings
 import com.game.xo_game.core.protocol.RoomView
@@ -91,6 +92,13 @@ class OnlineStateTest {
         assertNull(started.searchingSince)
         assertEquals(4_000, started.introEndsAt)
         assertEquals(4_000, started.reduce(ServerMessage.MatchStarted(quick), now = 2_000).introEndsAt)
+    }
+
+    @Test
+    fun aReactionIsShownForAWhile() {
+        val state = OnlineState(match = match).reduce(ServerMessage.EmoteReceived(Reaction.GG), now = 1_000)
+        assertEquals(Reaction.GG, state.opponentReaction)
+        assertEquals(1_000 + REACTION_SHOWN_MILLIS, state.opponentReactionUntil)
     }
 
     @Test

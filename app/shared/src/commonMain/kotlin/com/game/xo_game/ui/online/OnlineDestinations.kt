@@ -194,6 +194,7 @@ fun OnlineMatchDestination(client: OnlineClient, onHome: () -> Unit, onNewMatch:
             },
             onRematch = client::requestRematch,
             onDeclineRematch = client::declineRematch,
+            onReact = client::react,
             onNewMatch = {
                 val mode = client.state.value.match?.mode ?: MatchMode.ROOM
                 exit { onNewMatch(mode) }

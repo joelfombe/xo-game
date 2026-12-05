@@ -6,9 +6,12 @@ import com.game.xo_game.core.protocol.QUICK_MATCH_INTRO_MILLIS
 import com.game.xo_game.core.protocol.MatchResult
 import com.game.xo_game.core.protocol.MatchSnapshot
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomView
 import com.game.xo_game.core.protocol.ServerMessage
+
+const val REACTION_SHOWN_MILLIS = 2_500L
 
 enum class RematchStatus { AVAILABLE, REQUESTED, OPPONENT_DECLINED, CLOSED }
 
@@ -30,6 +33,10 @@ data class OnlineState(
     val rematch: RematchStatus = RematchStatus.AVAILABLE,
     val rematchOffer: PlayerInfo? = null,
     val rematchOfferEndsAt: Long? = null,
+    val opponentReaction: Reaction? = null,
+    val opponentReactionUntil: Long? = null,
+    val yourReaction: Reaction? = null,
+    val yourReactionUntil: Long? = null,
 ) {
     val isConnected: Boolean get() = connection == ConnectionStatus.CONNECTED
 
@@ -78,7 +85,11 @@ data class OnlineState(
             rematchOffer = null,
             rematchOfferEndsAt = null,
         )
-        is ServerMessage.EmoteReceived, is ServerMessage.Error -> this
+        is ServerMessage.EmoteReceived -> copy(
+            opponentReaction = message.emote,
+            opponentReactionUntil = now + REACTION_SHOWN_MILLIS,
+        )
+        is ServerMessage.Error -> this
     }
 
     fun clearGame(): OnlineState =

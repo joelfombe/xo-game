@@ -76,6 +76,7 @@ import kotlinx.coroutines.delay
 import com.game.xo_game.feedback.GameCue
 import com.game.xo_game.ui.feedback.GameFeedback
 import kotlinx.coroutines.flow.Flow
+import com.game.xo_game.core.protocol.Reaction
 
 data class MatchActions(
     val onCell: (Int) -> Unit,
@@ -85,6 +86,7 @@ data class MatchActions(
     val onNewMatch: () -> Unit,
     val onHome: () -> Unit,
     val onDeclineRematch: () -> Unit = {},
+    val onReact: (Reaction) -> Unit = {},
 )
 
 private enum class Confirmation { RESIGN, LEAVE }
@@ -143,17 +145,17 @@ fun MatchScreen(
         val wide = maxWidth >= WideLayoutMinWidth
         val panelResult = result.takeIf { resultVisible }
         if (wide) {
-            WideMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
+            WideMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign, onReact = actions.onReact)
             ModalOverlay(visible = panelResult != null, style = OverlayStyle.CenteredDialog, scrimAlpha = 0.32f) {
                 panelResult?.let { WideResultDialog(state, it, actions) }
             }
         } else {
             var collapsed by rememberSaveable(result) { mutableStateOf(false) }
             when {
-                panelResult == null -> CompactMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
+                panelResult == null -> CompactMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign, onReact = actions.onReact)
                 collapsed -> Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars)) {
-                        CompactMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign)
+                        CompactMatchLayout(state, onCell = actions.onCell, onLeave = requestLeave, onResign = requestResign, onReact = actions.onReact)
                     }
                     ResultPeekBar(
                         title = resultTitle(panelResult.outcome),
@@ -233,6 +235,7 @@ private fun CompactMatchLayout(
     onCell: (Int) -> Unit,
     onLeave: () -> Unit,
     onResign: () -> Unit,
+    onReact: (Reaction) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val short = maxHeight < ShortScreenMaxHeight
     Column(
@@ -244,14 +247,16 @@ private fun CompactMatchLayout(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         CompactHeader(state, onLeave = onLeave, onResign = onResign)
-        PlayerStrip(
-            name = state.opponent.name,
-            detail = state.opponent.detail,
-            avatar = state.opponent.avatar,
-            mark = state.opponent.mark,
-            active = state.turn == Turn.OPPONENT,
-            dimmed = state.turn == Turn.YOU,
-        )
+        WithReaction(state.opponentReaction) {
+            PlayerStrip(
+                name = state.opponent.name,
+                detail = state.opponent.detail,
+                avatar = state.opponent.avatar,
+                mark = state.opponent.mark,
+                active = state.turn == Turn.OPPONENT,
+                dimmed = state.turn == Turn.YOU,
+            )
+        }
         TurnLabel(state, Modifier.fillMaxWidth())
         MatchTimeBar(state)
         Column(
@@ -270,14 +275,19 @@ private fun CompactMatchLayout(
                     modifier = Modifier.size(side),
                 )
             }
-            PlayerStrip(
-                name = state.you.name,
-                detail = state.you.detail,
-                avatar = state.you.avatar,
-                mark = state.you.mark,
-                active = state.turn == Turn.YOU,
-                dimmed = state.turn == Turn.OPPONENT,
-            )
+            WithReaction(state.yourReaction) {
+                PlayerStrip(
+                    name = state.you.name,
+                    detail = state.you.detail,
+                    avatar = state.you.avatar,
+                    mark = state.you.mark,
+                    active = state.turn == Turn.YOU,
+                    dimmed = state.turn == Turn.OPPONENT,
+                )
+            }
+        }
+        if (state.reactions.isNotEmpty()) {
+            ReactionChips(state.reactions, onReact, Modifier.fillMaxWidth(), fill = true)
         }
         LinkButton(
             text = "Resign",

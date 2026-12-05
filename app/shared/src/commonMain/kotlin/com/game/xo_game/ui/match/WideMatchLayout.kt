@@ -35,6 +35,7 @@ import com.game.xo_game.match.Turn
 import com.game.xo_game.ui.components.GameBoard
 import com.game.xo_game.ui.components.MarkGlyph
 import com.game.xo_game.ui.components.PlayerStrip
+import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.ui.components.SecondaryButton
 import com.game.xo_game.ui.components.SecondaryVariant
 import com.game.xo_game.ui.components.XoCard
@@ -54,6 +55,7 @@ internal fun WideMatchLayout(
     onCell: (Int) -> Unit,
     onLeave: () -> Unit,
     onResign: () -> Unit,
+    onReact: (Reaction) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
         WideTopBar(title = state.title, subtitle = state.subtitle, leaveText = "Leave", onLeave = onLeave)
@@ -70,7 +72,7 @@ internal fun WideMatchLayout(
                 verticalAlignment = Alignment.Top,
             ) {
                 BoardColumn(state, boardSize, onCell)
-                Aside(state, onResign)
+                Aside(state, onResign, onReact)
             }
         }
     }
@@ -128,14 +130,16 @@ private fun BoardColumn(state: MatchUiState, boardSize: Dp, onCell: (Int) -> Uni
         modifier = Modifier.width(boardSize),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        PlayerStrip(
-            name = state.opponent.name,
-            detail = state.opponent.detail,
-            avatar = state.opponent.avatar,
-            mark = state.opponent.mark,
-            active = state.turn == Turn.OPPONENT,
-            horizontalPadding = 16.dp,
-        )
+        WithReaction(state.opponentReaction) {
+            PlayerStrip(
+                name = state.opponent.name,
+                detail = state.opponent.detail,
+                avatar = state.opponent.avatar,
+                mark = state.opponent.mark,
+                active = state.turn == Turn.OPPONENT,
+                horizontalPadding = 16.dp,
+            )
+        }
         GameBoard(
             cells = state.cells,
             onCellClick = onCell.takeIf { state.turn == Turn.YOU },
@@ -146,19 +150,21 @@ private fun BoardColumn(state: MatchUiState, boardSize: Dp, onCell: (Int) -> Uni
             showCellKeys = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        PlayerStrip(
-            name = state.you.name,
-            detail = state.you.detail,
-            avatar = state.you.avatar,
-            mark = state.you.mark,
-            active = state.turn == Turn.YOU,
-            horizontalPadding = 16.dp,
-        )
+        WithReaction(state.yourReaction) {
+            PlayerStrip(
+                name = state.you.name,
+                detail = state.you.detail,
+                avatar = state.you.avatar,
+                mark = state.you.mark,
+                active = state.turn == Turn.YOU,
+                horizontalPadding = 16.dp,
+            )
+        }
     }
 }
 
 @Composable
-private fun Aside(state: MatchUiState, onResign: () -> Unit) {
+private fun Aside(state: MatchUiState, onResign: () -> Unit, onReact: (Reaction) -> Unit) {
     val colors = XoTheme.colors
     Column(
         modifier = Modifier.width(AsideWidth),
@@ -184,6 +190,17 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit) {
                 Text(text = "No moves yet.", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
             }
             state.moves.forEach { MoveRow(it.number, it.mark, if (it.byYou) "You" else state.opponentShortName, it.cell) }
+        }
+        if (state.reactions.isNotEmpty()) {
+            AsidePanel {
+                Text(
+                    text = "Reactions",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.text,
+                    modifier = Modifier.semantics { heading() },
+                )
+                ReactionChips(state.reactions, onReact, Modifier.fillMaxWidth(), fill = false)
+            }
         }
         SecondaryButton(
             text = "Resign",
