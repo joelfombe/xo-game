@@ -9,7 +9,7 @@ XO é um jogo da velha online e multiplataforma feito em Kotlin Multiplatform pa
 
 - **Público:** qualquer pessoa, sem cadastro obrigatório. Entra como convidado em segundos.
 - **Tom:** divertido e leve, com tipografia arredondada e animações curtas.
-- **Idioma da interface:** todo texto de interface é em inglês.
+- **Idioma da interface:** inglês por padrão, com português (pt-PT, tratando o jogador por "você") escolhido em Settings.
 
 ## Escopo da entrega (7 de dezembro de 2026)
 
@@ -43,7 +43,7 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 - Setup do vs Bot: fecha pela barra, pelo X, pelo voltar ou arrastando para baixo.
 - Resultado da partida (vs Bot e Local): arrastar para baixo recolhe o sheet numa faixa no rodapé ("<resultado> · Show result") e mostra o tabuleiro final. Tocar na faixa ou arrastá-la para cima reabre o resultado.
 
-**Vibração (Android):** curta e só onde informa algo, inspirada no chess.com, que vibra nas jogadas e no aviso de tempo baixo, mas não nos botões. Usa o `LocalHapticFeedback` do Compose, que respeita a configuração de vibração do aparelho; na web não faz nada. Não há opção própria em Settings nesta entrega.
+**Vibração (Android):** curta e só onde informa algo, inspirada no chess.com, que vibra nas jogadas e no aviso de tempo baixo, mas não nos botões. Usa o `LocalHapticFeedback` do Compose, que respeita a configuração de vibração do aparelho; na web não faz nada. Pode ser desligada em Settings ("Vibration", só no Android).
 
 | Evento | Vibração |
 | --- | --- |
@@ -64,7 +64,14 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 | Notificação de revanche chega | Duas notas curtas |
 | Botões e navegação | Nenhum |
 
-**Settings:** no mobile abre pela engrenagem no topo da Home; na web, pela barra lateral. Nesta entrega tem só "Sound effects" e "Delete guest data & sign out".
+**Settings:** no mobile abre pela engrenagem no topo da Home; na web, pela barra lateral (em qualquer página). Tudo fica guardado no aparelho:
+
+- **Account:** "Name & avatar" abre o mesmo formulário da entrada; o novo nome vai para o servidor no próximo `Hello` (o servidor mantém o nome único).
+- **Game:** "Sound effects"; "Vibration" (Android); "Browser notifications" (web: partida iniciada, alguém entrou na sua sala e pedido de revanche, só com a aba em segundo plano; pede a permissão do navegador ao ligar); "Highlight winning moves" (marca as casas que ganham na hora, só em vs Bot e Local).
+- **Theme:** Light, Dark ou System. O escuro usa uma paleta própria (`DarkXoColors`) com os mesmos papéis de cor do claro.
+- **Language:** English ou Português.
+- **About:** How to play, Keyboard shortcuts (web), Privacy policy e a versão do app.
+- "Delete guest data & sign out" (com confirmação).
 
 **Orientação:** celulares Android ficam em retrato; tablets giram. Em telas com menos de 560 dp de altura (web em paisagem no celular), a partida rola com o tabuleiro em tamanho fixo.
 
@@ -86,7 +93,7 @@ Android e Web têm as mesmas funcionalidades; só o layout muda. Sem iOS (sem Ma
 | Fontes | Fredoka (títulos, 600/700) e Nunito (textos, 700/800) |
 | Cantos | botões 14–16, cartões 18–24, casas do tabuleiro 18–22 |
 
-Tabuleiro: 9 casas brancas arredondadas, separadas por 8–10 px, sobre um fundo `#D6E2EC` com cantos 26–30. Avatares: círculo colorido com "carinha" branca (dois olhos + sorriso). Tema escuro fica para depois.
+Tabuleiro: 9 casas brancas arredondadas, separadas por 8–10 px, sobre um fundo `#D6E2EC` com cantos 26–30. Avatares: círculo colorido com "carinha" branca (dois olhos + sorriso). O tema escuro troca só as cores neutras e de superfície; X, O e o amarelo de ação continuam reconhecíveis.
 
 ## Entrada e contas
 
@@ -202,7 +209,7 @@ Mobile e web, conforme o canvas:
 - Create room, Waiting room (host / guest), Join room (código + estado de erro)
 - Local: setup, partida, resultado
 - Match, Match end (com notificação de revanche), Opponent disconnected
-- Profile, Settings (som + apagar dados)
+- Profile, Settings (conta, jogo, tema, idioma, sobre, apagar dados)
 
 Navegação:
 
@@ -226,10 +233,6 @@ Home ──> Quick match ──> Searching ──> Match found ──┐
 | Ranking semanal e geral | Depende do rating | Sim |
 | Link de convite e deep link no Android | O código de 6 caracteres já resolve | Sim |
 | Notificação de convite fora da partida | Precisa de presença online e amigos | Sim |
-| Notificações do navegador | Extra da web | Sim |
-| Maior parte de Settings (tema, idioma, vibração) | Fica só som + apagar dados | Sim |
-| Tema escuro | Designs ainda não feitos | Não |
-| Idioma português | Interface só em inglês | Não |
 | Amigos e jogadores recentes | Fora do escopo | Não |
 | Conquistas | Fora do escopo | Não |
 | Replay jogada a jogada | Fora do escopo | Não |
@@ -330,7 +333,7 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 - [x] Partida validada no servidor com o motor de `core`
 - [x] Relógio de 15 s, jogada aleatória no estouro, derrota após dois
 - [x] Desconexão: 30 s para voltar, depois W.O.
-- [ ] **Marco: Android × web jogando online**
+- [x] **Marco: Android × web jogando online**
 
 ### 3–4 dez · Quick match e perfil
 - [x] Fila de quick match + sugestão de bot após 20 s
@@ -338,6 +341,7 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 - [x] Reações fixas
 - [x] Banco de dados: estatísticas e histórico
 - [x] Tela de perfil
+- [x] Settings completo: nome e avatar, vibração, destacar jogadas vencedoras, notificações do navegador, tema escuro, português
 
 ### 5 dez · Entrega local
 Sem deploy: a avaliação roda tudo localmente (servidor, web e Android) a partir do README.

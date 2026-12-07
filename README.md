@@ -11,7 +11,8 @@ Online tic-tac-toe for Android and the web, written in Kotlin end to end. The sa
 - **Reconnection**: 30 s to come back before the match is lost by forfeit
 - **Rematch** offers with accept/decline, and five fixed **reactions** (GG, Nice!, Oops, Haha, Wow)
 - **Profile** with online stats (games, win rate, streaks) and match history, kept in SQLite on the server
-- Guest accounts only: pick a name and an avatar and play
+- Guest accounts only: pick a name and an avatar and play (both can be changed later)
+- **Settings**: sound, vibration (Android), browser notifications (web), winning-move hints for vs Bot and Local, light/dark/system theme, English or Portuguese
 
 ## Architecture
 
