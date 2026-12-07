@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.player.PlayerProfile
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.components.Avatar
 import com.game.xo_game.ui.components.MarkGlyph
@@ -92,10 +93,10 @@ fun HomeScreen(profile: PlayerProfile, actions: HomeActions) {
 private fun gameModes(actions: HomeActions): List<GameMode> {
     val colors = XoTheme.colors
     return listOf(
-        GameMode("vs Bot", "Easy · Medium · Impossible", XoIcons.Bot, colors.tealContainer, colors.tealInk, actions.onBot),
-        GameMode("Local", "2 players", XoIcons.TwoPlayers, colors.amberContainer, colors.amberInk, actions.onLocal),
-        GameMode("Create room", "Invite with a code", XoIcons.Plus, colors.blueContainer, colors.markX, actions.onCreateRoom),
-        GameMode("Join room", "Enter a 6-character code", XoIcons.Enter, colors.dangerContainer, colors.danger, actions.onJoinRoom),
+        GameMode(tr("vs Bot"), tr("Easy · Medium · Impossible"), XoIcons.Bot, colors.tealContainer, colors.tealInk, actions.onBot),
+        GameMode(tr("Local"), tr("2 players"), XoIcons.TwoPlayers, colors.amberContainer, colors.amberInk, actions.onLocal),
+        GameMode(tr("Create room"), tr("Invite with a code"), XoIcons.Plus, colors.blueContainer, colors.markX, actions.onCreateRoom),
+        GameMode(tr("Join room"), tr("Enter a 6-character code"), XoIcons.Enter, colors.dangerContainer, colors.danger, actions.onJoinRoom),
     )
 }
 
@@ -113,7 +114,7 @@ private fun CompactHome(profile: PlayerProfile, modes: List<GameMode>, onSetting
         QuickMatchHero(
             onPlay = onQuickMatch,
             titleStyle = MaterialTheme.typography.headlineLarge,
-            body = "Face a random player on Android or web.",
+            body = tr("Face a random player on Android or web."),
             bodyStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
             bodyMaxWidth = 220.dp,
             padding = 20.dp,
@@ -153,13 +154,13 @@ private fun WideHomeContent(profile: PlayerProfile, modes: List<GameMode>, onQui
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Hey, ${profile.shortName}! Ready for a round?",
+                text = tr("Hey, {0}! Ready for a round?", profile.shortName),
                 style = MaterialTheme.typography.displaySmall.copy(fontSize = 36.sp),
                 color = colors.text,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = "Pick a mode. Every online match is cross-platform.",
+                text = tr("Pick a mode. Every online match is cross-platform."),
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),
                 color = colors.textSecondary,
             )
@@ -167,7 +168,7 @@ private fun WideHomeContent(profile: PlayerProfile, modes: List<GameMode>, onQui
         QuickMatchHero(
             onPlay = onQuickMatch,
             titleStyle = MaterialTheme.typography.displayMedium.copy(fontSize = 42.sp),
-            body = "We'll find you an opponent in seconds — on Android or the web.",
+            body = tr("We'll find you an opponent in seconds — on Android or the web."),
             bodyStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
             bodyMaxWidth = 380.dp,
             padding = 34.dp,
@@ -196,7 +197,7 @@ private fun PlayerHeader(profile: PlayerProfile, onSettings: () -> Unit) {
                 .weight(1f)
                 .clip(RoundedCornerShape(16.dp))
                 .then(
-                    if (openProfile != null) Modifier.clickable(role = Role.Button, onClickLabel = "Open profile", onClick = openProfile) else Modifier,
+                    if (openProfile != null) Modifier.clickable(role = Role.Button, onClickLabel = tr("Open profile"), onClick = openProfile) else Modifier,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -210,7 +211,7 @@ private fun PlayerHeader(profile: PlayerProfile, onSettings: () -> Unit) {
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    text = "Guest · Unrated",
+                    text = tr("Guest · Unrated"),
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.onGuestBadge,
                     modifier = Modifier
@@ -219,7 +220,7 @@ private fun PlayerHeader(profile: PlayerProfile, onSettings: () -> Unit) {
                 )
             }
         }
-        SquareIconButton(icon = XoIcons.Settings, contentDescription = "Settings", onClick = onSettings)
+        SquareIconButton(icon = XoIcons.Settings, contentDescription = tr("Settings"), onClick = onSettings)
     }
 }
 
@@ -249,12 +250,12 @@ private fun QuickMatchHero(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
-                text = "ONLINE",
+                text = tr("ONLINE"),
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, letterSpacing = 0.8.sp),
                 color = colors.onMarkX.copy(alpha = 0.9f),
             )
             Text(
-                text = "Quick match",
+                text = tr("Quick match"),
                 style = titleStyle,
                 color = colors.onMarkX,
                 modifier = Modifier.semantics { heading() },
@@ -271,7 +272,7 @@ private fun QuickMatchHero(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 PrimaryButton(
-                    text = "Play now",
+                    text = tr("Play now"),
                     onClick = onPlay,
                     height = buttonHeight,
                     textStyle = MaterialTheme.typography.titleLarge.copy(fontSize = if (buttonHeight > 52.dp) 21.sp else 19.sp),
@@ -357,7 +358,7 @@ private fun ModeCard(mode: GameMode, wide: Boolean, modifier: Modifier) {
                 color = colors.text,
             )
             Text(
-                text = if (enabled) mode.subtitle else "Coming soon",
+                text = if (enabled) mode.subtitle else tr("Coming soon"),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),
                 color = colors.textSecondary,
             )

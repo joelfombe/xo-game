@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.core.protocol.MatchOutcome
 import com.game.xo_game.core.protocol.PlayerStats
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.network.ConnectionStatus
 import com.game.xo_game.ui.components.Avatar
 import com.game.xo_game.ui.home.SidebarItem
@@ -53,19 +54,19 @@ data class ProfileUiState(
 
 @Composable
 fun ProfileScreen(state: ProfileUiState, onBack: () -> Unit) {
-    OnlinePage(profile = state.profile, title = "Profile", onBack = onBack, sidebarItem = SidebarItem.Profile) { wide ->
+    OnlinePage(profile = state.profile, title = tr("Profile"), onBack = onBack, sidebarItem = SidebarItem.Profile) { wide ->
         IdentityCard(state.profile)
         val stats = state.stats
         if (stats == null) {
             Panel {
                 Text(
-                    text = "Online stats",
+                    text = tr("Online stats"),
                     style = MaterialTheme.typography.titleMedium,
                     color = XoTheme.colors.text,
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    text = "Quick matches and private rooms count here. Connect to the server to see them.",
+                    text = tr("Quick matches and private rooms count here. Connect to the server to see them."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = XoTheme.colors.textSecondary,
                 )
@@ -91,8 +92,8 @@ private fun IdentityCard(profile: PlayerProfile) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(profile.name, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp), color = colors.text)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Badge("Guest", colors.guestBadge, colors.onGuestBadge)
-                Badge("Unrated", colors.track, colors.textSecondary)
+                Badge(tr("Guest"), colors.guestBadge, colors.onGuestBadge)
+                Badge(tr("Unrated"), colors.track, colors.textSecondary)
             }
         }
     }
@@ -113,17 +114,17 @@ private fun StatTiles(stats: PlayerStats, wide: Boolean) {
     val colors = XoTheme.colors
     val tiles = if (wide) {
         listOf(
-            Triple("Games", stats.games.toString(), colors.text),
-            Triple("Win rate", "${stats.winRate}%", colors.markX),
-            Triple("Best streak", stats.bestStreak.toString(), colors.text),
-            Triple("Current streak", stats.currentStreak.toString(), colors.text),
+            Triple(tr("Games"), stats.games.toString(), colors.text),
+            Triple(tr("Win rate"), "${stats.winRate}%", colors.markX),
+            Triple(tr("Best streak"), stats.bestStreak.toString(), colors.text),
+            Triple(tr("Current streak"), stats.currentStreak.toString(), colors.text),
         )
     } else {
         listOf(
-            Triple("Games", stats.games.toString(), colors.text),
-            Triple("Wins", stats.wins.toString(), colors.markX),
-            Triple("Draws", stats.draws.toString(), colors.textSecondary),
-            Triple("Losses", stats.losses.toString(), colors.danger),
+            Triple(tr("Games"), stats.games.toString(), colors.text),
+            Triple(tr("Wins"), stats.wins.toString(), colors.markX),
+            Triple(tr("Draws"), stats.draws.toString(), colors.textSecondary),
+            Triple(tr("Losses"), stats.losses.toString(), colors.danger),
         )
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -156,19 +157,22 @@ private fun ResultsCard(stats: PlayerStats) {
     Panel {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Win rate ${stats.winRate}%",
+                text = tr("Win rate {0}%", stats.winRate),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.text,
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = "Best streak ${stats.bestStreak} · Current ${stats.currentStreak}",
+                text = tr("Best streak {0} · Current {1}", stats.bestStreak, stats.currentStreak),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
                 color = colors.textSecondary,
             )
         }
-        val description = listOf(stats.wins to "win", stats.draws to "draw", stats.losses to "loss")
-            .joinToString { (count, word) -> "$count ${if (count == 1) word else if (word == "loss") "losses" else word + "s"}" }
+        val description = listOf(
+            Triple(stats.wins, "{0} win", "{0} wins"),
+            Triple(stats.draws, "{0} draw", "{0} draws"),
+            Triple(stats.losses, "{0} loss", "{0} losses"),
+        ).joinToString { (count, one, many) -> tr(if (count == 1) one else many, count) }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -194,14 +198,14 @@ private fun HistoryPanel(history: List<HistoryRow>) {
     val colors = XoTheme.colors
     Panel {
         Text(
-            text = "Match history",
+            text = tr("Match history"),
             style = MaterialTheme.typography.titleMedium,
             color = colors.text,
             modifier = Modifier.semantics { heading() },
         )
         if (history.isEmpty()) {
             Text(
-                text = "No games yet. Online matches and games against the bot show up here.",
+                text = tr("No games yet. Online matches and games against the bot show up here."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textSecondary,
             )
@@ -243,9 +247,9 @@ private fun HistoryPanel(history: List<HistoryRow>) {
 private fun OutcomeBadge(outcome: MatchOutcome) {
     val colors = XoTheme.colors
     val (text, background, ink) = when (outcome) {
-        MatchOutcome.WIN -> Triple("Win", colors.successContainer, colors.success)
-        MatchOutcome.DRAW -> Triple("Draw", colors.track, colors.textSecondary)
-        MatchOutcome.LOSS -> Triple("Loss", colors.dangerContainer, colors.danger)
+        MatchOutcome.WIN -> Triple(tr("Win"), colors.successContainer, colors.success)
+        MatchOutcome.DRAW -> Triple(tr("Draw"), colors.track, colors.textSecondary)
+        MatchOutcome.LOSS -> Triple(tr("Loss"), colors.dangerContainer, colors.danger)
     }
     Spacer(Modifier.width(4.dp))
     Text(

@@ -1,5 +1,6 @@
 package com.game.xo_game.ui.match
 
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.feedback.LocalUserSettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +60,7 @@ internal fun WideMatchLayout(
     onReact: (Reaction) -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        WideTopBar(title = state.title, subtitle = state.subtitle, leaveText = "Leave", onLeave = onLeave)
+        WideTopBar(title = state.title, subtitle = state.subtitle, leaveText = tr("Leave"), onLeave = onLeave)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val byWidth = maxWidth - AsideWidth - ColumnGap - 48.dp
             val byHeight = maxHeight - 64.dp - StripsHeight
@@ -176,27 +177,27 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit, onReact: (Reaction)
             TurnLabel(state, Modifier.fillMaxWidth(), large = true)
             MatchTimeBar(state)
             Text(
-                text = "Tip: press keys 1–9 to play a cell.",
+                text = tr("Tip: press keys 1–9 to play a cell."),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),
                 color = colors.textSecondary,
             )
         }
         AsidePanel {
             Text(
-                text = "Moves",
+                text = tr("Moves"),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.text,
                 modifier = Modifier.semantics { heading() },
             )
             if (state.moves.isEmpty()) {
-                Text(text = "No moves yet.", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                Text(text = tr("No moves yet."), style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
             }
-            state.moves.forEach { MoveRow(it.number, it.mark, if (it.byYou) "You" else state.opponentShortName, it.cell) }
+            state.moves.forEach { MoveRow(it.number, it.mark, if (it.byYou) tr("You") else state.opponentShortName, it.cell) }
         }
         if (state.reactions.isNotEmpty()) {
             AsidePanel {
                 Text(
-                    text = "Reactions",
+                    text = tr("Reactions"),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.text,
                     modifier = Modifier.semantics { heading() },
@@ -205,7 +206,7 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit, onReact: (Reaction)
             }
         }
         SecondaryButton(
-            text = "Resign",
+            text = tr("Resign"),
             onClick = onResign,
             enabled = state.canResign,
             height = 48.dp,
@@ -242,6 +243,6 @@ internal fun MoveRow(number: Int, mark: Mark, who: String, cell: Int) {
             modifier = Modifier.width(22.dp),
         )
         Text(text = mark.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp), color = markTextColor(mark))
-        Text(text = "$who · cell ${cell + 1}", style = MaterialTheme.typography.bodyMedium, color = colors.text)
+        Text(text = tr("{0} · cell {1}", who, cell + 1), style = MaterialTheme.typography.bodyMedium, color = colors.text)
     }
 }

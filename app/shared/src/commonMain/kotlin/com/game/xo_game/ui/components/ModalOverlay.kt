@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.theme.XoTheme
 import kotlinx.coroutines.launch
 import kotlin.math.max
@@ -153,7 +154,7 @@ private fun DraggableSheet(onDismiss: () -> Unit, dismissLabel: String, content:
         content()
         SheetHandle(
             onClick = dismiss,
-            label = dismissLabel,
+            label = tr(dismissLabel),
             modifier = Modifier.align(Alignment.TopCenter),
         )
     }

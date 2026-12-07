@@ -18,6 +18,7 @@ import com.game.xo_game.core.protocol.HostMark
 import com.game.xo_game.core.protocol.RoomSettings
 import com.game.xo_game.core.series.MoveTimeLimit
 import com.game.xo_game.core.series.SeriesLength
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.network.ConnectionStatus
 import com.game.xo_game.ui.components.PrimaryButton
 import com.game.xo_game.ui.local.OptionGroup
@@ -25,18 +26,18 @@ import com.game.xo_game.ui.theme.XoTheme
 
 internal val SeriesLength.label: String
     get() = when (this) {
-        SeriesLength.SINGLE_GAME -> "1 game"
-        SeriesLength.BEST_OF_THREE -> "Best of 3"
-        SeriesLength.BEST_OF_FIVE -> "Best of 5"
+        SeriesLength.SINGLE_GAME -> tr("1 game")
+        SeriesLength.BEST_OF_THREE -> tr("Best of 3")
+        SeriesLength.BEST_OF_FIVE -> tr("Best of 5")
     }
 
-internal val MoveTimeLimit.label: String get() = seconds?.let { "$it s" } ?: "Off"
+internal val MoveTimeLimit.label: String get() = seconds?.let { tr("{0} s", it) } ?: tr("Off")
 
 internal val HostMark.label: String
     get() = when (this) {
         HostMark.X -> "X"
         HostMark.O -> "O"
-        HostMark.RANDOM -> "Random"
+        HostMark.RANDOM -> tr("Random")
     }
 
 @Composable
@@ -53,19 +54,19 @@ internal fun CreateRoomScreen(
     var timer by rememberSaveable { mutableStateOf(MoveTimeLimit.ONLINE_DEFAULT) }
     OnlinePage(
         profile = profile,
-        title = "Create room",
+        title = tr("Create room"),
         onBack = onBack,
         bottom = {
             ConnectionLine(connection)
             if (failed) {
                 Text(
-                    text = "Couldn't create the room. Try again.",
+                    text = tr("Couldn't create the room. Try again."),
                     style = MaterialTheme.typography.labelMedium,
                     color = XoTheme.colors.danger,
                 )
             }
             PrimaryButton(
-                text = if (pending) "Creating…" else "Create room",
+                text = if (pending) tr("Creating…") else tr("Create room"),
                 onClick = { onCreate(RoomSettings(length, mark, timer)) },
                 enabled = connection == ConnectionStatus.CONNECTED && !pending,
                 height = 58.dp,
@@ -74,19 +75,19 @@ internal fun CreateRoomScreen(
         },
     ) { _ ->
         Text(
-            text = "Set the rules, then share the code with a friend. Only people with the code can join.",
+            text = tr("Set the rules, then share the code with a friend. Only people with the code can join."),
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
             color = XoTheme.colors.textSecondary,
         )
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            RuleGroup("First to win the majority takes the match.") {
-                OptionGroup("Match length", SeriesLength.entries, length, { it.label }, { length = it }, wide = false)
+            RuleGroup(tr("First to win the majority takes the match.")) {
+                OptionGroup(tr("Match length"), SeriesLength.entries, length, { it.label }, { length = it }, wide = false)
             }
-            RuleGroup("Your friend gets the other piece. X always moves first.") {
-                OptionGroup("You play", HostMark.entries, mark, { it.label }, { mark = it }, wide = false)
+            RuleGroup(tr("Your friend gets the other piece. X always moves first.")) {
+                OptionGroup(tr("You play"), HostMark.entries, mark, { it.label }, { mark = it }, wide = false)
             }
-            RuleGroup("Time runs out: a random move is played. Twice in a row: you lose.") {
-                OptionGroup("Time per move", MoveTimeLimit.ROOM_OPTIONS, timer, { it.label }, { timer = it }, wide = false)
+            RuleGroup(tr("Time runs out: a random move is played. Twice in a row: you lose.")) {
+                OptionGroup(tr("Time per move"), MoveTimeLimit.ROOM_OPTIONS, timer, { it.label }, { timer = it }, wide = false)
             }
         }
     }

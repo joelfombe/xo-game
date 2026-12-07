@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Board
 import com.game.xo_game.core.engine.Mark
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.theme.XoTheme
 
 private const val MarkDrawMillis = 260
@@ -112,14 +113,14 @@ private fun BoardCell(
             else -> colors.surface
         },
     )
-    val description = "Cell ${index + 1}, ${mark?.name ?: "empty"}" + if (hint) ", winning move" else ""
+    val description = tr("Cell {0}, {1}", index + 1, mark?.name ?: tr("empty")) + if (hint) tr(", winning move") else ""
     Box(
         modifier = modifier
             .clip(shape)
             .background(background)
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(role = Role.Button, onClickLabel = "Play here", onClick = onClick)
+                    Modifier.clickable(role = Role.Button, onClickLabel = tr("Play here"), onClick = onClick)
                 } else {
                     Modifier
                 },

@@ -11,6 +11,7 @@ import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.Score
 import com.game.xo_game.core.series.GameEndReason
 import com.game.xo_game.core.series.Seat
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.match.ConnectionNotice
 import com.game.xo_game.match.MatchResult
 import com.game.xo_game.match.MatchUiState
@@ -54,7 +55,7 @@ internal fun onlineMatchUiState(state: OnlineState, now: Long): MatchUiState? {
     val opponent = you.other
     val xSeat = snapshot?.xSeat ?: Seat.FIRST
     fun markOf(seat: Seat) = if (seat == xSeat) Mark.X else Mark.O
-    fun card(seat: Seat) = match.player(seat).let { PlayerCard(it.name, "Guest · ${it.platform.label}", it.avatar, markOf(seat)) }
+    fun card(seat: Seat) = match.player(seat).let { PlayerCard(it.name, tr("Guest · {0}", tr(it.platform.label)), it.avatar, markOf(seat)) }
     val opponentName = match.player(opponent).shortName
 
     val lastGame = snapshot?.lastGame?.takeIf { snapshot.turn == null }
@@ -91,9 +92,9 @@ internal fun onlineMatchUiState(state: OnlineState, now: Long): MatchUiState? {
     val gameNote = gameOutcome?.let {
         val number = snapshot.gameNumber
         when (it) {
-            Outcome.DRAW -> "Game $number is a draw"
-            Outcome.WIN -> "You won game $number"
-            Outcome.LOSS -> "$opponentName won game $number"
+            Outcome.DRAW -> tr("Game {0} is a draw", number)
+            Outcome.WIN -> tr("You won game {0}", number)
+            Outcome.LOSS -> tr("{0} won game {1}", opponentName, number)
         }
     }
     val notice = when {
@@ -104,10 +105,10 @@ internal fun onlineMatchUiState(state: OnlineState, now: Long): MatchUiState? {
         else -> null
     }
     val games = match.length.games
-    val timer = match.timeLimit.seconds?.let { "$it s per move" } ?: "No timer"
+    val timer = match.timeLimit.seconds?.let { tr("{0} s per move", it) } ?: tr("No timer")
     return MatchUiState(
-        title = if (match.mode == MatchMode.QUICK_MATCH) "Quick match" else "Private room",
-        subtitle = if (games > 1) "Game ${snapshot?.gameNumber ?: 1} of $games · $timer" else timer,
+        title = if (match.mode == MatchMode.QUICK_MATCH) tr("Quick match") else tr("Private room"),
+        subtitle = if (games > 1) tr("Game {0} of {1} · {2}", snapshot?.gameNumber ?: 1, games, timer) else timer,
         you = card(you),
         opponent = card(opponent),
         opponentShortName = opponentName,
@@ -124,7 +125,7 @@ internal fun onlineMatchUiState(state: OnlineState, now: Long): MatchUiState? {
         canRematch = state.result?.reason == MatchEndReason.DECIDED &&
             state.rematch in setOf(RematchStatus.AVAILABLE, RematchStatus.REQUESTED),
         rematchWaiting = state.rematch == RematchStatus.REQUESTED,
-        rematchNote = "$opponentName can't play again right now."
+        rematchNote = tr("{0} can't play again right now.", opponentName)
             .takeIf { result != null && state.rematch == RematchStatus.OPPONENT_DECLINED },
         reactions = Reaction.entries,
         opponentReaction = state.opponentReaction.takeIf { (state.opponentReactionUntil ?: 0) > now },

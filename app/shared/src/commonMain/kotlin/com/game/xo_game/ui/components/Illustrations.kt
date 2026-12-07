@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.theme.XoTheme
 
 private val TrophyArt: ImageVector = ImageVector.Builder(
@@ -46,7 +47,7 @@ private val TrophyArt: ImageVector = ImageVector.Builder(
 
 @Composable
 fun Trophy(modifier: Modifier = Modifier, size: Dp = 64.dp) {
-    Image(imageVector = TrophyArt, contentDescription = "Trophy", modifier = modifier.size(size))
+    Image(imageVector = TrophyArt, contentDescription = tr("Trophy"), modifier = modifier.size(size))
 }
 
 private data class ConfettiPiece(

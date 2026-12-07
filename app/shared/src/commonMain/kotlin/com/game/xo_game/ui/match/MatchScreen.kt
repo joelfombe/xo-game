@@ -1,5 +1,6 @@
 package com.game.xo_game.ui.match
 
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.feedback.LocalUserSettings
 import com.game.xo_game.ui.ShortScreenBoardSize
 import com.game.xo_game.ui.ShortScreenMaxHeight
@@ -171,7 +172,7 @@ fun MatchScreen(
                 style = OverlayStyle.BottomSheet,
                 scrimAlpha = 0.28f,
                 onDismiss = { collapsed = true },
-                dismissLabel = "Hide result",
+                dismissLabel = tr("Hide result"),
             ) {
                 panelResult?.let { CompactResultSheet(state, it, actions) }
             }
@@ -191,10 +192,10 @@ fun MatchScreen(
 
     when (confirmation) {
         Confirmation.RESIGN -> ConfirmDialog(
-            title = "Resign this game?",
-            message = "${state.opponentShortName} wins this game.",
-            confirmText = "Resign",
-            dismissText = "Keep playing",
+            title = tr("Resign this game?"),
+            message = tr("{0} wins this game.", state.opponentShortName),
+            confirmText = tr("Resign"),
+            dismissText = tr("Keep playing"),
             onConfirm = {
                 confirmation = null
                 actions.onResign()
@@ -202,10 +203,10 @@ fun MatchScreen(
             onDismiss = { confirmation = null },
         )
         Confirmation.LEAVE -> ConfirmDialog(
-            title = "Leave match?",
-            message = "You will lose the whole match.",
-            confirmText = "Leave match",
-            dismissText = "Keep playing",
+            title = tr("Leave match?"),
+            message = tr("You will lose the whole match."),
+            confirmText = tr("Leave match"),
+            dismissText = tr("Keep playing"),
             onConfirm = {
                 confirmation = null
                 actions.onLeave()
@@ -292,7 +293,7 @@ private fun CompactMatchLayout(
             ReactionChips(state.reactions, onReact, Modifier.fillMaxWidth(), fill = true)
         }
         LinkButton(
-            text = "Resign",
+            text = tr("Resign"),
             onClick = onResign,
             color = XoTheme.colors.danger,
             enabled = state.canResign,
@@ -315,7 +316,7 @@ private fun CompactHeader(state: MatchUiState, onLeave: () -> Unit, onResign: ()
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SquareIconButton(icon = XoIcons.Back, contentDescription = "Leave match", onClick = onLeave)
+        SquareIconButton(icon = XoIcons.Back, contentDescription = tr("Leave match"), onClick = onLeave)
         Column(
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -325,11 +326,11 @@ private fun CompactHeader(state: MatchUiState, onLeave: () -> Unit, onResign: ()
         }
         Box {
             var menuOpen by remember { mutableStateOf(false) }
-            SquareIconButton(icon = XoIcons.More, contentDescription = "Match menu", onClick = { menuOpen = true })
+            SquareIconButton(icon = XoIcons.More, contentDescription = tr("Match menu"), onClick = { menuOpen = true })
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 if (state.canResign) {
                     DropdownMenuItem(
-                        text = { Text("Resign", color = XoTheme.colors.danger) },
+                        text = { Text(tr("Resign"), color = XoTheme.colors.danger) },
                         onClick = {
                             menuOpen = false
                             onResign()
@@ -337,7 +338,7 @@ private fun CompactHeader(state: MatchUiState, onLeave: () -> Unit, onResign: ()
                     )
                 }
                 DropdownMenuItem(
-                    text = { Text("Leave match") },
+                    text = { Text(tr("Leave match")) },
                     onClick = {
                         menuOpen = false
                         onLeave()

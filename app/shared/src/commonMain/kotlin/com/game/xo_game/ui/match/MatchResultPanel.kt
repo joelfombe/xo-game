@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Mark
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.match.MatchResult
 import com.game.xo_game.match.MatchUiState
 import com.game.xo_game.match.Outcome
@@ -84,14 +85,14 @@ internal fun MatchResultPanel(
                         RematchButton(state, actions, Modifier.weight(1f))
                     }
                     SecondaryButton(
-                        text = "New match",
+                        text = tr("New match"),
                         onClick = actions.onNewMatch,
                         height = 56.dp,
                         textStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
                         modifier = Modifier.weight(1f),
                     )
                 }
-                LinkButton(text = "Back to home", onClick = actions.onHome)
+                LinkButton(text = tr("Back to home"), onClick = actions.onHome)
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -100,11 +101,11 @@ internal fun MatchResultPanel(
                 ) {
                     if (state.canRematch) {
                         RematchButton(state, actions, Modifier.fillMaxWidth())
-                        SecondaryButton(text = "New match", onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
+                        SecondaryButton(text = tr("New match"), onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
                     } else {
-                        PrimaryButton(text = "New match", onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
+                        PrimaryButton(text = tr("New match"), onClick = actions.onNewMatch, modifier = Modifier.fillMaxWidth())
                     }
-                    LinkButton(text = "Back to home", onClick = actions.onHome)
+                    LinkButton(text = tr("Back to home"), onClick = actions.onHome)
                 }
             }
         }
@@ -134,7 +135,7 @@ private fun ResultArt(outcome: Outcome, yourMark: Mark, size: Int) {
 private fun TallyBox(state: MatchUiState, wide: Boolean) {
     val colors = XoTheme.colors
     val tally = state.tally
-    val description = "Score: you ${tally.you}, draws ${tally.draws}, ${state.opponentShortName} ${tally.opponent}"
+    val description = tr("Score: you {0}, draws {1}, {2} {3}", tally.you, tally.draws, state.opponentShortName, tally.opponent)
     Row(
         modifier = Modifier
             .background(colors.background, RoundedCornerShape(18.dp))
@@ -143,8 +144,8 @@ private fun TallyBox(state: MatchUiState, wide: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(if (wide) 24.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TallyItem(tally.you, "You", markTextColor(state.you.mark), wide)
-        TallyItem(tally.draws, "Draws", colors.textSecondary, wide)
+        TallyItem(tally.you, tr("You"), markTextColor(state.you.mark), wide)
+        TallyItem(tally.draws, tr("Draws"), colors.textSecondary, wide)
         TallyItem(tally.opponent, state.opponentShortName, markTextColor(state.opponent.mark), wide)
     }
 }
@@ -164,7 +165,7 @@ internal fun TallyItem(value: Int, label: String, color: Color, wide: Boolean) {
 @Composable
 private fun RematchButton(state: MatchUiState, actions: MatchActions, modifier: Modifier) {
     PrimaryButton(
-        text = if (state.rematchWaiting) "Waiting for ${state.opponentShortName}…" else "Rematch",
+        text = if (state.rematchWaiting) tr("Waiting for {0}…", state.opponentShortName) else tr("Rematch"),
         onClick = actions.onRematch,
         enabled = !state.rematchWaiting,
         modifier = modifier,

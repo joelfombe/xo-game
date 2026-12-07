@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.game.xo_game.core.player.PlayerProfile
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.profile.ProfileStore
 import com.game.xo_game.signin.SignInViewModel
 import com.game.xo_game.ui.components.PrimaryButton
@@ -78,12 +79,12 @@ internal fun InfoDialog(title: String, items: List<InfoItem>, onDismiss: () -> U
                 ) {
                     items.forEach { item ->
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(item.title, style = MaterialTheme.typography.labelLarge, color = colors.text)
-                            Text(item.body, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                            Text(tr(item.title), style = MaterialTheme.typography.labelLarge, color = colors.text)
+                            Text(tr(item.body), style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
                         }
                     }
                 }
-                PrimaryButton(text = "Got it", onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                PrimaryButton(text = tr("Got it"), onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
             }
         }
     }
@@ -109,22 +110,22 @@ internal fun EditProfileDialog(
     }
     Dialog(onDismissRequest = onDismiss) {
         XoCard(
-            modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth().semantics { paneTitle = "Name & avatar" },
+            modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth().semantics { paneTitle = tr("Name & avatar") },
             shape = XoShapes.Dialog,
             borderColor = null,
             contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 24.dp, bottom = 20.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 Text(
-                    text = "Name & avatar",
+                    text = tr("Name & avatar"),
                     style = MaterialTheme.typography.headlineSmall,
                     color = XoTheme.colors.text,
                     modifier = Modifier.semantics { heading() },
                 )
                 GuestForm(state, actions, Arrangement.SpaceBetween)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SecondaryButton(text = "Cancel", onClick = onDismiss, modifier = Modifier.weight(1f))
-                    PrimaryButton(text = "Save", onClick = save, modifier = Modifier.weight(1f))
+                    SecondaryButton(text = tr("Cancel"), onClick = onDismiss, modifier = Modifier.weight(1f))
+                    PrimaryButton(text = tr("Save"), onClick = save, modifier = Modifier.weight(1f))
                 }
             }
         }

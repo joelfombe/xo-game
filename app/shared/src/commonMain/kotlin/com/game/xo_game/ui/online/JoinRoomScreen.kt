@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.core.protocol.RoomCode
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.network.ConnectionStatus
 import com.game.xo_game.ui.components.PrimaryButton
 import com.game.xo_game.ui.components.SecondaryButton
@@ -70,12 +71,12 @@ internal fun JoinRoomScreen(
     val canJoin = code.length == RoomCode.LENGTH && connection == ConnectionStatus.CONNECTED && !pending
     OnlinePage(
         profile = profile,
-        title = "Join room",
+        title = tr("Join room"),
         onBack = onBack,
         bottom = {
             ConnectionLine(connection)
             PrimaryButton(
-                text = if (pending) "Joining…" else "Join room",
+                text = if (pending) tr("Joining…") else tr("Join room"),
                 onClick = onJoin,
                 enabled = canJoin,
                 height = 58.dp,
@@ -92,7 +93,7 @@ internal fun JoinRoomScreen(
                 Icon(XoIcons.Enter, contentDescription = null, tint = colors.danger, modifier = Modifier.size(40.dp))
             }
             Text(
-                text = "Enter the 6-character code your friend shared.",
+                text = tr("Enter the 6-character code your friend shared."),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
                 color = colors.textSecondary,
                 textAlign = TextAlign.Center,
@@ -100,18 +101,18 @@ internal fun JoinRoomScreen(
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(text = "Room code", style = MaterialTheme.typography.labelMedium, color = colors.text)
+            Text(text = tr("Room code"), style = MaterialTheme.typography.labelMedium, color = colors.text)
             CodeField(code, onCodeChange, error = notFound, onDone = { if (canJoin) onJoin() })
             if (notFound) {
                 Text(
-                    text = RoomNotFoundMessage,
+                    text = tr(RoomNotFoundMessage),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.danger,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                 )
             }
             SecondaryButton(
-                text = "Paste code",
+                text = tr("Paste code"),
                 onClick = { scope.launch { onPaste()?.let { onCodeChange(cleanCode(it)) } } },
                 variant = SecondaryVariant.Neutral,
                 height = 40.dp,
@@ -141,7 +142,7 @@ private fun CodeField(code: String, onCodeChange: (String) -> Unit, error: Boole
         modifier = Modifier
             .fillMaxWidth()
             .focusRequester(focus)
-            .semantics { contentDescription = "Room code" },
+            .semantics { contentDescription = tr("Room code") },
         decorationBox = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(RoomCode.LENGTH) { index ->

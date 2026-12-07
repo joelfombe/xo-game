@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.core.protocol.MatchOutcome
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.match.Outcome
 import com.game.xo_game.navigation.ProfileRoute
 import com.game.xo_game.profile.BotGame
@@ -56,6 +57,7 @@ import com.game.xo_game.settings.SettingsPreferences
 import com.game.xo_game.ui.feedback.LocalUserSettings
 import com.game.xo_game.ui.feedback.platformNotifier
 import com.game.xo_game.settings.ThemeMode
+import com.game.xo_game.i18n.Language
 import com.game.xo_game.settings.UserSettings
 import com.game.xo_game.core.protocol.ServerMessage
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -78,7 +80,7 @@ fun App(
     sessionStore: SessionStore = remember { SettingsSessionStore() },
     botHistory: BotHistory = remember { SettingsBotHistory() },
 ) {
-    var settings by remember { mutableStateOf(preferences.load()) }
+    var settings by remember { mutableStateOf(preferences.load().also { Language.current = it.language }) }
     val dark = when (settings.theme) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
@@ -128,6 +130,7 @@ fun App(
                     settings = settings,
                     onSettingsChange = {
                         settings = it
+                        Language.current = it.language
                         preferences.save(it)
                     },
                     onProfileChange = {
@@ -141,6 +144,7 @@ fun App(
                         botHistory.clear()
                         preferences.clear()
                         settings = preferences.load()
+                        Language.current = settings.language
                         profile = null
                     },
                 )
@@ -327,9 +331,9 @@ private fun NavHostController.backToHome(overlay: HomeOverlay) {
 private fun ServerMessage.notification(yourId: String?): Pair<String, String>? = when (this) {
     is ServerMessage.MatchStarted -> {
         val opponent = if (match.first.id == yourId) match.second else match.first
-        "Your match has started" to "You're playing ${opponent.name}."
+        tr("Your match has started") to tr("You're playing {0}.", opponent.name)
     }
-    is ServerMessage.RoomState -> room.guest?.takeIf { room.host.id == yourId }?.let { "${it.name} joined your room" to "Start the match when you're ready." }
-    is ServerMessage.RematchOffer -> "Rematch?" to "${from.name} wants to play again."
+    is ServerMessage.RoomState -> room.guest?.takeIf { room.host.id == yourId }?.let { tr("{0} joined your room", it.name) to tr("Start the match when you're ready.") }
+    is ServerMessage.RematchOffer -> tr("Rematch?") to tr("{0} wants to play again.", from.name)
     else -> null
 }

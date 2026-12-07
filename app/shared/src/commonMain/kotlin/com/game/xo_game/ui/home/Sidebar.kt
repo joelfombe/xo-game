@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.player.PlayerProfile
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.components.Avatar
 import com.game.xo_game.ui.components.MarkGlyph
 import com.game.xo_game.ui.components.XoIcons
@@ -76,9 +77,9 @@ internal fun Sidebar(
                 MarkGlyph(mark = Mark.O, strokeWidth = 7f, modifier = Modifier.size(36.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                NavItem("Play", XoIcons.Play, selected = selected == SidebarItem.Play, onClick = onPlay)
-                NavItem("Profile", XoIcons.Profile, selected = selected == SidebarItem.Profile, onClick = LocalOpenProfile.current)
-                NavItem("Settings", XoIcons.Settings, selected = selected == SidebarItem.Settings, onClick = onSettings)
+                NavItem(tr("Play"), XoIcons.Play, selected = selected == SidebarItem.Play, onClick = onPlay)
+                NavItem(tr("Profile"), XoIcons.Profile, selected = selected == SidebarItem.Profile, onClick = LocalOpenProfile.current)
+                NavItem(tr("Settings"), XoIcons.Settings, selected = selected == SidebarItem.Settings, onClick = onSettings)
             }
             Spacer(Modifier.weight(1f))
             PlayerCard(profile)
@@ -122,7 +123,7 @@ private fun NavItem(label: String, icon: ImageVector, selected: Boolean, onClick
         }
         if (!available) {
             Text(
-                text = "Soon",
+                text = tr("Soon"),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.textSecondary,
             )
@@ -151,7 +152,7 @@ private fun PlayerCard(profile: PlayerProfile) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "Guest · Unrated",
+                text = tr("Guest · Unrated"),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.onGuestBadge,
                 modifier = Modifier

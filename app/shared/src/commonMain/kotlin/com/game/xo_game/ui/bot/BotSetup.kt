@@ -48,6 +48,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.game.xo_game.core.bot.Difficulty
 import com.game.xo_game.core.engine.Mark
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.match.label
 import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.components.MarkGlyph
@@ -106,9 +107,9 @@ private class BotSelection(
 
 private val Difficulty.description: String
     get() = when (this) {
-        Difficulty.EASY -> "Plays random moves. Good warm-up."
-        Difficulty.MEDIUM -> "Blocks your lines and takes wins."
-        Difficulty.IMPOSSIBLE -> "Never loses. Can you force a draw?"
+        Difficulty.EASY -> tr("Plays random moves. Good warm-up.")
+        Difficulty.MEDIUM -> tr("Blocks your lines and takes wins.")
+        Difficulty.IMPOSSIBLE -> tr("Never loses. Can you force a draw?")
     }
 
 @Composable
@@ -121,12 +122,12 @@ private fun CompactBotSetup(selection: BotSelection) {
             .windowInsetsPadding(WindowInsets.navigationBars)
             .verticalScroll(rememberScrollState())
             .padding(start = 22.dp, end = 22.dp, top = 35.dp, bottom = 26.dp)
-            .semantics { paneTitle = Title },
+            .semantics { paneTitle = tr(Title) },
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Header(selection.onClose, titleSize = 26, subtitleSize = 14)
         Column(
-            modifier = Modifier.selectableGroup().semantics { contentDescription = "Difficulty" },
+            modifier = Modifier.selectableGroup().semantics { contentDescription = tr("Difficulty") },
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Difficulty.entries.forEach { level ->
@@ -149,7 +150,7 @@ private fun CompactBotSetup(selection: BotSelection) {
             }
         }
         PrimaryButton(
-            text = "Start",
+            text = tr("Start"),
             onClick = selection.onStart,
             height = 58.dp,
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
@@ -168,12 +169,12 @@ private fun WideBotSetup(selection: BotSelection) {
                 .background(colors.surface, XoShapes.Dialog)
                 .verticalScroll(rememberScrollState())
                 .padding(32.dp)
-                .semantics { paneTitle = Title },
+                .semantics { paneTitle = tr(Title) },
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             Header(selection.onClose, titleSize = 30, subtitleSize = 15)
             Row(
-                modifier = Modifier.selectableGroup().semantics { contentDescription = "Difficulty" },
+                modifier = Modifier.selectableGroup().semantics { contentDescription = tr("Difficulty") },
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Difficulty.entries.forEach { level ->
@@ -205,7 +206,7 @@ private fun WideBotSetup(selection: BotSelection) {
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                PrimaryButton(text = "Start", onClick = selection.onStart, modifier = Modifier.width(140.dp))
+                PrimaryButton(text = tr("Start"), onClick = selection.onStart, modifier = Modifier.width(140.dp))
             }
         }
     }
@@ -217,18 +218,18 @@ private fun Header(onClose: () -> Unit, titleSize: Int, subtitleSize: Int) {
     Row(verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f)) {
             Text(
-                text = Title,
+                text = tr(Title),
                 style = MaterialTheme.typography.headlineMedium.copy(fontSize = titleSize.sp),
                 color = colors.text,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = "Works offline too.",
+                text = tr("Works offline too."),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = subtitleSize.sp),
                 color = colors.textSecondary,
             )
         }
-        SquareIconButton(icon = XoIcons.Close, contentDescription = "Close", onClick = onClose, iconSize = 18.dp)
+        SquareIconButton(icon = XoIcons.Close, contentDescription = tr("Close"), onClick = onClose, iconSize = 18.dp)
     }
 }
 
@@ -322,7 +323,7 @@ private fun PieceOption(
         modifier = modifier
             .height(height)
             .then(optionModifier(selected, RoundedCornerShape(16.dp), onClick))
-            .semantics { contentDescription = "Play as ${mark.name}" },
+            .semantics { contentDescription = tr("Play as {0}", mark.name) },
         contentAlignment = Alignment.Center,
     ) {
         MarkGlyph(mark = mark, strokeWidth = 7f, modifier = Modifier.size(glyphSize))

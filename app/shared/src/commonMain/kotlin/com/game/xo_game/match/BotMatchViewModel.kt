@@ -14,6 +14,7 @@ import com.game.xo_game.core.series.SeriesLength
 import com.game.xo_game.core.series.SeriesResult
 import com.game.xo_game.core.series.SeriesStatus
 import com.game.xo_game.feedback.GameCue
+import com.game.xo_game.i18n.tr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -117,21 +118,21 @@ class BotMatchViewModel(
     }
 
     private fun render(): MatchUiState = MatchUiState(
-        title = "vs Bot",
+        title = tr("vs Bot"),
         subtitle = difficulty.label,
         you = PlayerCard(
-            name = "${profile.name} (you)",
-            detail = "Guest · Unrated",
+            name = tr("{0} (you)", profile.name),
+            detail = tr("Guest · Unrated"),
             avatar = profile.avatar,
             mark = series.markOf(YOU),
         ),
         opponent = PlayerCard(
-            name = "Bot",
+            name = tr("Bot"),
             detail = difficulty.label,
             avatar = BOT_AVATAR,
             mark = series.markOf(BOT),
         ),
-        opponentShortName = "Bot",
+        opponentShortName = tr("Bot"),
         cells = series.game.board.toList(),
         winningCells = series.winningCells(),
         hintCells = if (series.turnFor(YOU) == Turn.YOU) series.hintCells() else emptySet(),
@@ -151,7 +152,7 @@ class BotMatchViewModel(
 
 val Difficulty.label: String
     get() = when (this) {
-        Difficulty.EASY -> "Easy"
-        Difficulty.MEDIUM -> "Medium"
-        Difficulty.IMPOSSIBLE -> "Impossible"
+        Difficulty.EASY -> tr("Easy")
+        Difficulty.MEDIUM -> tr("Medium")
+        Difficulty.IMPOSSIBLE -> tr("Impossible")
     }

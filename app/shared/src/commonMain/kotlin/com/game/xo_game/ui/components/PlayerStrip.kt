@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Mark
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.theme.XoTheme
 
 private val StripShape = RoundedCornerShape(18.dp)
@@ -72,7 +73,7 @@ fun PlayerStrip(
         MarkGlyph(
             mark = mark,
             strokeWidth = 7f,
-            modifier = Modifier.size(30.dp).semantics { contentDescription = "Plays ${mark.name}" },
+            modifier = Modifier.size(30.dp).semantics { contentDescription = tr("Plays {0}", mark.name) },
         )
     }
 }

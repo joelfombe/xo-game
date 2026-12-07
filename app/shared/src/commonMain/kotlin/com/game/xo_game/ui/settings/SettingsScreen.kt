@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.core.protocol.Platform
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.network.APP_VERSION
 import com.game.xo_game.network.currentPlatform
 import com.game.xo_game.profile.ProfileStore
@@ -99,19 +100,19 @@ fun SettingsScreen(profile: PlayerProfile, settings: UserSettings, profileStore:
             onDismiss = close,
         )
         SettingsDialog.Delete -> ConfirmDialog(
-            title = "Delete guest data?",
-            message = "Your name, avatar and settings will be removed from this device. This can't be undone.",
-            confirmText = "Delete & sign out",
-            dismissText = "Cancel",
+            title = tr("Delete guest data?"),
+            message = tr("Your name, avatar and settings will be removed from this device. This can't be undone."),
+            confirmText = tr("Delete & sign out"),
+            dismissText = tr("Cancel"),
             onConfirm = {
                 close()
                 actions.onDeleteData()
             },
             onDismiss = close,
         )
-        SettingsDialog.HowToPlay -> InfoDialog("How to play", HowToPlay, close)
-        SettingsDialog.Shortcuts -> InfoDialog("Keyboard shortcuts", Shortcuts, close)
-        SettingsDialog.Privacy -> InfoDialog("Privacy policy", Privacy, close)
+        SettingsDialog.HowToPlay -> InfoDialog(tr("How to play"), HowToPlay, close)
+        SettingsDialog.Shortcuts -> InfoDialog(tr("Keyboard shortcuts"), Shortcuts, close)
+        SettingsDialog.Privacy -> InfoDialog(tr("Privacy policy"), Privacy, close)
     }
 }
 
@@ -136,9 +137,9 @@ private fun CompactSettings(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SquareIconButton(icon = XoIcons.Back, contentDescription = "Back", onClick = actions.onBack)
+            SquareIconButton(icon = XoIcons.Back, contentDescription = tr("Back"), onClick = actions.onBack)
             Text(
-                text = "Settings",
+                text = tr("Settings"),
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                 color = XoTheme.colors.text,
                 modifier = Modifier.semantics { heading() },
@@ -175,7 +176,7 @@ private fun WideSettings(
                 verticalArrangement = Arrangement.spacedBy(22.dp),
             ) {
                 Text(
-                    text = "Settings",
+                    text = tr("Settings"),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = 36.sp),
                     color = XoTheme.colors.text,
                     modifier = Modifier.semantics { heading() },
@@ -208,7 +209,7 @@ private fun WideSettings(
 @Composable
 private fun DeleteButton(height: Int, open: (SettingsDialog) -> Unit) {
     SecondaryButton(
-        text = DeleteLabel,
+        text = tr(DeleteLabel),
         onClick = { open(SettingsDialog.Delete) },
         variant = SecondaryVariant.Danger,
         height = height.dp,
@@ -245,7 +246,7 @@ private fun Divider() {
 @Composable
 private fun AccountSection(profile: PlayerProfile, wide: Boolean, open: (SettingsDialog) -> Unit) {
     val colors = XoTheme.colors
-    Section("Account", wide) {
+    Section(tr("Account"), wide) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -256,7 +257,7 @@ private fun AccountSection(profile: PlayerProfile, wide: Boolean, open: (Setting
         ) {
             Avatar(color = colors.avatars[profile.avatar.mod(colors.avatars.size)], size = 36.dp)
             Column(Modifier.weight(1f)) {
-                RowLabel("Name & avatar", wide)
+                RowLabel(tr("Name & avatar"), wide)
                 RowHint(profile.name)
             }
             Icon(XoIcons.ChevronRight, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(18.dp))
@@ -287,13 +288,13 @@ private class Toggle(val label: String, val hint: String, val checked: Boolean, 
 @Composable
 private fun GameSection(settings: UserSettings, onChange: (UserSettings) -> Unit, wide: Boolean) {
     val toggles = buildList {
-        add(Toggle("Sound effects", "Moves, wins and timer ticks", settings.sound) { onChange(settings.copy(sound = it)) })
+        add(Toggle(tr("Sound effects"), tr("Moves, wins and timer ticks"), settings.sound) { onChange(settings.copy(sound = it)) })
         if (currentPlatform == Platform.ANDROID) {
-            add(Toggle("Vibration", "Your moves, wins and the low-time warning", settings.vibration) { onChange(settings.copy(vibration = it)) })
+            add(Toggle(tr("Vibration"), tr("Your moves, wins and the low-time warning"), settings.vibration) { onChange(settings.copy(vibration = it)) })
         }
         if (platformNotifier.supported) {
             add(
-                Toggle("Browser notifications", "Matches, invites and rematches while the tab is in the background", settings.notifications) { on ->
+                Toggle(tr("Browser notifications"), tr("Matches, invites and rematches while the tab is in the background"), settings.notifications) { on ->
                     if (on) {
                         platformNotifier.requestPermission { granted -> onChange(settings.copy(notifications = granted)) }
                     } else {
@@ -302,9 +303,9 @@ private fun GameSection(settings: UserSettings, onChange: (UserSettings) -> Unit
                 },
             )
         }
-        add(Toggle("Highlight winning moves", "Only in vs Bot and Local", settings.hints) { onChange(settings.copy(hints = it)) })
+        add(Toggle(tr("Highlight winning moves"), tr("Only in vs Bot and Local"), settings.hints) { onChange(settings.copy(hints = it)) })
     }
-    Section("Game", wide) {
+    Section(tr("Game"), wide) {
         toggles.forEachIndexed { index, toggle ->
             if (index > 0) Divider()
             Row(
@@ -329,13 +330,13 @@ private fun GameSection(settings: UserSettings, onChange: (UserSettings) -> Unit
 @Composable
 private fun ChoiceSections(settings: UserSettings, onChange: (UserSettings) -> Unit) {
     ChoiceGroup(
-        title = "Theme",
-        options = listOf(ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark", ThemeMode.SYSTEM to "System"),
+        title = tr("Theme"),
+        options = listOf(ThemeMode.LIGHT to tr("Light"), ThemeMode.DARK to tr("Dark"), ThemeMode.SYSTEM to tr("System")),
         selected = settings.theme,
         onSelect = { onChange(settings.copy(theme = it)) },
     )
     ChoiceGroup(
-        title = "Language",
+        title = tr("Language"),
         options = listOf(AppLanguage.ENGLISH to "English", AppLanguage.PORTUGUESE to "Português"),
         selected = settings.language,
         onSelect = { onChange(settings.copy(language = it)) },
@@ -388,12 +389,12 @@ private fun <T> ChoiceGroup(title: String, options: List<Pair<T, String>>, selec
 @Composable
 private fun AboutSection(wide: Boolean, open: (SettingsDialog) -> Unit) {
     val links = buildList {
-        add("How to play" to SettingsDialog.HowToPlay)
-        if (currentPlatform == Platform.WEB) add("Keyboard shortcuts" to SettingsDialog.Shortcuts)
-        add("Privacy policy" to SettingsDialog.Privacy)
+        add(tr("How to play") to SettingsDialog.HowToPlay)
+        if (currentPlatform == Platform.WEB) add(tr("Keyboard shortcuts") to SettingsDialog.Shortcuts)
+        add(tr("Privacy policy") to SettingsDialog.Privacy)
     }
     val padding = Modifier.padding(horizontal = if (wide) 18.dp else 14.dp, vertical = if (wide) 14.dp else 12.dp)
-    Section("About", wide) {
+    Section(tr("About"), wide) {
         links.forEach { (label, target) ->
             Row(
                 modifier = Modifier
@@ -408,7 +409,7 @@ private fun AboutSection(wide: Boolean, open: (SettingsDialog) -> Unit) {
             Divider()
         }
         Row(modifier = Modifier.fillMaxWidth().then(padding), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { RowLabel("Version", wide) }
+            Box(Modifier.weight(1f)) { RowLabel(tr("Version"), wide) }
             Text(APP_VERSION, style = MaterialTheme.typography.labelLarge, color = XoTheme.colors.textSecondary)
         }
     }
