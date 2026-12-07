@@ -54,6 +54,7 @@ import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.player.GuestNames
 import com.game.xo_game.core.player.NameError
 import com.game.xo_game.core.player.PlayerProfile
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.signin.SignInUiState
 import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.components.Avatar
@@ -112,14 +113,14 @@ private fun CompactSignIn(state: SignInUiState, actions: SignInActions) {
                 ) {
                     Logo(size = 78.dp, spacing = 4.dp, x = colors.markX, o = colors.markO)
                     Text(
-                        text = "Tic Tac Toe with\nthe whole world",
+                        text = tr("Tic Tac Toe with\nthe whole world"),
                         style = MaterialTheme.typography.headlineMedium,
                         color = colors.text,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "Play from your phone or the web — against anyone.",
+                        text = tr("Play anyone from your phone or the web."),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.textSecondary,
                         textAlign = TextAlign.Center,
@@ -192,7 +193,7 @@ private fun WideSignIn(state: SignInUiState, actions: SignInActions) {
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text(
-                        text = Headline,
+                        text = tr(Headline),
                         style = MaterialTheme.typography.displayLarge.copy(
                             fontSize = 56.sp,
                             fontWeight = MaterialTheme.typography.headlineMedium.fontWeight,
@@ -202,8 +203,10 @@ private fun WideSignIn(state: SignInUiState, actions: SignInActions) {
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "Quick matches, private rooms and a bot that never sleeps. " +
-                            "Your friends can join from Android or the web.",
+                        text = tr(
+                            "Quick matches, private rooms and a bot that never sleeps. " +
+                                "Your friends can join from Android or the web.",
+                        ),
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 19.sp, lineHeight = 28.sp),
                         color = Color.White,
                     )
@@ -230,13 +233,13 @@ private fun WideSignIn(state: SignInUiState, actions: SignInActions) {
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "Ready to play?",
+                        text = tr("Ready to play?"),
                         style = MaterialTheme.typography.displaySmall,
                         color = colors.text,
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "Pick a name and jump right in.",
+                        text = tr("Pick a name and jump right in."),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.textSecondary,
                     )
@@ -252,7 +255,7 @@ private fun WideSignIn(state: SignInUiState, actions: SignInActions) {
 private fun Logo(size: Dp, spacing: Dp, x: Color, o: Color) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(spacing),
-        modifier = Modifier.clearAndSetSemantics { contentDescription = "XO logo" },
+        modifier = Modifier.clearAndSetSemantics { contentDescription = tr("XO logo") },
     ) {
         MarkGlyph(mark = Mark.X, strokeWidth = 7f, color = x, modifier = Modifier.size(size))
         MarkGlyph(mark = Mark.O, strokeWidth = 7f, color = o, modifier = Modifier.size(size))
@@ -260,11 +263,11 @@ private fun Logo(size: Dp, spacing: Dp, x: Color, o: Color) {
 }
 
 @Composable
-private fun GuestForm(state: SignInUiState, actions: SignInActions, avatarArrangement: Arrangement.Horizontal) {
+internal fun GuestForm(state: SignInUiState, actions: SignInActions, avatarArrangement: Arrangement.Horizontal) {
     val colors = XoTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(text = "Your name", style = MaterialTheme.typography.labelMedium, color = colors.text)
+            Text(text = tr("Your name"), style = MaterialTheme.typography.labelMedium, color = colors.text)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 NameField(
                     value = state.name,
@@ -275,7 +278,7 @@ private fun GuestForm(state: SignInUiState, actions: SignInActions, avatarArrang
                 )
                 SquareIconButton(
                     icon = XoIcons.Dice,
-                    contentDescription = "Random name",
+                    contentDescription = tr("Random name"),
                     onClick = actions.onRollName,
                     size = 52.dp,
                     iconSize = 24.dp,
@@ -292,7 +295,7 @@ private fun GuestForm(state: SignInUiState, actions: SignInActions, avatarArrang
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(text = "Pick an avatar", style = MaterialTheme.typography.labelMedium, color = colors.text)
+            Text(text = tr("Pick an avatar"), style = MaterialTheme.typography.labelMedium, color = colors.text)
             Row(
                 modifier = Modifier.fillMaxWidth().selectableGroup(),
                 horizontalArrangement = avatarArrangement,
@@ -320,7 +323,7 @@ private fun NameField(
     XoTextField(
         value = value,
         onValueChange = onValueChange,
-        label = "Your name",
+        label = tr("Your name"),
         errorText = error?.message,
         onImeAction = onDone,
         modifier = modifier,
@@ -344,7 +347,7 @@ private fun AvatarOption(index: Int, selected: Boolean, onClick: () -> Unit) {
             }
             .clip(CircleShape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = "${AvatarNames[index]} avatar" },
+            .semantics { contentDescription = tr("{0} avatar", tr(AvatarNames[index])) },
     ) {
         Avatar(color = colors.avatars[index], size = 56.dp)
     }
@@ -353,7 +356,7 @@ private fun AvatarOption(index: Int, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun PlayButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     PrimaryButton(
-        text = "Let's play",
+        text = tr("Let's play"),
         onClick = onClick,
         height = 58.dp,
         textStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp),
@@ -363,8 +366,8 @@ private fun PlayButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 private val NameError.message: String
     get() = when (this) {
-        NameError.TOO_SHORT -> "Use at least ${GuestNames.MIN_LENGTH} characters."
-        NameError.TOO_LONG -> "Use at most ${GuestNames.MAX_LENGTH} characters before the #tag."
-        NameError.INVALID_CHARACTERS -> "Use only letters, numbers and _."
-        NameError.INVALID_TAG -> "The tag after # must be ${GuestNames.TAG_DIGITS} digits."
+        NameError.TOO_SHORT -> tr("Use at least {0} characters.", GuestNames.MIN_LENGTH)
+        NameError.TOO_LONG -> tr("Use at most {0} characters before the #tag.", GuestNames.MAX_LENGTH)
+        NameError.INVALID_CHARACTERS -> tr("Use only letters, numbers and _.")
+        NameError.INVALID_TAG -> tr("The tag after # must be {0} digits.", GuestNames.TAG_DIGITS)
     }

@@ -48,6 +48,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.network.ConnectionStatus
 import com.game.xo_game.online.label
 import com.game.xo_game.ui.WideLayoutMinWidth
@@ -120,14 +121,14 @@ private fun CompactSearch(search: SearchContent) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = "QUICK MATCH",
+            text = tr("Quick match").uppercase(),
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, letterSpacing = 0.8.sp),
-            color = colors.surface.copy(alpha = 0.9f),
+            color = colors.onMarkX.copy(alpha = 0.9f),
         )
         Spacer(Modifier.height(48.dp))
         Radar(size = 220)
         Spacer(Modifier.height(32.dp))
-        SearchHeadline(search, colors.surface)
+        SearchHeadline(search, colors.onMarkX)
         Spacer(Modifier.weight(1f).height(24.dp))
         if (search.showBot) {
             Column(
@@ -143,7 +144,7 @@ private fun CompactSearch(search: SearchContent) {
             Spacer(Modifier.height(14.dp))
         }
         SecondaryButton(
-            text = "Cancel",
+            text = tr("Cancel"),
             onClick = search.onCancel,
             modifier = Modifier.fillMaxWidth(),
             variant = SecondaryVariant.FilledDark,
@@ -168,7 +169,7 @@ private fun WideSearch(search: SearchContent) {
         ) {
             Radar(size = 160)
             Spacer(Modifier.height(16.dp))
-            SearchHeadline(search, colors.surface)
+            SearchHeadline(search, colors.onMarkX)
         }
         Column(
             modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
@@ -178,7 +179,7 @@ private fun WideSearch(search: SearchContent) {
                 BotSuggestion(search)
             }
             SecondaryButton(
-                text = "Cancel",
+                text = tr("Cancel"),
                 onClick = search.onCancel,
                 modifier = Modifier.fillMaxWidth(),
                 variant = SecondaryVariant.Neutral,
@@ -191,7 +192,7 @@ private fun WideSearch(search: SearchContent) {
 private fun SearchHeadline(search: SearchContent, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "Finding an opponent…",
+            text = tr("Finding an opponent…"),
             style = MaterialTheme.typography.headlineLarge,
             color = color,
             textAlign = TextAlign.Center,
@@ -201,14 +202,14 @@ private fun SearchHeadline(search: SearchContent, color: Color) {
             text = search.clock,
             style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp),
             color = color,
-            modifier = Modifier.semantics { contentDescription = "Searching for ${search.elapsedSeconds} seconds" },
+            modifier = Modifier.semantics { contentDescription = tr("Searching for {0} seconds", search.elapsedSeconds) },
         )
         Text(
             text = when (search.connection) {
-                ConnectionStatus.CONNECTED -> "Looking for players on Android and the web."
-                ConnectionStatus.UPDATE_REQUIRED -> "Update the app to play online."
-                ConnectionStatus.RECONNECTING -> "Can't reach the server. Trying again…"
-                else -> "Connecting to the server…"
+                ConnectionStatus.CONNECTED -> tr("Looking for players on Android and the web.")
+                ConnectionStatus.UPDATE_REQUIRED -> tr("Update the app to play online.")
+                ConnectionStatus.RECONNECTING -> tr("Can't reach the server. Trying again…")
+                else -> tr("Connecting to the server…")
             },
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
             color = color,
@@ -229,16 +230,16 @@ private fun BotSuggestion(search: SearchContent) {
             Icon(XoIcons.Bot, contentDescription = null, tint = colors.tealInk, modifier = Modifier.size(24.dp))
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Taking a while?", style = MaterialTheme.typography.titleMedium, color = colors.text)
+            Text(tr("Taking a while?"), style = MaterialTheme.typography.titleMedium, color = colors.text)
             Text(
-                text = "Play the bot while you wait. We'll keep searching and pull you in when someone shows up.",
+                text = tr("Play the bot while you wait. We'll keep searching and pull you in when someone shows up."),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                 color = colors.textSecondary,
             )
         }
     }
     SecondaryButton(
-        text = "Play vs Bot meanwhile",
+        text = tr("Play the Bot meanwhile"),
         onClick = search.onPlayBot,
         modifier = Modifier.fillMaxWidth(),
         height = 48.dp,
@@ -248,7 +249,7 @@ private fun BotSuggestion(search: SearchContent) {
 @Composable
 private fun Radar(size: Int) {
     val colors = XoTheme.colors
-    val ring = colors.surface
+    val ring = colors.onMarkX
     Box(Modifier.size(size.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxSize().border(2.dp, ring.copy(alpha = 0.18f), CircleShape))
         Box(Modifier.fillMaxSize().padding((size / 8).dp).border(2.dp, ring.copy(alpha = 0.28f), CircleShape))
@@ -267,7 +268,7 @@ private fun Radar(size: Int) {
 @Composable
 private fun PlatformBubble(icon: androidx.compose.ui.graphics.vector.ImageVector, background: Color, modifier: Modifier) {
     Box(modifier.size(40.dp).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = XoTheme.colors.text, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = if (background == XoTheme.colors.action) XoTheme.colors.onAction else XoTheme.colors.text, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -288,12 +289,12 @@ fun MatchFoundScreen(you: PlayerInfo, opponent: PlayerInfo, youPlayX: Boolean, s
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = "QUICK MATCH",
+                    text = tr("Quick match").uppercase(),
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, letterSpacing = 0.8.sp),
                     color = colors.textSecondary,
                 )
                 Text(
-                    text = if (rematch) "Rematch!" else "Match found!",
+                    text = if (rematch) tr("Rematch!") else tr("Match found!"),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = if (wide) 40.sp else 36.sp),
                     color = colors.markX,
                     modifier = Modifier.semantics { heading() },
@@ -323,8 +324,9 @@ fun MatchFoundScreen(you: PlayerInfo, opponent: PlayerInfo, youPlayX: Boolean, s
             }
             Text(
                 text = buildString {
-                    append(if (youPlayX) "You go first" else "${opponent.name.substringBefore('#')} goes first")
-                    append(if (rematch) " · sides swapped" else " · coin toss")
+                    append(if (youPlayX) tr("You go first") else tr("{0} goes first", opponent.name.substringBefore('#')))
+                    append(" · ")
+                    append(if (rematch) tr("sides swapped") else tr("coin toss"))
                 },
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 15.sp),
                 color = colors.markXShadow,
@@ -338,7 +340,7 @@ fun MatchFoundScreen(you: PlayerInfo, opponent: PlayerInfo, youPlayX: Boolean, s
                     .clip(CircleShape)
                     .background(colors.surface)
                     .border(6.dp, colors.markX, CircleShape)
-                    .semantics { contentDescription = "Starting in $secondsLeft seconds" },
+                    .semantics { contentDescription = tr("Starting in {0} seconds", secondsLeft) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -347,7 +349,7 @@ fun MatchFoundScreen(you: PlayerInfo, opponent: PlayerInfo, youPlayX: Boolean, s
                     color = colors.markX,
                 )
             }
-            Text("Get ready…", style = MaterialTheme.typography.labelMedium.copy(fontSize = 15.sp), color = colors.textSecondary)
+            Text(tr("Get ready…"), style = MaterialTheme.typography.labelMedium.copy(fontSize = 15.sp), color = colors.textSecondary)
         }
     }
 }
@@ -369,18 +371,18 @@ private fun FoundCard(player: PlayerInfo, mark: Mark, isYou: Boolean, modifier: 
         Avatar(color = colors.avatars[player.avatar.mod(colors.avatars.size)], size = 56.dp)
         Column(Modifier.weight(1f)) {
             Text(
-                text = if (isYou) "${player.name} (you)" else player.name,
+                text = if (isYou) tr("{0} (you)", player.name) else player.name,
                 style = MaterialTheme.typography.titleLarge,
                 color = colors.text,
                 maxLines = 1,
             )
             Text(
-                text = "${player.platform.label} · Guest",
+                text = tr(player.platform.label),
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
                 color = colors.textSecondary,
             )
         }
-        Box(Modifier.semantics { contentDescription = "Plays ${mark.name}" }) {
+        Box(Modifier.semantics { contentDescription = tr("Plays {0}", mark.name) }) {
             MarkGlyph(mark, modifier = Modifier.size(44.dp))
         }
     }
@@ -397,6 +399,6 @@ private fun VersusBadge(modifier: Modifier = Modifier) {
             .border(5.dp, colors.background, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text("VS", style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = colors.text)
+        Text(tr("VS"), style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = colors.onAction)
     }
 }

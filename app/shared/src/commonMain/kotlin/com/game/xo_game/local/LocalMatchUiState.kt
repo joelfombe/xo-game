@@ -36,6 +36,7 @@ data class LocalMatchUiState(
     val gameNumber: Int = 1,
     val cells: List<Mark?> = List(Board.CELL_COUNT) { null },
     val winningCells: Set<Int> = emptySet(),
+    val hintCells: Set<Int> = emptySet(),
     val turn: Seat? = null,
     val moves: List<LocalMove> = emptyList(),
     val draws: Int = 0,

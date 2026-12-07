@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Mark
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.local.LocalMatchUiState
 import com.game.xo_game.ui.components.Confetti
 import com.game.xo_game.ui.components.LinkButton
@@ -71,12 +72,12 @@ internal fun LocalResultPanel(
                 modifier = Modifier.fillMaxWidth().padding(top = if (wide) 8.dp else 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                PrimaryButton(text = "Play again", onClick = actions.onPlayAgain, modifier = Modifier.fillMaxWidth())
-                SecondaryButton(text = "Change players", onClick = actions.onChangePlayers, modifier = Modifier.fillMaxWidth())
+                PrimaryButton(text = tr("Play again"), onClick = actions.onPlayAgain, modifier = Modifier.fillMaxWidth())
+                SecondaryButton(text = tr("Change players"), onClick = actions.onChangePlayers, modifier = Modifier.fillMaxWidth())
             }
-            LinkButton(text = "Back to home", onClick = actions.onHome)
+            LinkButton(text = tr("Back to home"), onClick = actions.onHome)
             Text(
-                text = LocalFootnote,
+                text = tr(LocalFootnote),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = if (wide) 13.sp else 12.sp),
                 color = colors.textSecondary,
                 textAlign = TextAlign.Center,

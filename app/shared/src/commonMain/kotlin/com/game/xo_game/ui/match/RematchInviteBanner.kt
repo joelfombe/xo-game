@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.match.RematchOffer
 import com.game.xo_game.ui.components.Avatar
 import com.game.xo_game.ui.components.XoIcons
@@ -96,20 +97,20 @@ private fun RematchInviteBanner(offer: RematchOffer, onAccept: () -> Unit, onDec
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "wants a rematch",
+                    text = tr("wants a rematch"),
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                     color = colors.textSecondary,
                 )
             }
             RoundAction(
-                label = "Decline",
+                label = tr("Decline"),
                 onClick = onDecline,
                 modifier = Modifier.border(2.dp, colors.border, CircleShape).background(colors.surface),
             ) {
                 Icon(XoIcons.Close, contentDescription = null, tint = colors.text, modifier = Modifier.size(20.dp))
             }
-            RoundAction(label = "Accept", onClick = onAccept, modifier = Modifier.background(colors.action)) {
-                Icon(XoIcons.Check, contentDescription = null, tint = colors.text, modifier = Modifier.size(22.dp))
+            RoundAction(label = tr("Accept"), onClick = onAccept, modifier = Modifier.background(colors.action)) {
+                Icon(XoIcons.Check, contentDescription = null, tint = colors.onAction, modifier = Modifier.size(22.dp))
             }
         }
         Box(
@@ -118,7 +119,7 @@ private fun RematchInviteBanner(offer: RematchOffer, onAccept: () -> Unit, onDec
                 .height(4.dp)
                 .background(colors.track)
                 .semantics {
-                    contentDescription = "Time to answer"
+                    contentDescription = tr("Time to answer")
                     progressBarRangeInfo = ProgressBarRangeInfo(
                         offer.secondsLeft.toFloat(),
                         0f..offer.totalSeconds.toFloat(),

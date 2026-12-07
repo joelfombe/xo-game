@@ -23,6 +23,18 @@ class SqliteStoreTest {
     }
 
     @Test
+    fun renamedGuestsKeepTheirNewName() {
+        val fox = SqliteStore(file.path).use { store ->
+            val created = assertNotNull(store.create("Fox#1234", 0))
+            assertNotNull(store.update(created, "Hawk#5678", 4))
+        }
+        SqliteStore(file.path).use { store ->
+            assertEquals(fox, store.findByToken(fox.token))
+            assertEquals("Hawk#5678", fox.name)
+        }
+    }
+
+    @Test
     fun guestsAndMatchesSurviveARestart() {
         val fox: Guest
         val owl: Guest

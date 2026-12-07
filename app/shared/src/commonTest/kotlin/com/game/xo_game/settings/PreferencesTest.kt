@@ -2,23 +2,41 @@ package com.game.xo_game.settings
 
 import com.russhwolf.settings.MapSettings
 import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 class PreferencesTest {
     @Test
-    fun soundIsOnByDefaultAndRemembered() {
-        val settings = MapSettings()
-        assertTrue(SettingsPreferences(settings).soundEnabled)
-        SettingsPreferences(settings).soundEnabled = false
-        assertFalse(SettingsPreferences(settings).soundEnabled)
+    fun defaultsAreUsedUntilSomethingIsSaved() {
+        assertEquals(UserSettings(), SettingsPreferences(MapSettings()).load())
     }
 
     @Test
-    fun clearingRestoresTheDefaults() {
+    fun everySettingIsRemembered() {
+        val settings = MapSettings()
+        val chosen = UserSettings(
+            sound = false,
+            vibration = false,
+            hints = true,
+            notifications = true,
+            theme = ThemeMode.DARK,
+            language = AppLanguage.PORTUGUESE,
+        )
+        SettingsPreferences(settings).save(chosen)
+        assertEquals(chosen, SettingsPreferences(settings).load())
+    }
+
+    @Test
+    fun clearRestoresTheDefaults() {
         val preferences = SettingsPreferences(MapSettings())
-        preferences.soundEnabled = false
+        preferences.save(UserSettings(sound = false, theme = ThemeMode.SYSTEM))
         preferences.clear()
-        assertTrue(preferences.soundEnabled)
+        assertEquals(UserSettings(), preferences.load())
+    }
+
+    @Test
+    fun unknownStoredValuesFallBackToDefaults() {
+        val settings = MapSettings()
+        settings.putString("prefs.theme", "NEON")
+        assertEquals(ThemeMode.LIGHT, SettingsPreferences(settings).load().theme)
     }
 }

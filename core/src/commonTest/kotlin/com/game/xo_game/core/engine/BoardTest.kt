@@ -11,6 +11,14 @@ import kotlin.test.assertTrue
 class BoardTest {
 
     @Test
+    fun winningMovesListEveryCellThatCompletesALine() {
+        val board = gameOf(0, 3, 1, 4).board
+        assertEquals(setOf(2), board.winningMoves(Mark.X))
+        assertEquals(setOf(5), board.winningMoves(Mark.O))
+        assertEquals(emptySet(), Board.EMPTY.winningMoves(Mark.X))
+    }
+
+    @Test
     fun emptyBoardHasNineFreeCells() {
         val board = Board.EMPTY
         assertEquals((0..8).toList(), board.emptyCells)

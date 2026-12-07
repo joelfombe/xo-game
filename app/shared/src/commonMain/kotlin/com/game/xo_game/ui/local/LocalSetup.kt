@@ -55,6 +55,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.series.MoveTimeLimit
 import com.game.xo_game.core.series.SeriesLength
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.local.LocalMatchConfig
 import com.game.xo_game.local.LocalPlayers
 import com.game.xo_game.ui.WideLayoutMinWidth
@@ -125,8 +126,8 @@ fun LocalSetupOverlay(
             onStart = {
                 onStart(
                     LocalMatchConfig(
-                        player1 = LocalPlayers.resolve(player1, LocalPlayers.PLAYER_1),
-                        player2 = LocalPlayers.resolve(player2, LocalPlayers.PLAYER_2),
+                        player1 = LocalPlayers.resolve(player1, tr(LocalPlayers.PLAYER_1)),
+                        player2 = LocalPlayers.resolve(player2, tr(LocalPlayers.PLAYER_2)),
                         player1PlaysX = player1PlaysX,
                         length = length,
                         timeLimit = timeLimit,
@@ -163,20 +164,20 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight)
                 .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 28.dp)
-                .semantics { paneTitle = Title },
+                .semantics { paneTitle = tr(Title) },
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SquareIconButton(icon = XoIcons.Back, contentDescription = "Back", onClick = form.onClose)
+                SquareIconButton(icon = XoIcons.Back, contentDescription = tr("Back"), onClick = form.onClose)
                 Column {
                     Text(
-                        text = Title,
+                        text = tr(Title),
                         style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                         color = colors.text,
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "2 players",
+                        text = tr("2 players"),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                         color = colors.textSecondary,
                     )
@@ -190,7 +191,7 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
                 SwapButton(form.onSwap, compact = true)
             }
             OptionGroup(
-                title = "Match",
+                title = tr("Match"),
                 options = SeriesLength.entries,
                 selected = form.length,
                 label = { it.label },
@@ -198,7 +199,7 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
                 wide = false,
             )
             OptionGroup(
-                title = "Time",
+                title = tr("Time"),
                 options = MoveTimeLimit.LOCAL_OPTIONS,
                 selected = form.timeLimit,
                 label = { it.label },
@@ -207,7 +208,7 @@ private fun CompactLocalSetup(form: LocalSetupForm) {
             )
             TabletopRow(form.tabletop, form.onTabletop)
             Spacer(Modifier.weight(1f))
-            PrimaryButton(text = "Start", onClick = form.onStart, height = 58.dp, modifier = Modifier.fillMaxWidth())
+            PrimaryButton(text = tr("Start"), onClick = form.onStart, height = 58.dp, modifier = Modifier.fillMaxWidth())
         }
     }
 }
@@ -223,24 +224,24 @@ private fun WideLocalSetup(form: LocalSetupForm) {
                 .background(colors.surface, XoShapes.Dialog)
                 .verticalScroll(rememberScrollState())
                 .padding(32.dp)
-                .semantics { paneTitle = Title },
+                .semantics { paneTitle = tr(Title) },
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = Title,
+                        text = tr(Title),
                         style = MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp),
                         color = colors.text,
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = "2 players",
+                        text = tr("2 players"),
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
                         color = colors.textSecondary,
                     )
                 }
-                SquareIconButton(icon = XoIcons.Close, contentDescription = "Close", onClick = form.onClose, iconSize = 18.dp)
+                SquareIconButton(icon = XoIcons.Close, contentDescription = tr("Close"), onClick = form.onClose, iconSize = 18.dp)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PlayerCard(form, first = true, wide = true, modifier = Modifier.weight(1f))
@@ -249,7 +250,7 @@ private fun WideLocalSetup(form: LocalSetupForm) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 OptionGroup(
-                    title = "Match",
+                    title = tr("Match"),
                     options = SeriesLength.entries,
                     selected = form.length,
                     label = { it.label },
@@ -258,7 +259,7 @@ private fun WideLocalSetup(form: LocalSetupForm) {
                     modifier = Modifier.weight(1f),
                 )
                 OptionGroup(
-                    title = "Time",
+                    title = tr("Time"),
                     options = MoveTimeLimit.LOCAL_OPTIONS,
                     selected = form.timeLimit,
                     label = { it.label },
@@ -269,12 +270,12 @@ private fun WideLocalSetup(form: LocalSetupForm) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = LocalFootnote,
+                    text = tr(LocalFootnote),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textSecondary,
                     modifier = Modifier.weight(1f),
                 )
-                PrimaryButton(text = "Start", onClick = form.onStart, modifier = Modifier.widthIn(min = 160.dp))
+                PrimaryButton(text = tr("Start"), onClick = form.onStart, modifier = Modifier.widthIn(min = 160.dp))
             }
         }
     }
@@ -285,7 +286,7 @@ private fun PlayerCard(form: LocalSetupForm, first: Boolean, wide: Boolean, modi
     val colors = XoTheme.colors
     val playsX = form.player1PlaysX == first
     val number = if (first) 1 else 2
-    val label = "Player $number · " + if (playsX) "X" else "O"
+    val label = tr("Player {0} · {1}", number, if (playsX) "X" else "O")
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -305,8 +306,8 @@ private fun PlayerCard(form: LocalSetupForm, first: Boolean, wide: Boolean, modi
             XoTextField(
                 value = if (first) form.player1 else form.player2,
                 onValueChange = if (first) form.onPlayer1 else form.onPlayer2,
-                label = "Player $number name",
-                placeholder = if (first) LocalPlayers.PLAYER_1 else LocalPlayers.PLAYER_2,
+                label = tr("Player {0} name", number),
+                placeholder = tr(if (first) LocalPlayers.PLAYER_1 else LocalPlayers.PLAYER_2),
                 height = 44.dp,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp),
                 imeAction = if (first) ImeAction.Next else ImeAction.Done,
@@ -317,7 +318,7 @@ private fun PlayerCard(form: LocalSetupForm, first: Boolean, wide: Boolean, modi
                 strokeWidth = 7f,
                 modifier = Modifier
                     .size(34.dp)
-                    .semantics { contentDescription = if (playsX) "Plays X" else "Plays O" },
+                    .semantics { contentDescription = if (playsX) tr("Plays X") else tr("Plays O") },
             )
         }
     }
@@ -336,13 +337,13 @@ private fun SwapButton(onClick: () -> Unit, compact: Boolean) {
             .clip(CircleShape)
             .background(colors.action)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "Swap X and O" },
+            .semantics { contentDescription = tr("Swap X and O") },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = XoIcons.Swap,
             contentDescription = null,
-            tint = colors.text,
+            tint = colors.onAction,
             modifier = Modifier.size(22.dp).rotate(if (compact) 0f else 90f),
         )
     }
@@ -385,7 +386,7 @@ internal fun <T> OptionGroup(
                     Text(
                         text = label(option),
                         style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
-                        color = if (isSelected) colors.surface else colors.text,
+                        color = if (isSelected) colors.onMarkX else colors.text,
                         maxLines = 1,
                     )
                 }
@@ -408,9 +409,9 @@ private fun TabletopRow(checked: Boolean, onChange: (Boolean) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(text = "Tabletop mode", style = MaterialTheme.typography.labelLarge, color = colors.text)
+            Text(text = tr("Tabletop mode"), style = MaterialTheme.typography.labelLarge, color = colors.text)
             Text(
-                text = "Flips the top player's info so you can sit face to face.",
+                text = tr("Flips the top player's info so you can sit face to face."),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = colors.textSecondary,
             )
@@ -421,12 +422,12 @@ private fun TabletopRow(checked: Boolean, onChange: (Boolean) -> Unit) {
 
 internal val SeriesLength.label: String
     get() = when (this) {
-        SeriesLength.SINGLE_GAME -> "1 game"
-        SeriesLength.BEST_OF_THREE -> "Best of 3"
-        SeriesLength.BEST_OF_FIVE -> "Best of 5"
+        SeriesLength.SINGLE_GAME -> tr("1 game")
+        SeriesLength.BEST_OF_THREE -> tr("Best of 3")
+        SeriesLength.BEST_OF_FIVE -> tr("Best of 5")
     }
 
 internal val MoveTimeLimit.label: String
-    get() = seconds?.let { "$it s" } ?: "Off"
+    get() = seconds?.let { "$it s" } ?: tr("Off")
 
 internal const val LocalFootnote = "Local games don't count toward your stats."

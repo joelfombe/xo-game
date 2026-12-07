@@ -16,6 +16,16 @@ import kotlin.test.assertEquals
 class ProfileTest {
 
     @Test
+    fun aReturningGuestCanChangeNameAndAvatar() = runTest {
+        val harness = ServerHarness(this)
+        val fox = harness.connect("Fox#1111")
+        fox.disconnect()
+        val hawk = harness.connect("Hawk#2222", token = fox.welcome.token)
+        assertEquals(fox.info.id, hawk.info.id)
+        assertEquals("Hawk#2222", hawk.info.name)
+    }
+
+    @Test
     fun finishedMatchesShowUpInBothProfiles() = runTest {
         val harness = ServerHarness(this)
         val fox = harness.connect("Fox")

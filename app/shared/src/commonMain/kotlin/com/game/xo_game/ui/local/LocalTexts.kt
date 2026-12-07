@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import com.game.xo_game.core.series.GameEndReason
 import com.game.xo_game.core.series.Seat
 import com.game.xo_game.core.series.SeriesLength
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.local.LocalMatchUiState
 import com.game.xo_game.ui.match.markTextColor
 import com.game.xo_game.ui.theme.XoTheme
@@ -19,13 +20,13 @@ internal fun LocalMatchUiState.turnText(): String {
         last != null -> {
             val winner = last.winner
             when {
-                winner == null && singleGame -> "It's a draw"
-                winner == null -> "Game ${last.gameNumber} is a draw"
-                singleGame -> "${player(winner).name} wins!"
-                else -> "${player(winner).name} wins game ${last.gameNumber}!"
+                winner == null && singleGame -> tr("It's a draw")
+                winner == null -> tr("Game {0} is a draw", last.gameNumber)
+                singleGame -> tr("{0} wins!", player(winner).name)
+                else -> tr("{0} wins game {1}!", player(winner).name, last.gameNumber)
             }
         }
-        turn != null -> "${player(turn).name}'s turn" + (secondsLeft?.let { " · ${it.toString().padStart(2, '0')} s" } ?: "")
+        turn != null -> tr("{0}'s turn", player(turn).name) + (secondsLeft?.let { " · ${it.toString().padStart(2, '0')} s" } ?: "")
         else -> ""
     }
 }
@@ -40,33 +41,33 @@ internal fun LocalMatchUiState.turnColor(): Color {
 internal fun LocalMatchUiState.statusOf(seat: Seat, compact: Boolean): String {
     val last = lastGame
     if (last != null) {
-        val suffix = if (singleGame) "" else " game ${last.gameNumber}"
+        val game = last.gameNumber
         return when (last.winner) {
-            null -> "Draw"
-            seat -> "Won$suffix"
-            else -> "Lost$suffix"
+            null -> tr("Draw")
+            seat -> if (singleGame) tr("Won") else tr("Won game {0}", game)
+            else -> if (singleGame) tr("Lost") else tr("Lost game {0}", game)
         }
     }
     return when {
-        turn != seat -> "Waiting"
-        compact -> "Your turn — pass the phone after"
-        else -> "Your turn"
+        turn != seat -> tr("Waiting")
+        compact -> tr("Your turn, then pass the phone")
+        else -> tr("Your turn")
     }
 }
 
 internal fun LocalMatchUiState.rulesSummary(): String =
-    "${length.label} · " + (timeLimit.seconds?.let { "$it s per move" } ?: "No timer")
+    "${length.label} · " + (timeLimit.seconds?.let { tr("{0} s per move", it) } ?: tr("No timer"))
 
 internal fun LocalMatchUiState.gameProgress(): String = when {
-    matchOver -> "Final"
-    singleGame -> "Game 1"
-    else -> "Game $gameNumber of ${length.games}"
+    matchOver -> tr("Final")
+    singleGame -> tr("Game {0}", 1)
+    else -> tr("Game {0} of {1}", gameNumber, length.games)
 }
 
 internal fun LocalMatchUiState.resultTitle(): String {
-    val winner = matchWinner ?: return "It's a draw"
+    val winner = matchWinner ?: return tr("It's a draw")
     val name = player(winner).name
-    return if (singleGame) "$name wins!" else "$name wins the match!"
+    return if (singleGame) tr("{0} wins!", name) else tr("{0} wins the match!", name)
 }
 
 internal fun LocalMatchUiState.resultMessage(): String {
@@ -74,17 +75,23 @@ internal fun LocalMatchUiState.resultMessage(): String {
         val winner = matchWinner
         return if (winner == null) {
             val each = player1.wins
-            "${length.label} · " + if (each == 0) "no wins" else "$each ${if (each == 1) "game" else "games"} each"
+            "${length.label} · " + when (each) {
+                0 -> tr("no wins")
+                1 -> tr("{0} game each", each)
+                else -> tr("{0} games each", each)
+            }
         } else {
-            "${length.label} · ${player(winner).wins} ${if (player(winner).wins == 1) "game" else "games"} to ${player(winner.other).wins}"
+            val wins = player(winner).wins
+            val losses = player(winner.other).wins
+            "${length.label} · " + if (wins == 1) tr("{0} game to {1}", wins, losses) else tr("{0} games to {1}", wins, losses)
         }
     }
     val last = lastGame ?: return ""
     val winner = last.winner
     return when (last.reason) {
-        GameEndReason.LINE -> "${winner?.let { player(it).name }} got three in a line."
-        GameEndReason.DRAW -> "Board full, no line. Well played."
-        GameEndReason.TIMEOUT -> "${winner?.let { player(it.other).name }} ran out of time twice."
+        GameEndReason.LINE -> tr("{0} got three in a line.", winner?.let { player(it).name })
+        GameEndReason.DRAW -> tr("Board full, no line. Well played.")
+        GameEndReason.TIMEOUT -> tr("{0} ran out of time twice.", winner?.let { player(it.other).name })
         GameEndReason.RESIGNATION -> ""
     }
 }

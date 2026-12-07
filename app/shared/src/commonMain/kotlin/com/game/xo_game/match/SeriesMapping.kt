@@ -21,6 +21,11 @@ internal fun Series.moveEntries(you: Seat): List<MoveEntry> =
 internal fun Series.winningCells(): Set<Int> =
     (game.status as? GameStatus.Won)?.winningCells.orEmpty()
 
+internal fun Series.hintCells(): Set<Int> {
+    val seat = turnSeat ?: return emptySet()
+    return game.board.winningMoves(markOf(seat))
+}
+
 internal fun List<GameRecord>.tallyFor(you: Seat): Tally = Tally(
     you = count { it.winner == you },
     draws = count { it.winner == null },

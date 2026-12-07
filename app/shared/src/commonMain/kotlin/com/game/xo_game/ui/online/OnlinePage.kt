@@ -33,6 +33,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.game.xo_game.core.player.PlayerProfile
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.network.ConnectionStatus
 import com.game.xo_game.ui.WideLayoutMinWidth
 import com.game.xo_game.ui.components.SquareIconButton
@@ -46,7 +47,7 @@ internal fun OnlinePage(
     profile: PlayerProfile,
     title: String,
     onBack: () -> Unit,
-    backLabel: String = "Back",
+    backLabel: String = tr("Back"),
     sidebarItem: SidebarItem = SidebarItem.Play,
     trailing: @Composable () -> Unit = {},
     bottom: @Composable ColumnScope.() -> Unit = {},
@@ -116,9 +117,9 @@ internal fun OnlinePage(
 @Composable
 internal fun ConnectionLine(status: ConnectionStatus) {
     val text = when (status) {
-        ConnectionStatus.IDLE, ConnectionStatus.CONNECTING -> "Connecting to the server…"
-        ConnectionStatus.RECONNECTING -> "Can't reach the server. Trying again…"
-        ConnectionStatus.UPDATE_REQUIRED -> "Update the app to play online."
+        ConnectionStatus.IDLE, ConnectionStatus.CONNECTING -> tr("Connecting to the server…")
+        ConnectionStatus.RECONNECTING -> tr("Can't reach the server. Trying again…")
+        ConnectionStatus.UPDATE_REQUIRED -> tr("Update the app to play online.")
         ConnectionStatus.CONNECTED -> return
     }
     Text(

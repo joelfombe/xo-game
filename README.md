@@ -4,14 +4,15 @@ Online tic-tac-toe for Android and the web, written in Kotlin end to end. The sa
 
 ## Features
 
-- **vs Bot** (Easy, Medium, Impossible) and **Local** two-player games, fully offline
+- **Bot** (Easy, Medium, Impossible) and **Local** two-player games, fully offline
 - **Quick match**: a queue pairs two players on any platform, with a "Match found!" intro and a bot suggestion after 20 s
 - **Private rooms** with a 6-character code, best of 1, 3 or 5, and a move timer
 - **Server-side clock**: 15 s per move, a random move on timeout, two timeouts in a row lose the game
 - **Reconnection**: 30 s to come back before the match is lost by forfeit
 - **Rematch** offers with accept/decline, and five fixed **reactions** (GG, Nice!, Oops, Haha, Wow)
 - **Profile** with online stats (games, win rate, streaks) and match history, kept in SQLite on the server
-- Guest accounts only: pick a name and an avatar and play
+- Guest accounts only: pick a name and an avatar and play (both can be changed later)
+- **Settings**: sound, vibration (Android), browser notifications (web), winning-move hints for Bot and Local games, light/dark/system theme, English or Portuguese
 
 ## Architecture
 

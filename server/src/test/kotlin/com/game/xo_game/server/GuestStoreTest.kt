@@ -41,6 +41,19 @@ class GuestStoreTest {
     }
 
     @Test
+    fun aGuestCanChangeNameAndAvatar() {
+        val fox = assertNotNull(store.create("Fox#4821", 0))
+        val owl = assertNotNull(store.create("Owl#1111", 1))
+        val renamed = assertNotNull(store.update(fox, "Hawk#2000", 3))
+        assertEquals(Guest(fox.id, fox.token, "Hawk#2000", 3, fox.createdAt), renamed)
+        assertEquals(renamed, store.findByToken(fox.token))
+        val clash = assertNotNull(store.update(renamed, owl.name, 3))
+        assertNotEquals(owl.name, clash.name)
+        assertNull(store.update(clash, "x", 0))
+        assertNotNull(store.create("Fox#4821", 0)).also { assertEquals("Fox#4821", it.name) }
+    }
+
+    @Test
     fun invalidProfilesAreRefused() {
         assertNull(store.create("x", 0))
         assertNull(store.create("Fox", 5))

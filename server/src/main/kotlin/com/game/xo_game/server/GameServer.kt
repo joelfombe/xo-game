@@ -87,8 +87,12 @@ class GameServer(
             return connection.close()
         }
         if (connection.guest != null) return connection.send(ServerMessage.Error(ErrorCode.BAD_MESSAGE))
-        val guest = hello.token?.let(guests::findByToken) ?: guests.create(hello.name, hello.avatar)
-            ?: return connection.send(ServerMessage.Error(ErrorCode.INVALID_PROFILE))
+        val known = hello.token?.let(guests::findByToken)
+        val guest = when {
+            known == null -> guests.create(hello.name, hello.avatar)
+            known.name != hello.name || known.avatar != hello.avatar -> guests.update(known, hello.name, hello.avatar) ?: known
+            else -> known
+        } ?: return connection.send(ServerMessage.Error(ErrorCode.INVALID_PROFILE))
         connection.guest = guest
         val info = PlayerInfo(guest.id, guest.name, guest.avatar, hello.platform)
         val player = players.getOrPut(guest.id) { Player(info) }

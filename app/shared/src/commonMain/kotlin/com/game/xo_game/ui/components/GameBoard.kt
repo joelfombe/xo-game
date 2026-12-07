@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.engine.Board
 import com.game.xo_game.core.engine.Mark
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.theme.XoTheme
 
 private const val MarkDrawMillis = 260
@@ -44,6 +46,7 @@ fun GameBoard(
     modifier: Modifier = Modifier,
     onCellClick: ((Int) -> Unit)? = null,
     highlightedCells: Set<Int> = emptySet(),
+    hintCells: Set<Int> = emptySet(),
     spacing: Dp = 8.dp,
     cornerRadius: Dp = 26.dp,
     cellCornerRadius: Dp = 18.dp,
@@ -75,6 +78,7 @@ fun GameBoard(
                         index = index,
                         mark = cells[index],
                         highlighted = index in highlightedCells,
+                        hint = index in hintCells && cells[index] == null,
                         onClick = onCellClick?.takeIf { cells[index] == null }?.let { { it(index) } },
                         shape = cellShape,
                         markFraction = markFraction,
@@ -93,6 +97,7 @@ private fun BoardCell(
     index: Int,
     mark: Mark?,
     highlighted: Boolean,
+    hint: Boolean,
     onClick: (() -> Unit)?,
     shape: RoundedCornerShape,
     markFraction: Float,
@@ -101,15 +106,21 @@ private fun BoardCell(
     modifier: Modifier = Modifier,
 ) {
     val colors = XoTheme.colors
-    val background by animateColorAsState(if (highlighted) colors.winHighlight else colors.surface)
-    val description = "Cell ${index + 1}, ${mark?.name ?: "empty"}"
+    val background by animateColorAsState(
+        when {
+            highlighted -> colors.winHighlight
+            hint -> colors.blueContainer
+            else -> colors.surface
+        },
+    )
+    val description = tr("Cell {0}, {1}", index + 1, mark?.name ?: tr("empty")) + if (hint) tr(", winning move") else ""
     Box(
         modifier = modifier
             .clip(shape)
             .background(background)
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(role = Role.Button, onClickLabel = "Play here", onClick = onClick)
+                    Modifier.clickable(role = Role.Button, onClickLabel = tr("Play here"), onClick = onClick)
                 } else {
                     Modifier
                 },
@@ -124,6 +135,9 @@ private fun BoardCell(
                 color = colors.textSecondary.copy(alpha = 0.6f),
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 14.dp, top = 10.dp).clearAndSetSemantics { },
             )
+        }
+        if (hint) {
+            Box(Modifier.fillMaxSize(0.22f).clip(CircleShape).background(colors.action))
         }
         if (mark != null) {
             val progress = remember(mark) { Animatable(if (animateMark) 0f else 1f) }

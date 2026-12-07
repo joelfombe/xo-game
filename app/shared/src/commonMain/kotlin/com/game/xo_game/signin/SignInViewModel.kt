@@ -21,9 +21,12 @@ data class SignInUiState(
 class SignInViewModel(
     private val store: ProfileStore,
     private val random: Random = Random.Default,
+    initial: PlayerProfile? = null,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(SignInUiState(name = GuestNames.random(random)))
+    private val _state = MutableStateFlow(
+        SignInUiState(name = initial?.name ?: GuestNames.random(random), avatar = initial?.avatar ?: 0),
+    )
     val state: StateFlow<SignInUiState> = _state.asStateFlow()
 
     fun onNameChange(name: String) {

@@ -83,6 +83,19 @@ class SqliteStore(
         return guest
     }
 
+    @Synchronized
+    override fun update(guest: Guest, name: String, avatar: Int): Guest? {
+        val valid = validGuest(name, avatar, random) ?: return null
+        val unique = if (valid == guest.name) valid else uniqueName(valid, random, ::nameTaken) ?: return null
+        db.prepareStatement("UPDATE guests SET name = ?, avatar = ? WHERE id = ?").use { update ->
+            update.setString(1, unique)
+            update.setInt(2, avatar)
+            update.setString(3, guest.id)
+            update.executeUpdate()
+        }
+        return guest.copy(name = unique, avatar = avatar)
+    }
+
     private fun nameTaken(name: String): Boolean =
         db.prepareStatement("SELECT 1 FROM guests WHERE name = ?").use { query ->
             query.setString(1, name)

@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
 
@@ -60,8 +61,8 @@ fun ResultPeekBar(title: String, titleColor: Color, onExpand: () -> Unit, modifi
             .clickable(onClick = { expand() })
             .clearAndSetSemantics {
                 role = Role.Button
-                contentDescription = "$title. Show result"
-                onClick(label = "Show result") { expand(); true }
+                contentDescription = tr("{0}. Show result", title)
+                onClick(label = tr("Show result")) { expand(); true }
             }
             .windowInsetsPadding(WindowInsets.navigationBars),
     ) {
@@ -87,7 +88,7 @@ fun ResultPeekBar(title: String, titleColor: Color, onExpand: () -> Unit, modifi
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Text(text = "Show result", style = MaterialTheme.typography.labelLarge, color = colors.markX)
+            Text(text = tr("Show result"), style = MaterialTheme.typography.labelLarge, color = colors.markX)
             Icon(XoIcons.ChevronUp, contentDescription = null, tint = colors.markX, modifier = Modifier.size(20.dp))
         }
     }

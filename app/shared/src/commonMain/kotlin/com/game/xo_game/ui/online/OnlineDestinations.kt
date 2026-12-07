@@ -15,6 +15,7 @@ import com.game.xo_game.core.protocol.MatchMode
 import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomCode
 import com.game.xo_game.core.protocol.ServerMessage
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.match.MatchUiState
 import com.game.xo_game.network.OnlineClient
 import com.game.xo_game.network.OnlineState
@@ -116,20 +117,20 @@ fun RoomDestination(client: OnlineClient, profile: PlayerProfile, onExit: () -> 
     val closed = state.roomClosed
     if (closed != null) {
         ConfirmDialog(
-            title = if (closed == RoomClosedReason.EXPIRED) "Room closed" else "The host left",
+            title = if (closed == RoomClosedReason.EXPIRED) tr("Room closed") else tr("The host left"),
             message = if (closed == RoomClosedReason.EXPIRED) {
-                "Nobody joined in 10 minutes. Create a new room to play."
+                tr("Nobody joined in 10 minutes. Create a new room to play.")
             } else {
-                "The room was closed. Create or join another room to play."
+                tr("The room was closed. Create or join another room to play.")
             },
             confirmText = null,
-            dismissText = "Back to home",
+            dismissText = tr("Back to home"),
             onConfirm = leave,
             onDismiss = leave,
         )
     }
     val room = state.room ?: return
-    val invite = "Join my XO room with the code ${RoomCode.format(room.code)}"
+    val invite = tr("Join my XO room with the code {0}", RoomCode.format(room.code))
     RoomScreen(
         profile = profile,
         room = room,

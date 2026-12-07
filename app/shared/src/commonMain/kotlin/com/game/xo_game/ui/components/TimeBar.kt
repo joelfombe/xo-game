@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
 
@@ -41,7 +42,7 @@ fun TimeBar(
             .height(8.dp)
             .background(XoTheme.colors.track, XoShapes.Pill)
             .semantics {
-                contentDescription = "Time left"
+                contentDescription = tr("Time left")
                 progressBarRangeInfo = ProgressBarRangeInfo(secondsLeft.toFloat(), 0f..totalSeconds.toFloat())
             },
     ) {

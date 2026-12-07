@@ -36,6 +36,7 @@ import com.game.xo_game.core.protocol.HostMark
 import com.game.xo_game.core.protocol.PlayerInfo
 import com.game.xo_game.core.protocol.RoomCode
 import com.game.xo_game.core.protocol.RoomView
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.network.ConnectionStatus
 import com.game.xo_game.online.label
 import com.game.xo_game.ui.components.Avatar
@@ -66,12 +67,12 @@ internal fun RoomScreen(
     val full = room.guest != null
     OnlinePage(
         profile = profile,
-        title = "Private room",
+        title = tr("Private room"),
         onBack = actions.onLeave,
-        backLabel = "Leave room",
+        backLabel = tr("Leave room"),
         trailing = {
             Text(
-                text = if (full) "2/2 players" else "1/2 players",
+                text = if (full) tr("2/2 players") else tr("1/2 players"),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp),
                 color = colors.textSecondary,
                 modifier = Modifier
@@ -83,7 +84,7 @@ internal fun RoomScreen(
             ConnectionLine(connection)
             if (youAreHost) {
                 PrimaryButton(
-                    text = "Start match",
+                    text = tr("Start match"),
                     onClick = actions.onStart,
                     enabled = full && connection == ConnectionStatus.CONNECTED,
                     height = 58.dp,
@@ -100,20 +101,20 @@ internal fun RoomScreen(
                 ) {
                     Icon(XoIcons.Clock, contentDescription = null, tint = colors.markXShadow, modifier = Modifier.size(20.dp))
                     Text(
-                        text = "Waiting for ${room.host.name} to start…",
+                        text = tr("Waiting for {0} to start…", room.host.name),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 15.sp),
                         color = colors.markXShadow,
                     )
                 }
                 LinkButton(
-                    text = "Leave room",
+                    text = tr("Leave room"),
                     onClick = actions.onLeave,
                     color = colors.danger,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
             }
             Text(
-                text = "The room closes after 10 minutes without a second player.",
+                text = tr("The room closes after 10 minutes without a second player."),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = colors.textSecondary,
                 textAlign = TextAlign.Center,
@@ -125,7 +126,7 @@ internal fun RoomScreen(
         RuleChips(room)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Players",
+                text = tr("Players"),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
                 color = colors.text,
                 modifier = Modifier.semantics { heading() },
@@ -135,10 +136,10 @@ internal fun RoomScreen(
                 HostMark.O -> Mark.O
                 HostMark.RANDOM -> null
             }
-            PlayerRow(room.host, youAreHost, "Host · ${room.host.platform.label}", hostMark, ready = false)
+            PlayerRow(room.host, youAreHost, tr("Host · {0}", tr(room.host.platform.label)), hostMark, ready = false)
             val guest = room.guest
             if (guest != null) {
-                PlayerRow(guest, !youAreHost, "Ready · ${guest.platform.label}", hostMark?.opponent, ready = true)
+                PlayerRow(guest, !youAreHost, tr("Ready · {0}", tr(guest.platform.label)), hostMark?.opponent, ready = true)
             } else {
                 WaitingRow(hostMark?.opponent)
             }
@@ -158,7 +159,7 @@ private fun CodeCard(code: String, actions: RoomActions, wide: Boolean) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "ROOM CODE",
+            text = tr("Room code").uppercase(),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 13.sp, letterSpacing = 0.8.sp),
             color = colors.textSecondary,
         )
@@ -166,11 +167,11 @@ private fun CodeCard(code: String, actions: RoomActions, wide: Boolean) {
             text = RoomCode.format(code),
             style = MaterialTheme.typography.displayLarge.copy(fontSize = if (wide) 52.sp else 46.sp, letterSpacing = 6.sp),
             color = colors.markX,
-            modifier = Modifier.semantics { contentDescription = "Room code ${code.toList().joinToString(" ")}" },
+            modifier = Modifier.semantics { contentDescription = tr("Room code {0}", code.toList().joinToString(" ")) },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton(
-                text = "Copy code",
+                text = tr("Copy code"),
                 onClick = actions.onCopy,
                 variant = SecondaryVariant.Neutral,
                 height = 48.dp,
@@ -179,7 +180,7 @@ private fun CodeCard(code: String, actions: RoomActions, wide: Boolean) {
                 modifier = Modifier.weight(1f),
             )
             SecondaryButton(
-                text = "Share invite",
+                text = tr("Share invite"),
                 onClick = actions.onShare,
                 variant = SecondaryVariant.FilledBlue,
                 height = 48.dp,
@@ -195,11 +196,11 @@ private fun CodeCard(code: String, actions: RoomActions, wide: Boolean) {
 @Composable
 private fun RuleChips(room: RoomView) {
     val colors = XoTheme.colors
-    val timer = room.settings.timeLimit.seconds?.let { "$it s per move" } ?: "No timer"
+    val timer = room.settings.timeLimit.seconds?.let { tr("{0} s per move", it) } ?: tr("No timer")
     val pieces = when (room.settings.hostMark) {
-        HostMark.X -> "Host plays X"
-        HostMark.O -> "Host plays O"
-        HostMark.RANDOM -> "Random pieces"
+        HostMark.X -> tr("Host plays X")
+        HostMark.O -> tr("Host plays O")
+        HostMark.RANDOM -> tr("Random pieces")
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(room.settings.length.label, timer, pieces).forEach { chip ->
@@ -230,7 +231,7 @@ private fun PlayerRow(player: PlayerInfo, isYou: Boolean, detail: String, mark: 
         Avatar(colors.avatars[player.avatar % colors.avatars.size], size = 44.dp)
         Column(Modifier.weight(1f)) {
             Text(
-                text = if (isYou) "${player.name} (you)" else player.name,
+                text = if (isYou) tr("{0} (you)", player.name) else player.name,
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
                 color = colors.text,
             )
@@ -241,7 +242,7 @@ private fun PlayerRow(player: PlayerInfo, isYou: Boolean, detail: String, mark: 
             )
         }
         if (mark != null) {
-            MarkGlyph(mark, Modifier.size(28.dp).semantics { contentDescription = "Plays ${mark.name}" })
+            MarkGlyph(mark, Modifier.size(28.dp).semantics { contentDescription = tr("Plays {0}", mark.name) })
         }
     }
 }
@@ -269,12 +270,12 @@ private fun WaitingRow(mark: Mark?) {
         }
         Column(Modifier.weight(1f)) {
             Text(
-                text = "Waiting for a player…",
+                text = tr("Waiting for a player…"),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
                 color = colors.textSecondary,
             )
             Text(
-                text = mark?.let { "They'll play ${it.name}" } ?: "Pieces are drawn at the start",
+                text = mark?.let { tr("They'll play {0}", it.name) } ?: tr("Pieces are drawn at the start"),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
                 color = colors.textSecondary,
             )

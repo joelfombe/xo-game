@@ -1,5 +1,7 @@
 package com.game.xo_game.ui.local
 
+import com.game.xo_game.i18n.tr
+import com.game.xo_game.ui.feedback.LocalUserSettings
 import com.game.xo_game.ui.ShortScreenBoardSize
 import com.game.xo_game.ui.ShortScreenMaxHeight
 import androidx.compose.foundation.background
@@ -165,7 +167,7 @@ fun LocalMatchScreen(
             style = if (wide) OverlayStyle.CenteredDialog else OverlayStyle.BottomSheet,
             scrimAlpha = 0.3f,
             onDismiss = if (wide) null else ({ collapsed = true }),
-            dismissLabel = "Hide result",
+            dismissLabel = tr("Hide result"),
         ) {
             if (wide) {
                 Box(Modifier.padding(24.dp)) {
@@ -199,10 +201,10 @@ fun LocalMatchScreen(
 
     if (confirmQuit) {
         ConfirmDialog(
-            title = "Quit match?",
-            message = "The score of this match will be lost.",
-            confirmText = "Quit",
-            dismissText = "Keep playing",
+            title = tr("Quit match?"),
+            message = tr("The score of this match will be lost."),
+            confirmText = tr("Quit"),
+            dismissText = tr("Keep playing"),
             onConfirm = {
                 confirmQuit = false
                 actions.onHome()
@@ -270,11 +272,11 @@ private fun CompactLocalLayout(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SquareIconButton(icon = XoIcons.Close, contentDescription = "Quit match", onClick = onQuit, iconSize = 18.dp)
+            SquareIconButton(icon = XoIcons.Close, contentDescription = tr("Quit match"), onClick = onQuit, iconSize = 18.dp)
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { ScorePill(state) }
             SquareIconButton(
                 icon = XoIcons.Undo,
-                contentDescription = "Undo last move",
+                contentDescription = tr("Undo last move"),
                 onClick = actions.onUndo,
                 enabled = state.canUndo,
             )
@@ -299,13 +301,14 @@ private fun CompactLocalLayout(
                     cells = state.cells,
                     onCellClick = actions.onCell.takeIf { state.turn != null },
                     highlightedCells = state.winningCells,
+                    hintCells = if (LocalUserSettings.current.hints) state.hintCells else emptySet(),
                     modifier = Modifier.size(side),
                 )
             }
             TurnText(state, large = false)
             MoveTimeBar(state)
             LinkButton(
-                text = "Restart game",
+                text = tr("Restart game"),
                 onClick = actions.onRestart,
                 enabled = state.canRestart,
                 color = colors.markX,
@@ -336,7 +339,7 @@ private fun ScorePill(state: LocalMatchUiState) {
                 color = colors.textSecondary,
             )
             Text(
-                text = if (state.matchOver) "Final" else "Game ${state.gameNumber}",
+                text = if (state.matchOver) tr("Final") else tr("Game {0}", state.gameNumber),
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.text,
             )
@@ -376,7 +379,7 @@ private fun MoveTimeBar(state: LocalMatchUiState) {
 @Composable
 private fun WideLocalLayout(state: LocalMatchUiState, actions: LocalMatchActions, onQuit: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        WideTopBar(title = "Local match", subtitle = state.rulesSummary(), leaveText = "Quit", onLeave = onQuit)
+        WideTopBar(title = tr("Local match"), subtitle = state.rulesSummary(), leaveText = tr("Quit"), onLeave = onQuit)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val byWidth = maxWidth - AsideWidth - 32.dp - 48.dp
             val byHeight = maxHeight - 64.dp - (62.dp * 2 + 14.dp * 2)
@@ -394,6 +397,7 @@ private fun WideLocalLayout(state: LocalMatchUiState, actions: LocalMatchActions
                         cells = state.cells,
                         onCellClick = actions.onCell.takeIf { state.turn != null },
                         highlightedCells = state.winningCells,
+                        hintCells = if (LocalUserSettings.current.hints) state.hintCells else emptySet(),
                         spacing = 10.dp,
                         cornerRadius = 30.dp,
                         cellCornerRadius = 22.dp,
@@ -417,26 +421,26 @@ private fun WideAside(state: LocalMatchUiState, actions: LocalMatchActions) {
             MoveTimeBar(state)
             ScoreRow(state, fill = true)
             Text(
-                text = state.gameProgress().let { if (state.matchOver) it else "$it · keys 1–9 play a cell, Ctrl+Z undoes." },
+                text = state.gameProgress().let { if (state.matchOver) it else tr("{0} · keys 1 to 9 play a cell, Ctrl+Z undoes.", it) },
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),
                 color = colors.textSecondary,
             )
         }
         AsidePanel {
             Text(
-                text = "Moves",
+                text = tr("Moves"),
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.text,
                 modifier = Modifier.semantics { heading() },
             )
             if (state.moves.isEmpty()) {
-                Text(text = "No moves yet.", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
+                Text(text = tr("No moves yet."), style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
             }
             state.moves.forEach { MoveRow(it.number, it.mark, state.player(it.seat).name, it.cell) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton(
-                text = "Undo",
+                text = tr("Undo"),
                 onClick = actions.onUndo,
                 enabled = state.canUndo,
                 height = 48.dp,
@@ -446,7 +450,7 @@ private fun WideAside(state: LocalMatchUiState, actions: LocalMatchActions) {
                 modifier = Modifier.weight(1f),
             )
             SecondaryButton(
-                text = "Restart game",
+                text = tr("Restart game"),
                 onClick = actions.onRestart,
                 enabled = state.canRestart,
                 height = 48.dp,
@@ -461,8 +465,14 @@ private fun WideAside(state: LocalMatchUiState, actions: LocalMatchActions) {
 @Composable
 internal fun ScoreRow(state: LocalMatchUiState, fill: Boolean) {
     val colors = XoTheme.colors
-    val description = "Score: ${state.player1.name} ${state.player1.wins}, draws ${state.draws}, " +
-        "${state.player2.name} ${state.player2.wins}"
+    val description = tr(
+        "Score: {0} {1}, draws {2}, {3} {4}",
+        state.player1.name,
+        state.player1.wins,
+        state.draws,
+        state.player2.name,
+        state.player2.wins,
+    )
     Row(
         modifier = Modifier
             .then(if (fill) Modifier.fillMaxWidth() else Modifier)
@@ -473,7 +483,7 @@ internal fun ScoreRow(state: LocalMatchUiState, fill: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TallyItem(state.player1.wins, state.player1.name, markTextColor(state.player1.mark), wide = false)
-        TallyItem(state.draws, "Draws", colors.textSecondary, wide = false)
+        TallyItem(state.draws, tr("Draws"), colors.textSecondary, wide = false)
         TallyItem(state.player2.wins, state.player2.name, markTextColor(state.player2.mark), wide = false)
     }
 }

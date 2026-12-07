@@ -29,8 +29,8 @@ class ProfileHistoryTest {
 
         val rows = historyRows(view, bot, now = 50_000)
 
-        assertEquals(listOf("Bot · Medium", "vs Owl#2222"), rows.map { it.title })
-        assertEquals("vs Bot · Just now", rows[0].detail)
+        assertEquals(listOf("Bot · Medium", "Owl#2222"), rows.map { it.title })
+        assertEquals("Just now", rows[0].detail)
         assertEquals("Private room · Bo3 · Android · 5 min ago", rows[1].detail)
     }
 

@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.game.xo_game.core.protocol.Reaction
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.ui.theme.XoTheme
 
 private val ChipShape = RoundedCornerShape(999.dp)
@@ -70,12 +71,12 @@ private fun ReactionChip(reaction: Reaction, onClick: () -> Unit, modifier: Modi
             .clip(ChipShape)
             .border(2.dp, colors.border, ChipShape)
             .background(colors.surface)
-            .clickable(role = Role.Button, onClickLabel = "Send ${reaction.label}", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = tr("Send {0}", tr(reaction.label)), onClick = onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = reaction.label,
+            text = tr(reaction.label),
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
             color = colors.text,
             textAlign = TextAlign.Center,
@@ -98,9 +99,9 @@ internal fun WithReaction(reaction: Reaction?, content: @Composable () -> Unit) 
         ) {
             val colors = XoTheme.colors
             Text(
-                text = shown?.label.orEmpty(),
+                text = shown?.label?.let { tr(it) }.orEmpty(),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                color = colors.text,
+                color = colors.onAction,
                 modifier = Modifier
                     .shadow(6.dp, ChipShape)
                     .clip(ChipShape)

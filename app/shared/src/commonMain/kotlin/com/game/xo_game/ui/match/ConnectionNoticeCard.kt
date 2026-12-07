@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.game.xo_game.i18n.tr
 import com.game.xo_game.match.ConnectionNotice
 import com.game.xo_game.ui.components.SecondaryButton
 import com.game.xo_game.ui.components.XoIcons
@@ -54,7 +55,7 @@ internal fun ConnectionNoticeCard(notice: ConnectionNotice, onLeave: () -> Unit)
                 Icon(XoIcons.WifiOff, contentDescription = null, tint = colors.danger, modifier = Modifier.size(34.dp))
             }
             Text(
-                text = if (opponent != null) "$opponent lost connection" else "Reconnecting…",
+                text = if (opponent != null) tr("{0} lost connection", opponent) else tr("Reconnecting…"),
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                 color = colors.text,
                 textAlign = TextAlign.Center,
@@ -62,9 +63,9 @@ internal fun ConnectionNoticeCard(notice: ConnectionNotice, onLeave: () -> Unit)
             )
             Text(
                 text = if (opponent != null) {
-                    "The move timer is paused. We're giving them time to come back."
+                    tr("The move timer is paused. We're giving them time to come back.")
                 } else {
-                    "The move timer is paused while we get you back into the match."
+                    tr("The move timer is paused while we get you back into the match.")
                 },
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
                 color = colors.textSecondary,
@@ -96,14 +97,14 @@ internal fun ConnectionNoticeCard(notice: ConnectionNotice, onLeave: () -> Unit)
             }
             if (opponent != null) {
                 Text(
-                    text = "If they don't return in ${notice.totalSeconds} s, you win by forfeit.",
+                    text = tr("If they don't return in {0} s, you win by forfeit.", notice.totalSeconds),
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                     color = colors.text,
                     textAlign = TextAlign.Center,
                 )
             }
             SecondaryButton(
-                text = "Leave match",
+                text = tr("Leave match"),
                 onClick = onLeave,
                 height = 50.dp,
                 textStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),

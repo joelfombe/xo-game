@@ -10,6 +10,7 @@ import com.game.xo_game.core.series.SeriesResult
 import com.game.xo_game.core.series.SeriesStatus
 import com.game.xo_game.feedback.GameCue
 import com.game.xo_game.match.Outcome
+import com.game.xo_game.match.hintCells
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -152,6 +153,7 @@ class LocalMatchViewModel(
             gameNumber = current.gameNumber,
             cells = current.game.board.toList(),
             winningCells = (current.game.status as? GameStatus.Won)?.winningCells.orEmpty(),
+            hintCells = current.hintCells(),
             turn = current.turnSeat,
             moves = current.game.moves.mapIndexed { index, move ->
                 LocalMove(index + 1, move.mark, move.cell, current.seatOf(move.mark))
