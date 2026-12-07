@@ -46,6 +46,7 @@ private val SidebarWidth = 240.dp
 internal enum class SidebarItem { Play, Profile, Settings }
 
 val LocalOpenProfile = staticCompositionLocalOf<(() -> Unit)?> { null }
+val LocalOpenSettings = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
 internal fun Sidebar(
@@ -53,7 +54,7 @@ internal fun Sidebar(
     selected: SidebarItem,
     modifier: Modifier = Modifier,
     onPlay: () -> Unit = {},
-    onSettings: () -> Unit = {},
+    onSettings: (() -> Unit)? = LocalOpenSettings.current,
 ) {
     val colors = XoTheme.colors
     Row(modifier.fillMaxHeight()) {

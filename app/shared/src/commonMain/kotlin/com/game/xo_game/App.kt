@@ -25,6 +25,7 @@ import com.game.xo_game.profile.BotGame
 import com.game.xo_game.profile.BotHistory
 import com.game.xo_game.profile.SettingsBotHistory
 import com.game.xo_game.ui.home.LocalOpenProfile
+import com.game.xo_game.ui.home.LocalOpenSettings
 import com.game.xo_game.ui.profile.ProfileDestination
 import kotlin.time.Clock
 import com.game.xo_game.core.protocol.MatchMode
@@ -146,8 +147,23 @@ private fun AppNavHost(
             }
         }
     }
-    val openProfile = remember(navController) { { navController.navigate(ProfileRoute) { launchSingleTop = true } } }
-    CompositionLocalProvider(LocalOpenProfile provides openProfile) {
+    val openProfile = remember(navController) {
+        {
+            navController.navigate(ProfileRoute) {
+                popUpTo<HomeRoute>()
+                launchSingleTop = true
+            }
+        }
+    }
+    val openSettings = remember(navController) {
+        {
+            navController.navigate(SettingsRoute) {
+                popUpTo<HomeRoute>()
+                launchSingleTop = true
+            }
+        }
+    }
+    CompositionLocalProvider(LocalOpenProfile provides openProfile, LocalOpenSettings provides openSettings) {
         NavHost(
             navController = navController,
             startDestination = HomeRoute,
@@ -168,7 +184,7 @@ private fun AppNavHost(
                         handle[HomeOverlayKey] = HomeOverlay.None.name
                         navController.navigate(LocalMatchRoute(config))
                     },
-                    onOpenSettings = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
+                    onOpenSettings = openSettings,
                     onCreateRoom = { navController.navigate(CreateRoomRoute) { launchSingleTop = true } },
                     onJoinRoom = { navController.navigate(JoinRoomRoute) { launchSingleTop = true } },
                     search = QuickMatchSearch(
