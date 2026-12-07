@@ -56,6 +56,14 @@ It listens on port 8081 and creates `xo.db` (SQLite) in the `server` folder on f
 
 The app opens at <http://localhost:8080> and connects to `ws://<page host>:8081/ws`.
 
+That is the development build: quick to compile, but large and slow to start. To try the optimized build, which loads much faster, run:
+
+```bash
+./gradlew :app:webApp:wasmJsBrowserProductionRun
+```
+
+It takes longer to compile and serves the same address. `./gradlew :app:webApp:wasmJsBrowserDistribution` writes the static files to `app/webApp/build/dist/wasmJs/productionExecutable` for any web server.
+
 ### 3. Android
 
 Start an emulator (or plug in a phone with USB debugging), then:
