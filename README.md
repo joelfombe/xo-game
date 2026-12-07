@@ -16,6 +16,17 @@ Online tic-tac-toe for Android and the web, written in Kotlin end to end. The sa
 
 ## Screenshots
 
+### Android
+
+| | | |
+| --- | --- | --- |
+| <img src="screenshots/android-home.png" alt="Home screen on Android" width="220"> | <img src="screenshots/android-online.png" alt="Quick match on Android against a web player" width="220"> | <img src="screenshots/android-rematch.png" alt="Rematch offer from a web player" width="220"> |
+| Home | Quick match: Android against a web player | Rematch offer from the other player |
+| <img src="screenshots/android-bot.png" alt="Match against the bot on Android" width="220"> | <img src="screenshots/android-profile.png" alt="Profile with stats and match history on Android" width="220"> | <img src="screenshots/android-home-dark.png" alt="Home screen in dark theme on Android" width="220"> |
+| Playing the bot | Profile: stats and match history | Dark theme |
+
+### Web
+
 | | |
 | --- | --- |
 | <img src="screenshots/web-home.png" alt="Home screen" width="420"> | <img src="screenshots/web-online.png" alt="Online match in a private room" width="420"> |
