@@ -98,10 +98,4 @@ Runs the engine and bot tests (`core`), the server tests (rooms, matches, clock,
 
 ## Releases
 
-Pushing a tag such as `v1.0.0` builds a signed APK and the web bundle and attaches them to a GitHub release. See [docs/RELEASING.md](docs/RELEASING.md).
-
-## Documentation
-
-- [docs/SPEC.md](docs/SPEC.md): rules, screens, protocol and plan (in Portuguese)
-- [docs/design](docs/design): the screen designs used for the Android and web layouts
-- [docs/IOS.md](docs/IOS.md): what it would take to add iOS later
+The version comes from the latest `vMAJOR.MINOR.PATCH` git tag: the tagged commit gets the tag without the `v`, later commits get `-dev.N`. Pushing a tag such as `v1.0.0` runs the `Release` workflow, which builds a signed APK and the production web app and attaches both to a GitHub release.
