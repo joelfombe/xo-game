@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,7 +75,10 @@ fun PlayerStrip(
         MarkGlyph(
             mark = mark,
             strokeWidth = 7f,
-            modifier = Modifier.size(30.dp).semantics { contentDescription = tr("Plays {0}", mark.name) },
+            modifier = Modifier.size(30.dp).semantics {
+                contentDescription = tr("Plays {0}", mark.name)
+                role = Role.Image
+            },
         )
     }
 }

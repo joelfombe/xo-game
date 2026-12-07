@@ -24,6 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -94,7 +96,7 @@ internal fun WideTopBar(title: String, subtitle: String, leaveText: String, onLe
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.clearAndSetSemantics { contentDescription = "XO" },
+                modifier = Modifier.clearAndSetSemantics { contentDescription = "XO"; role = Role.Image },
             ) {
                 MarkGlyph(mark = Mark.X, strokeWidth = 7f, modifier = Modifier.size(30.dp))
                 MarkGlyph(mark = Mark.O, strokeWidth = 7f, modifier = Modifier.size(30.dp))

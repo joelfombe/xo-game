@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F3F8FB">
+    <meta name="description" content="XO is online tic-tac-toe for Android and the web, written in Kotlin. Play the bot, a friend on the same device, or anyone online.">
     <title>XO</title>
+    <link rel="preload" href="composeResources/xo_game.app.shared.generated.resources/font/fredoka_semibold.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="composeResources/xo_game.app.shared.generated.resources/font/nunito_bold.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link type="text/css" rel="stylesheet" href="styles.css">
 </head>
@@ -52,6 +55,55 @@
             }
         }
 
+        // Compose Web leaves a few invalid ARIA attributes in its accessibility tree; patch them as they appear.
+        function fixAriaNode(node) {
+            if (node.nodeType !== 1) return;
+            var role = node.getAttribute("role");
+            if (node.tagName === "CANVAS") {
+                if (role === "generic") node.removeAttribute("role");
+            } else if (role === "heading") {
+                if (!node.hasAttribute("aria-level")) node.setAttribute("aria-level", "2");
+            } else if (!role && node.hasAttribute("aria-label")) {
+                node.setAttribute("role", "group");
+            }
+        }
+
+        function fixAriaTree(root) {
+            root.querySelectorAll("canvas, [role], [aria-label]").forEach(fixAriaNode);
+        }
+
+        function watchShadowRoot(shadowRoot) {
+            fixAriaTree(shadowRoot);
+            new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    fixAriaNode(mutation.target);
+                    mutation.addedNodes.forEach(function (added) {
+                        fixAriaNode(added);
+                        if (added.querySelectorAll) fixAriaTree(added);
+                    });
+                });
+            }).observe(shadowRoot, {
+                subtree: true,
+                childList: true,
+                attributes: true,
+                attributeFilter: ["role", "aria-label"]
+            });
+        }
+
+        function watchAccessibilityTree(container) {
+            var observer = new MutationObserver(function () {
+                var hosts = container.querySelectorAll("div");
+                for (var i = 0; i < hosts.length; i++) {
+                    if (hosts[i].shadowRoot) {
+                        observer.disconnect();
+                        watchShadowRoot(hosts[i].shadowRoot);
+                        return;
+                    }
+                }
+            });
+            observer.observe(container, {childList: true, subtree: true});
+        }
+
         var reason = null;
         if (typeof WebAssembly !== "object" || !hasWasmGc()) {
             reason = "It needs WebAssembly with garbage collection, which this browser doesn't support.";
@@ -64,6 +116,7 @@
             document.getElementById("unsupported").hidden = false;
             return;
         }
+        watchAccessibilityTree(document.getElementById("app"));
         var script = document.createElement("script");
         script.src = "webApp.js";
         document.body.appendChild(script);
