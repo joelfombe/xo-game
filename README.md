@@ -2,6 +2,8 @@
 
 Online tic-tac-toe for Android and the web, written in Kotlin end to end. The same game rules run in the Android app, in the browser (Kotlin/Wasm) and on the Ktor server, which referees every online match.
 
+**Latest release: [XO 1.0.0](https://github.com/joelfombe/xo-game/releases/tag/v1.0.0)**, with a signed Android APK and the production web build. Both still need the server from step 1 of [Running it locally](#running-it-locally) for online play; Bot and Local games work offline.
+
 ## Features
 
 - **Bot** (Easy, Medium, Impossible) and **Local** two-player games, fully offline
@@ -139,6 +141,8 @@ adb reverse tcp:8081 tcp:8081
 
 The app tries `ws://127.0.0.1:8081/ws` first (works through `adb reverse`, on an emulator or a USB phone) and falls back to `ws://10.0.2.2:8081/ws` (the emulator's address for the host). On Android 17 the app asks for the *nearby devices* (local network) permission on first launch: allow it, or the emulator address is blocked. With `adb reverse` the app goes through localhost and works either way. You can also run the `androidApp` configuration from Android Studio. To point a build at another server, add `-Pxo.serverUrl=ws://<host>:8081/ws`.
 
+To skip the build, install the signed APK from the [1.0.0 release](https://github.com/joelfombe/xo-game/releases/tag/v1.0.0) instead: `adb install xo-1.0.0-release.apk` (keep the `adb reverse` above).
+
 ### Playing online with yourself
 
 Each browser profile keeps its own guest, so open the game twice as two different players:
@@ -162,7 +166,7 @@ Runs the engine and bot tests (`core`), the server tests (rooms, matches, clock,
 
 ## Releases
 
-The version comes from the latest `vMAJOR.MINOR.PATCH` git tag: the tagged commit gets the tag without the `v`, later commits get `-dev.N`. Pushing a tag such as `v1.0.0` runs the `Release` workflow, which builds a signed APK and the production web app and attaches both to a GitHub release.
+The version comes from the latest `vMAJOR.MINOR.PATCH` git tag: the tagged commit gets the tag without the `v`, later commits get `-dev.N`. Pushing a tag such as `v1.0.0` runs the `Release` workflow, which builds a signed APK and the production web app and attaches both to a GitHub release. The current one is [v1.0.0](https://github.com/joelfombe/xo-game/releases/tag/v1.0.0).
 
 ## Languages, libraries and tools used
 
