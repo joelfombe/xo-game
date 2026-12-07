@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -71,7 +72,7 @@ internal fun Sidebar(
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 modifier = Modifier
                     .padding(horizontal = 8.dp)
-                    .clearAndSetSemantics { contentDescription = "XO" },
+                    .clearAndSetSemantics { contentDescription = "XO"; role = Role.Image },
             ) {
                 MarkGlyph(mark = Mark.X, strokeWidth = 7f, modifier = Modifier.size(36.dp))
                 MarkGlyph(mark = Mark.O, strokeWidth = 7f, modifier = Modifier.size(36.dp))

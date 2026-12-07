@@ -24,6 +24,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -242,7 +244,13 @@ private fun PlayerRow(player: PlayerInfo, isYou: Boolean, detail: String, mark: 
             )
         }
         if (mark != null) {
-            MarkGlyph(mark, Modifier.size(28.dp).semantics { contentDescription = tr("Plays {0}", mark.name) })
+            MarkGlyph(
+                mark,
+                Modifier.size(28.dp).semantics {
+                    contentDescription = tr("Plays {0}", mark.name)
+                    role = Role.Image
+                },
+            )
         }
     }
 }

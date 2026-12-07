@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -255,7 +256,7 @@ private fun WideSignIn(state: SignInUiState, actions: SignInActions) {
 private fun Logo(size: Dp, spacing: Dp, x: Color, o: Color) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(spacing),
-        modifier = Modifier.clearAndSetSemantics { contentDescription = tr("XO logo") },
+        modifier = Modifier.clearAndSetSemantics { contentDescription = tr("XO logo"); role = Role.Image },
     ) {
         MarkGlyph(mark = Mark.X, strokeWidth = 7f, color = x, modifier = Modifier.size(size))
         MarkGlyph(mark = Mark.O, strokeWidth = 7f, color = o, modifier = Modifier.size(size))
