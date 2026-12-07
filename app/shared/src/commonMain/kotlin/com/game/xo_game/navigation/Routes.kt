@@ -22,6 +22,18 @@ data object HomeRoute
 data object SettingsRoute
 
 @Serializable
+data object CreateRoomRoute
+
+@Serializable
+data object JoinRoomRoute
+
+@Serializable
+data object RoomRoute
+
+@Serializable
+data object OnlineMatchRoute
+
+@Serializable
 data class LocalMatchRoute(
     val player1: String,
     val player2: String,

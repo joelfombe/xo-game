@@ -22,12 +22,16 @@ fun HomeDestination(
     onStartBotMatch: (Difficulty, Mark) -> Unit,
     onStartLocalMatch: (LocalMatchConfig) -> Unit,
     onOpenSettings: () -> Unit,
+    onCreateRoom: () -> Unit,
+    onJoinRoom: () -> Unit,
 ) {
-    val actions = remember(onOverlayChange, onOpenSettings) {
+    val actions = remember(onOverlayChange, onOpenSettings, onCreateRoom, onJoinRoom) {
         HomeActions(
             onBot = { onOverlayChange(HomeOverlay.BotSetup) },
             onLocal = { onOverlayChange(HomeOverlay.LocalSetup) },
             onSettings = onOpenSettings,
+            onCreateRoom = onCreateRoom,
+            onJoinRoom = onJoinRoom,
         )
     }
     val close = { onOverlayChange(HomeOverlay.None) }

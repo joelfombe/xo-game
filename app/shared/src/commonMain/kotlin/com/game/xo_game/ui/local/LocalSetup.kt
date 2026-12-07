@@ -349,7 +349,7 @@ private fun SwapButton(onClick: () -> Unit, compact: Boolean) {
 }
 
 @Composable
-private fun <T> OptionGroup(
+internal fun <T> OptionGroup(
     title: String,
     options: List<T>,
     selected: T,

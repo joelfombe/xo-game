@@ -95,6 +95,10 @@ private class BrowserHistory(
             destination.hasRoute<BotMatchRoute>() -> "#bot"
             destination.hasRoute<LocalMatchRoute>() -> "#local"
             destination.hasRoute<SettingsRoute>() -> "#settings"
+            destination.hasRoute<CreateRoomRoute>() -> "#create-room"
+            destination.hasRoute<JoinRoomRoute>() -> "#join-room"
+            destination.hasRoute<RoomRoute>() -> "#room"
+            destination.hasRoute<OnlineMatchRoute>() -> "#online"
             else -> null
         }
     }

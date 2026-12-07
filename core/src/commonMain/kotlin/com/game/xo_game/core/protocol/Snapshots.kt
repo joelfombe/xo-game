@@ -21,7 +21,7 @@ fun Series.snapshot(deadline: Long?, serverTime: Long): MatchSnapshot {
         turn = turnSeat,
         gameNumber = gameNumber,
         score = score.toScore(),
-        lastMove = game.lastMove?.cell,
+        moves = game.moves.map { it.cell },
         lastGame = record?.let { summaryOf(it) },
         turnTimeouts = turnSeat?.let(::timeoutsInARow) ?: 0,
         deadline = deadline,

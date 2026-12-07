@@ -166,6 +166,7 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit) {
     ) {
         AsidePanel {
             TurnLabel(state, Modifier.fillMaxWidth(), large = true)
+            MatchTimeBar(state)
             Text(
                 text = "Tip: press keys 1–9 to play a cell.",
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),

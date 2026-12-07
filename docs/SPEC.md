@@ -327,11 +327,11 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 
 ### 29 nov–2 dez · Online
 - [x] Servidor Ktor com WebSocket e as mensagens do protocolo
-- [ ] Perfil de convidado com token
-- [ ] Criar sala, entrar com código, lobby do anfitrião e do convidado
-- [ ] Partida validada no servidor com o motor de `core`
-- [ ] Relógio de 15 s, jogada aleatória no estouro, derrota após dois
-- [ ] Desconexão: 30 s para voltar, depois W.O.
+- [x] Perfil de convidado com token
+- [x] Criar sala, entrar com código, lobby do anfitrião e do convidado
+- [x] Partida validada no servidor com o motor de `core`
+- [x] Relógio de 15 s, jogada aleatória no estouro, derrota após dois
+- [x] Desconexão: 30 s para voltar, depois W.O.
 - [ ] **Marco: Android × web jogando online**
 
 ### 3–4 dez · Quick match e perfil

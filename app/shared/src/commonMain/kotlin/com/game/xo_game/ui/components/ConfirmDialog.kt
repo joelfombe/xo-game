@@ -23,7 +23,7 @@ import com.game.xo_game.ui.theme.XoTheme
 fun ConfirmDialog(
     title: String,
     message: String,
-    confirmText: String,
+    confirmText: String?,
     dismissText: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -58,12 +58,14 @@ fun ConfirmDialog(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     PrimaryButton(text = dismissText, onClick = onDismiss, modifier = Modifier.fillMaxWidth())
-                    SecondaryButton(
-                        text = confirmText,
-                        onClick = onConfirm,
-                        variant = SecondaryVariant.Danger,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    if (confirmText != null) {
+                        SecondaryButton(
+                            text = confirmText,
+                            onClick = onConfirm,
+                            variant = SecondaryVariant.Danger,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }

@@ -1,0 +1,52 @@
+package com.game.xo_game.network
+
+import com.game.xo_game.core.protocol.MatchInfo
+import com.game.xo_game.core.protocol.MatchResult
+import com.game.xo_game.core.protocol.MatchSnapshot
+import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.RoomClosedReason
+import com.game.xo_game.core.protocol.RoomView
+import com.game.xo_game.core.protocol.ServerMessage
+
+enum class ConnectionStatus { IDLE, CONNECTING, CONNECTED, RECONNECTING, UPDATE_REQUIRED }
+
+data class OnlineState(
+    val connection: ConnectionStatus = ConnectionStatus.IDLE,
+    val profile: PlayerInfo? = null,
+    val room: RoomView? = null,
+    val roomClosed: RoomClosedReason? = null,
+    val match: MatchInfo? = null,
+    val snapshot: MatchSnapshot? = null,
+    val turnEndsAt: Long? = null,
+    val opponentAwayUntil: Long? = null,
+    val result: MatchResult? = null,
+) {
+    val isConnected: Boolean get() = connection == ConnectionStatus.CONNECTED
+
+    fun reduce(message: ServerMessage, now: Long): OnlineState = when (message) {
+        is ServerMessage.Welcome -> copy(connection = ConnectionStatus.CONNECTED, profile = message.profile)
+        is ServerMessage.RoomState -> copy(room = message.room, roomClosed = null, result = null)
+        is ServerMessage.RoomClosed -> copy(room = null, roomClosed = message.reason)
+        is ServerMessage.MatchStarted -> copy(
+            room = null,
+            match = message.match,
+            snapshot = null,
+            turnEndsAt = null,
+            opponentAwayUntil = null,
+            result = null,
+        )
+        is ServerMessage.MatchState -> copy(
+            snapshot = message.state,
+            turnEndsAt = message.state.deadline?.let { now + (it - message.state.serverTime) },
+        )
+        is ServerMessage.OpponentDisconnected ->
+            copy(opponentAwayUntil = now + (message.deadline - message.serverTime), turnEndsAt = null)
+        ServerMessage.OpponentReconnected -> copy(opponentAwayUntil = null)
+        is ServerMessage.MatchEnded -> copy(result = message.result, turnEndsAt = null, opponentAwayUntil = null)
+        is ServerMessage.RematchOffer, ServerMessage.RematchDeclined, is ServerMessage.EmoteReceived,
+        is ServerMessage.Error -> this
+    }
+
+    fun clearGame(): OnlineState =
+        OnlineState(connection = connection, profile = profile)
+}

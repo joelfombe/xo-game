@@ -24,12 +24,12 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
 fun main() {
-    val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
+    val port = System.getenv("PORT")?.toIntOrNull() ?: 8081
     embeddedServer(Netty, port = port, host = "0.0.0.0", module = Application::module)
         .start(wait = true)
 }
 
-fun Application.module(server: GameServer = GameServer(InMemoryGuestStore())) {
+fun Application.module(server: GameServer = GameServer(InMemoryGuestStore(), scope = this)) {
     install(WebSockets) {
         pingPeriod = 15.seconds
         timeout = 15.seconds

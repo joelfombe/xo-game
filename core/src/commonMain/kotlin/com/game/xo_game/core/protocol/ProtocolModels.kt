@@ -74,7 +74,7 @@ data class MatchSnapshot(
     val turn: Seat?,
     val gameNumber: Int,
     val score: Score,
-    val lastMove: Int?,
+    val moves: List<Int>,
     val lastGame: GameSummary?,
     val turnTimeouts: Int,
     val deadline: Long?,
