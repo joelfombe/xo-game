@@ -14,6 +14,19 @@ Online tic-tac-toe for Android and the web, written in Kotlin end to end. The sa
 - Guest accounts only: pick a name and an avatar and play (both can be changed later)
 - **Settings**: sound, vibration (Android), browser notifications (web), winning-move hints for Bot and Local games, light/dark/system theme, English or Portuguese
 
+## Screenshots
+
+| | |
+| --- | --- |
+| <img src="screenshots/web-home.png" alt="Home screen" width="420"> | <img src="screenshots/web-online.png" alt="Online match in a private room" width="420"> |
+| Home: quick match, bot, local game and private rooms | Online match, refereed by the server, with a 15 s move clock |
+| <img src="screenshots/web-room.png" alt="Private room with its code" width="420"> | <img src="screenshots/web-disconnect.png" alt="Opponent lost connection" width="420"> |
+| Private room: share the 6-character code | Reconnection: 30 s for the opponent to come back |
+| <img src="screenshots/web-bot.png" alt="Match against the bot" width="420"> | <img src="screenshots/web-profile.png" alt="Profile with stats and match history" width="420"> |
+| Playing the bot, with the move list | Profile: stats and match history |
+| <img src="screenshots/web-signin.png" alt="Guest sign-in" width="420"> | <img src="screenshots/web-home-dark.png" alt="Home screen in dark theme" width="420"> |
+| Guest sign-in: a name and an avatar | Dark theme |
+
 ## Architecture
 
 Both clients are thin entry points over the same `app/shared` module: Compose Multiplatform screens driven by ViewModels that expose `StateFlow`s of UI state. Bot and Local games run entirely on the device with the rules from `core`. Online games go through a single WebSocket client to the Ktor server, which uses the very same `core` to validate every move and is the only authority on wins, timeouts and forfeits.
