@@ -16,12 +16,52 @@ Online tic-tac-toe for Android and the web, written in Kotlin end to end. The sa
 
 ## Architecture
 
-```
- Android app ◄──── WebSocket · JSON ────► Server (JVM, Ktor)
- Web app (Wasm) ◄─────────────────────────►   rooms, queue, move clock, SQLite
-      │ plays offline                      │ validates every move
-      └──────────────► core ◄──────────────┘
-         game engine · rules · win check · bot · protocol models
+Both clients are thin entry points over the same `app/shared` module: Compose Multiplatform screens driven by ViewModels that expose `StateFlow`s of UI state. Bot and Local games run entirely on the device with the rules from `core`. Online games go through a single WebSocket client to the Ktor server, which uses the very same `core` to validate every move and is the only authority on wins, timeouts and forfeits.
+
+```mermaid
+flowchart TB
+    subgraph Clients
+        android["<b>app/androidApp</b><br/>Android · Compose"]
+        web["<b>app/webApp</b><br/>Kotlin/Wasm · Compose"]
+    end
+
+    subgraph shared["app/shared (Compose Multiplatform)"]
+        ui["Compose UI<br/><i>screens · theme · navigation</i><br/>(expect/actual: clipboard, share,<br/>sound, notifications, server URL)"]
+        vm["ViewModels<br/><i>BotMatch · LocalMatch · OnlineMatch</i><br/>StateFlow"]
+        client["OnlineClient<br/><i>Ktor client WebSocket</i><br/>reconnect · session"]
+        prefs[("Preferences / ProfileStore<br/><i>multiplatform-settings</i>")]
+    end
+
+    subgraph core["core (Kotlin Multiplatform: Android · Wasm · JVM)"]
+        engine["Game engine<br/><i>Board · GameState · win lines</i>"]
+        series["Series rules<br/><i>best of 1/3/5 · move time limit</i>"]
+        bot["Bot<br/><i>Easy · Medium · Impossible (negamax)</i>"]
+        protocol["Protocol<br/><i>ClientMessage · ServerMessage</i><br/>kotlinx.serialization JSON"]
+    end
+
+    subgraph server["server (JVM · Ktor / Netty)"]
+        ws["WebSocket endpoint /ws<br/><i>Connection · Guests</i>"]
+        game["GameServer<br/><i>quick match queue · private rooms</i>"]
+        session["MatchSession<br/><i>15 s move clock · reconnection · rematch</i>"]
+        db[("SQLite<br/><i>xo.db: guests, stats, history</i>")]
+    end
+
+    android --> ui
+    web --> ui
+    ui --> vm
+    vm --> prefs
+    vm --> client
+    vm -->|"offline games"| engine
+    vm --> bot
+    engine --> series
+    bot --> engine
+    client --> protocol
+    client <-->|"WebSocket · JSON"| ws
+    ws --> protocol
+    ws --> game
+    game --> session
+    session -->|"validates every move"| engine
+    session --> db
 ```
 
 | Module | Targets | Contents |
