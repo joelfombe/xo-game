@@ -22,6 +22,9 @@ data object HomeRoute
 data object SettingsRoute
 
 @Serializable
+data object ProfileRoute
+
+@Serializable
 data object CreateRoomRoute
 
 @Serializable

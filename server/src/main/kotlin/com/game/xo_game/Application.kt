@@ -6,6 +6,7 @@ import com.game.xo_game.core.protocol.ServerMessage
 import com.game.xo_game.server.Connection
 import com.game.xo_game.server.GameServer
 import com.game.xo_game.server.InMemoryGuestStore
+import com.game.xo_game.server.SqliteStore
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
@@ -25,8 +26,10 @@ import kotlin.time.Duration.Companion.seconds
 
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8081
-    embeddedServer(Netty, port = port, host = "0.0.0.0", module = Application::module)
-        .start(wait = true)
+    val store = SqliteStore(System.getenv("XO_DB") ?: "xo.db")
+    embeddedServer(Netty, port = port, host = "0.0.0.0") {
+        module(GameServer(store, scope = this, matches = store))
+    }.start(wait = true)
 }
 
 fun Application.module(server: GameServer = GameServer(InMemoryGuestStore(), scope = this)) {

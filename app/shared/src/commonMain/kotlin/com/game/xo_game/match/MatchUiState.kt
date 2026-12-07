@@ -3,6 +3,7 @@ package com.game.xo_game.match
 import com.game.xo_game.core.engine.Board
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.engine.WinLine
+import com.game.xo_game.core.protocol.Reaction
 
 enum class Outcome { WIN, LOSS, DRAW }
 
@@ -14,6 +15,8 @@ sealed interface ResultReason {
     data object Left : ResultReason
     data object Disconnected : ResultReason
 }
+
+data class RematchOffer(val name: String, val avatar: Int, val secondsLeft: Int, val totalSeconds: Int)
 
 data class ConnectionNotice(val opponentName: String?, val secondsLeft: Int?, val totalSeconds: Int)
 
@@ -63,6 +66,12 @@ data class MatchUiState(
     val secondsLeft: Int? = null,
     val totalSeconds: Int? = null,
     val connectionNotice: ConnectionNotice? = null,
+    val rematchWaiting: Boolean = false,
+    val rematchNote: String? = null,
+    val rematchOffer: RematchOffer? = null,
+    val reactions: List<Reaction> = emptyList(),
+    val opponentReaction: Reaction? = null,
+    val yourReaction: Reaction? = null,
 ) {
     val isOver: Boolean get() = result != null
 }

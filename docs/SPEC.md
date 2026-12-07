@@ -258,7 +258,8 @@ Kotlin de ponta a ponta: um módulo compartilhado com as regras do jogo é usado
 | Perfil de convidado | Criado no servidor; o aparelho guarda um token anônimo |
 | Matchmaking | Ordem de chegada (FIFO), sem rating |
 | Partidas simultâneas | Uma partida online por jogador de cada vez |
-| Salas e filas | Em memória no servidor; perfis e histórico no banco de dados |
+| Salas e filas | Em memória no servidor; convidados, partidas e estatísticas num arquivo SQLite (`xo.db`), sem instalação |
+| Avaliação | Sem deploy: quem avalia roda servidor, web e Android localmente seguindo o README |
 
 ### Módulos do projeto (estrutura gerada pelo KMP Wizard)
 
@@ -274,8 +275,8 @@ O que depende de plataforma fica atrás de `expect`/`actual` ou de uma interface
 
 ### Mensagens do protocolo (WebSocket, JSON, kotlinx.serialization)
 
-- **Cliente → servidor:** `Hello(token, name, avatar, platform, version)`, `CreateRoom(settings)`, `JoinRoom(code)`, `QuickMatch`, `CancelQueue`, `StartMatch`, `Move(cell)`, `Resign`, `Rematch(accept)`, `Emote(emote)`, `Leave` (sai do lobby ou da partida; na partida vale como "Leave match")
-- **Servidor → cliente:** `Welcome(token, profile, serverTime)`, `RoomState(room)`, `RoomClosed(reason)`, `MatchStarted(match)`, `MatchState(state)`, `OpponentDisconnected(deadline)`, `OpponentReconnected`, `MatchEnded(result)`, `RematchOffer(from, deadline)`, `RematchDeclined`, `EmoteReceived(emote)`, `Error(code)`
+- **Cliente → servidor:** `Hello(token, name, avatar, platform, version)`, `CreateRoom(settings)`, `JoinRoom(code)`, `QuickMatch`, `CancelQueue`, `StartMatch`, `Move(cell)`, `Resign`, `Rematch(accept)`, `Emote(emote)`, `GetProfile`, `Leave` (sai do lobby ou da partida; na partida vale como "Leave match")
+- **Servidor → cliente:** `Welcome(token, profile, serverTime)`, `RoomState(room)`, `RoomClosed(reason)`, `MatchStarted(match)`, `MatchState(state)`, `OpponentDisconnected(deadline)`, `OpponentReconnected`, `MatchEnded(result)`, `RematchOffer(from, deadline)`, `RematchDeclined`, `EmoteReceived(emote)`, `Profile(profile)`, `Error(code)`
 - Cada mensagem é um objeto JSON com o campo `type`. O `Hello` sem token cria um convidado; com token válido, retoma o perfil. Uma `version` diferente da do servidor recebe `Error(UPDATE_REQUIRED)`.
 - Código de sala: 6 caracteres sem os ambíguos 0, O, 1 e I.
 
@@ -288,21 +289,18 @@ Versões geradas pelo KMP Wizard (24/11/2026): Kotlin 2.4.21 · Compose Multipla
 | Área | Tecnologia ou biblioteca | Módulo |
 | --- | --- | --- |
 | Interface | Compose Multiplatform (Android + `wasmJs`) | app/shared |
-| Recursos | Compose Multiplatform Resources (Fredoka, Nunito, textos) | app/shared |
+| Recursos | Compose Multiplatform Resources (Fredoka, Nunito, sons) | app/shared |
 | Navegação | Navigation Compose da JetBrains (`org.jetbrains.androidx.navigation`) | app/shared |
 | Estado | Lifecycle ViewModel da JetBrains + StateFlow | app/shared |
-| DI | Koin (core + compose-viewmodel; koin-ktor no servidor) | app/shared, server |
 | Concorrência | kotlinx.coroutines | todos |
 | Serialização | kotlinx.serialization (JSON) | core |
-| Datas | kotlinx-datetime | core, server |
-| Rede (cliente) | Ktor Client + WebSockets + ContentNegotiation; engine OkHttp (Android) e Js (web) | app/shared |
+| Rede (cliente) | Ktor Client + WebSockets; engine OkHttp (Android) e Js (web) | app/shared |
 | Armazenamento local | Multiplatform Settings (`multiplatform-settings-no-arg`) | app/shared |
-| Servidor | Ktor Server (Netty) + WebSockets + ContentNegotiation + CallLogging | server |
-| Banco | Exposed + PostgreSQL (H2 em desenvolvimento) | server |
-| Logs | Kermit (cliente), Logback (servidor) | app/shared, server |
-| Testes | kotlin.test, kotlinx-coroutines-test, Ktor test host | core, server |
-| CI | GitHub Actions (build + testes) | — |
-| Publicação | Web no GitHub Pages (`wasmJsBrowserDistribution`), servidor em Docker, APK no GitHub Releases | — |
+| Servidor | Ktor Server (Netty) + WebSockets | server |
+| Banco | SQLite via `sqlite-jdbc` (arquivo `xo.db`, criado sozinho) | server |
+| Logs | Logback (servidor) | server |
+| Testes | kotlin.test, kotlinx-coroutines-test, Ktor test host | core, app/shared, server |
+| CI | GitHub Actions (build + testes); release por tag com APK e web | — |
 
 Requisito da web: navegador recente com suporte a Wasm GC.
 
@@ -335,17 +333,16 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 - [ ] **Marco: Android × web jogando online**
 
 ### 3–4 dez · Quick match e perfil
-- [ ] Fila de quick match + sugestão de bot após 20 s
-- [ ] Revanche com a notificação aceitar/recusar
-- [ ] Reações fixas
-- [ ] Banco de dados: estatísticas e histórico
-- [ ] Tela de perfil
+- [x] Fila de quick match + sugestão de bot após 20 s
+- [x] Revanche com a notificação aceitar/recusar
+- [x] Reações fixas
+- [x] Banco de dados: estatísticas e histórico
+- [x] Tela de perfil
 
-### 5 dez · Publicação
-- [ ] Servidor no ar (Docker)
-- [ ] Web no GitHub Pages apontando para o servidor
-- [ ] APK assinado no GitHub Releases
-- [ ] Teste completo Android × web com o servidor publicado
+### 5 dez · Entrega local
+Sem deploy: a avaliação roda tudo localmente (servidor, web e Android) a partir do README.
+- [ ] APK assinado no GitHub Releases (tag `v1.0.0`)
+- [ ] Teste completo Android × web a partir de um clone limpo
 
 ### 6 dez · Apresentação
 - [ ] README: o que é, como rodar, diagrama da arquitetura, prints, links
@@ -360,5 +357,4 @@ Marcos: em 28/11 o jogo funciona offline nas duas plataformas; em 2/12, Android 
 ## Ainda em aberto
 
 - [ ] Ler o regulamento da KotlinConf 2027 (requisitos, repositório público, regras sobre IA)
-- [ ] Escolher host do servidor (WebSocket + Docker, plano gratuito) e o PostgreSQL
-- [ ] Confirmar suporte a Wasm de cada biblioteca na versão escolhida
+- [x] Confirmar suporte a Wasm de cada biblioteca na versão escolhida

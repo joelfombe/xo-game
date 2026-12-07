@@ -20,6 +20,9 @@ class MatchSession(
     var pausedRemaining: Long? = null
     var clockJob: Job? = null
     var nextGameJob: Job? = null
+    var introJob: Job? = null
+    var rematchFrom: Player? = null
+    var rematchJob: Job? = null
 
     val players: List<Player> get() = listOf(first, second)
 
@@ -37,7 +40,9 @@ class MatchSession(
     fun cancelJobs() {
         clockJob?.cancel()
         nextGameJob?.cancel()
+        introJob?.cancel()
         clockJob = null
         nextGameJob = null
+        introJob = null
     }
 }

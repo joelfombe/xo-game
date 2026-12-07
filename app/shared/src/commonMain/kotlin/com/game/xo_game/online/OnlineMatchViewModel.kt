@@ -67,6 +67,7 @@ internal fun cuesBetween(previous: MatchUiState, next: MatchUiState): List<GameC
     if (next.moves.size > previous.moves.size && next.moves.size - previous.moves.size <= 2) {
         next.moves.drop(previous.moves.size).forEach { add(GameCue.Move(it.mark, it.byYou)) }
     }
+    if (next.rematchOffer != null && previous.rematchOffer == null) add(GameCue.RematchOffer)
     val outcome = next.result?.outcome.takeIf { previous.result == null && previous.gameOutcome == null }
         ?: next.gameOutcome.takeIf { previous.gameOutcome == null }
     outcome?.let { add(GameCue.GameOver(it)) }

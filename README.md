@@ -1,43 +1,98 @@
-This is a Kotlin Multiplatform project targeting Android, Web, Server.
+# XO
 
-* [/app/shared](./app/shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-    - [commonMain](./app/shared/src/commonMain/kotlin) is for code that’s common for all targets.
-    - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-      For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-      the [iosMain](./app/shared/src/iosMain/kotlin) folder would be the right place for such calls.
-      Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./app/shared/src/jvmMain/kotlin)
-      folder is the appropriate location.
+Online tic-tac-toe for Android and the web, written in Kotlin end to end. The same game rules run in the Android app, in the browser (Kotlin/Wasm) and on the Ktor server, which referees every online match.
 
-* [/core](./core/src) is for the code that will be shared between all targets in the project.
-  The most important subfolder is [commonMain](./core/src/commonMain/kotlin). If preferred, you
-  can add code to the platform-specific folders here too.
+## Features
 
-* [/server](./server/src/main/kotlin) is for the Ktor server application.
+- **vs Bot** (Easy, Medium, Impossible) and **Local** two-player games, fully offline
+- **Quick match**: a queue pairs two players on any platform, with a "Match found!" intro and a bot suggestion after 20 s
+- **Private rooms** with a 6-character code, best of 1, 3 or 5, and a move timer
+- **Server-side clock**: 15 s per move, a random move on timeout, two timeouts in a row lose the game
+- **Reconnection**: 30 s to come back before the match is lost by forfeit
+- **Rematch** offers with accept/decline, and five fixed **reactions** (GG, Nice!, Oops, Haha, Wow)
+- **Profile** with online stats (games, win rate, streaks) and match history, kept in SQLite on the server
+- Guest accounts only: pick a name and an avatar and play
 
-### Running the apps
+## Architecture
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and
-options:
+```
+ Android app ◄──── WebSocket · JSON ────► Server (JVM, Ktor)
+ Web app (Wasm) ◄─────────────────────────►   rooms, queue, move clock, SQLite
+      │ plays offline                      │ validates every move
+      └──────────────► core ◄──────────────┘
+         game engine · rules · win check · bot · protocol models
+```
 
-- Android app: `./gradlew :app:androidApp:assembleDebug`
-- Server: `./gradlew :server:run`
-- Web app (Wasm, modern browsers with Wasm GC): `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
+| Module | Targets | Contents |
+| --- | --- | --- |
+| `core` | Android, Wasm, JVM | Game engine, series rules, minimax bot, protocol messages |
+| `app/shared` | Android, Wasm | Compose Multiplatform UI, ViewModels, navigation, WebSocket client |
+| `app/androidApp` | Android | Android entry point |
+| `app/webApp` | Wasm | Web entry point |
+| `server` | JVM | Ktor WebSockets, rooms, quick match queue, clock, SQLite store |
 
-### Running tests
+About 97 % of the client code lives in `commonMain`; only clipboard, sharing, sounds, settings storage and the server address are platform specific.
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+## Running it locally
 
-- Android tests: `./gradlew :app:shared:testAndroidHostTest`
-- Server tests: `./gradlew :server:test`
-- Web tests (Wasm): `./gradlew :app:shared:wasmJsTest`
+Requirements: JDK 17 or newer (21 recommended). The Android app also needs the Android SDK (Android Studio is the easiest way). The web app needs a recent browser with Wasm GC support (Chrome, Firefox, Edge or Safari 18.2+).
 
----
+On Windows, use `gradlew.bat` instead of `./gradlew`.
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html),
-[Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/),
-[Kotlin/Wasm](https://kotl.in/wasm/)…
+### 1. Server
 
-We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack
-channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
-If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+```bash
+./gradlew :server:run
+```
+
+It listens on port 8081 and creates `xo.db` (SQLite) in the `server` folder on first run. Set `PORT` or `XO_DB` to change them.
+
+### 2. Web
+
+```bash
+./gradlew :app:webApp:wasmJsBrowserDevelopmentRun
+```
+
+The app opens at <http://localhost:8080> and connects to `ws://<page host>:8081/ws`.
+
+### 3. Android
+
+Start an emulator (or plug in a phone with USB debugging), then:
+
+```bash
+adb reverse tcp:8081 tcp:8081
+./gradlew :app:androidApp:installDebug
+```
+
+The app tries `ws://127.0.0.1:8081/ws` first (works through `adb reverse`, on an emulator or a USB phone) and falls back to `ws://10.0.2.2:8081/ws` (the emulator's address for the host). On Android 17 the app asks for the *nearby devices* (local network) permission on first launch: allow it, or the emulator address is blocked. With `adb reverse` the app goes through localhost and works either way. You can also run the `androidApp` configuration from Android Studio. To point a build at another server, add `-Pxo.serverUrl=ws://<host>:8081/ws`.
+
+### Playing online with yourself
+
+Each browser profile keeps its own guest, so open the game twice as two different players:
+
+- <http://localhost:8080> in one tab and <http://127.0.0.1:8080> in another (different addresses keep separate guests), or a private window, or
+- the web app and the Android app.
+
+Then press **Play now** on both for a quick match, or create a room on one and join it with the code on the other.
+
+## Tests
+
+```bash
+./gradlew check
+```
+
+Runs the engine and bot tests (`core`), the server tests (rooms, matches, clock, quick match, rematch, reactions, SQLite) and the shared UI tests. Individual suites:
+
+- `./gradlew :server:test`
+- `./gradlew :app:shared:testAndroidHostTest`
+- `./gradlew :app:shared:wasmJsTest`
+
+## Releases
+
+Pushing a tag such as `v1.0.0` builds a signed APK and the web bundle and attaches them to a GitHub release. See [docs/RELEASING.md](docs/RELEASING.md).
+
+## Documentation
+
+- [docs/SPEC.md](docs/SPEC.md): rules, screens, protocol and plan (in Portuguese)
+- [docs/design](docs/design): the screen designs used for the Android and web layouts
+- [docs/IOS.md](docs/IOS.md): what it would take to add iOS later

@@ -18,6 +18,7 @@ kotlinx-serialization = "1.13.0"
 kotlin = "2.4.21"
 ktor = "3.6.1"
 logback = "1.6.7"
+sqlite-jdbc = "3.49.1.0"
 material3 = "1.12.0-alpha03"
 multiplatformSettings = "1.3.0"
 navigation = "2.10.0"
@@ -51,6 +52,7 @@ compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMul
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
 ktor-clientCore = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-clientOkhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-clientJs = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }

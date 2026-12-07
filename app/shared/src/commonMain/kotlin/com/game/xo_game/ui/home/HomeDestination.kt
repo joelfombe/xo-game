@@ -9,10 +9,20 @@ import com.game.xo_game.core.bot.Difficulty
 import com.game.xo_game.core.engine.Mark
 import com.game.xo_game.core.player.PlayerProfile
 import com.game.xo_game.local.LocalMatchConfig
+import com.game.xo_game.network.ConnectionStatus
+import com.game.xo_game.ui.online.QuickMatchSearchOverlay
 import com.game.xo_game.ui.bot.BotSetupOverlay
 import com.game.xo_game.ui.local.LocalSetupOverlay
 
 enum class HomeOverlay { None, BotSetup, LocalSetup }
+
+class QuickMatchSearch(
+    val since: Long?,
+    val connection: ConnectionStatus,
+    val now: () -> Long,
+    val onStart: () -> Unit,
+    val onCancel: () -> Unit,
+)
 
 @Composable
 fun HomeDestination(
@@ -24,14 +34,16 @@ fun HomeDestination(
     onOpenSettings: () -> Unit,
     onCreateRoom: () -> Unit,
     onJoinRoom: () -> Unit,
+    search: QuickMatchSearch,
 ) {
-    val actions = remember(onOverlayChange, onOpenSettings, onCreateRoom, onJoinRoom) {
+    val actions = remember(onOverlayChange, onOpenSettings, onCreateRoom, onJoinRoom, search.onStart) {
         HomeActions(
             onBot = { onOverlayChange(HomeOverlay.BotSetup) },
             onLocal = { onOverlayChange(HomeOverlay.LocalSetup) },
             onSettings = onOpenSettings,
             onCreateRoom = onCreateRoom,
             onJoinRoom = onJoinRoom,
+            onQuickMatch = search.onStart,
         )
     }
     val close = { onOverlayChange(HomeOverlay.None) }
@@ -41,6 +53,14 @@ fun HomeDestination(
             visible = overlay == HomeOverlay.BotSetup,
             onDismiss = close,
             onStart = onStartBotMatch,
+        )
+        QuickMatchSearchOverlay(
+            visible = search.since != null && overlay == HomeOverlay.None,
+            searchingSince = search.since,
+            now = search.now,
+            connection = search.connection,
+            onCancel = search.onCancel,
+            onPlayBot = { onOverlayChange(HomeOverlay.BotSetup) },
         )
         LocalSetupOverlay(
             visible = overlay == HomeOverlay.LocalSetup,

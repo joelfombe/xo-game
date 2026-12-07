@@ -23,13 +23,14 @@ class OnlineClientTest {
     private val transport = FakeTransport()
     private val store = MemorySessionStore()
     private val profile = PlayerInfo("p1", "Fox#4821", 2, Platform.ANDROID)
+    private var urls = listOf("ws://test/ws")
 
     private fun TestScope.client() = OnlineClient(
         transport = transport,
         sessionStore = store,
         profile = { PlayerProfile("Fox#4821", 2) },
         scope = backgroundScope,
-        url = "ws://test/ws",
+        urls = urls,
         platform = Platform.ANDROID,
         clock = { testScheduler.currentTime },
     )
@@ -67,6 +68,29 @@ class OnlineClientTest {
     }
 
     @Test
+    fun searchingJoinsTheQueueOnceConnectedAndAgainAfterReconnecting() = runTest {
+        val client = client()
+        client.startSearch()
+        runCurrent()
+        assertEquals(0L, client.state.value.searchingSince)
+        transport.current.receive(ServerMessage.Welcome("token-1", profile, serverTime = 0))
+        runCurrent()
+        assertEquals(ClientMessage.QuickMatch, transport.current.sent.last())
+
+        transport.current.drop()
+        advanceTimeBy(1_500)
+        runCurrent()
+        transport.current.receive(ServerMessage.Welcome("token-1", profile, serverTime = 0))
+        runCurrent()
+        assertEquals(ClientMessage.QuickMatch, transport.current.sent.last())
+
+        client.cancelSearch()
+        runCurrent()
+        assertEquals(ClientMessage.CancelQueue, transport.current.sent.last())
+        assertEquals(null, client.state.value.searchingSince)
+    }
+
+    @Test
     fun aDroppedConnectionIsRetriedWithTheSavedToken() = runTest {
         val client = client()
         client.connect()
@@ -97,6 +121,24 @@ class OnlineClientTest {
         advanceTimeBy(1.seconds)
         runCurrent()
         assertEquals(1, transport.sessions.size)
+    }
+
+    @Test
+    fun aFailedAddressFallsBackToTheNextOneRightAway() = runTest {
+        urls = listOf("ws://first/ws", "ws://second/ws")
+        val client = client()
+        transport.failNext = true
+        client.connect()
+        runCurrent()
+        assertEquals(listOf("ws://first/ws", "ws://second/ws"), transport.opened)
+        transport.current.receive(ServerMessage.Welcome("token-1", profile, serverTime = 0))
+        runCurrent()
+        assertEquals(ConnectionStatus.CONNECTED, client.state.value.connection)
+
+        transport.current.drop()
+        advanceTimeBy(1.seconds)
+        runCurrent()
+        assertEquals("ws://second/ws", transport.opened.last())
     }
 
     @Test

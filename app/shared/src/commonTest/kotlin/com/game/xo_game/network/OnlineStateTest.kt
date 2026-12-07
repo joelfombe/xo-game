@@ -8,6 +8,7 @@ import com.game.xo_game.core.protocol.MatchResult
 import com.game.xo_game.core.protocol.MatchSnapshot
 import com.game.xo_game.core.protocol.Platform
 import com.game.xo_game.core.protocol.PlayerInfo
+import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.RoomClosedReason
 import com.game.xo_game.core.protocol.RoomSettings
 import com.game.xo_game.core.protocol.RoomView
@@ -70,6 +71,34 @@ class OnlineStateTest {
         assertEquals(result, state.result)
         assertNull(state.turnEndsAt)
         assertNull(state.opponentAwayUntil)
+    }
+
+    @Test
+    fun aRematchOfferExpiresOnTheLocalClock() {
+        val offered = OnlineState(match = match).reduce(ServerMessage.RematchOffer(guest, deadline = 25_000, serverTime = 10_000), now = 1_000)
+        assertEquals(guest, offered.rematchOffer)
+        assertEquals(16_000, offered.rematchOfferEndsAt)
+
+        val declined = offered.reduce(ServerMessage.RematchDeclined, now = 2_000)
+        assertEquals(RematchStatus.OPPONENT_DECLINED, declined.rematch)
+        assertNull(declined.rematchOffer)
+        assertEquals(RematchStatus.AVAILABLE, declined.reduce(ServerMessage.MatchStarted(match.copy(matchId = "n")), now = 3_000).rematch)
+    }
+
+    @Test
+    fun aQuickMatchStartsWithAnIntro() {
+        val quick = match.copy(mode = MatchMode.QUICK_MATCH)
+        val started = OnlineState(searchingSince = 0).reduce(ServerMessage.MatchStarted(quick), now = 1_000)
+        assertNull(started.searchingSince)
+        assertEquals(4_000, started.introEndsAt)
+        assertEquals(4_000, started.reduce(ServerMessage.MatchStarted(quick), now = 2_000).introEndsAt)
+    }
+
+    @Test
+    fun aReactionIsShownForAWhile() {
+        val state = OnlineState(match = match).reduce(ServerMessage.EmoteReceived(Reaction.GG), now = 1_000)
+        assertEquals(Reaction.GG, state.opponentReaction)
+        assertEquals(1_000 + REACTION_SHOWN_MILLIS, state.opponentReactionUntil)
     }
 
     @Test

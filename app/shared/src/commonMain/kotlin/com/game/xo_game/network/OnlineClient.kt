@@ -5,6 +5,7 @@ import com.game.xo_game.core.protocol.ClientMessage
 import com.game.xo_game.core.protocol.ErrorCode
 import com.game.xo_game.core.protocol.Platform
 import com.game.xo_game.core.protocol.ProtocolJson
+import com.game.xo_game.core.protocol.Reaction
 import com.game.xo_game.core.protocol.ServerMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +33,7 @@ class OnlineClient(
     private val sessionStore: SessionStore,
     private val profile: () -> PlayerProfile?,
     private val scope: CoroutineScope,
-    private val url: String = serverUrl(),
+    private val urls: List<String> = serverUrls(),
     private val platform: Platform = currentPlatform,
     private val retryDelays: List<Duration> = listOf(1.seconds, 2.seconds, 4.seconds),
     private val clock: () -> Long = monotonicClock(),
@@ -49,6 +50,7 @@ class OnlineClient(
     fun now(): Long = clock()
 
     private var keepAlive = false
+    private var urlIndex = 0
 
     fun connect() {
         keepAlive = true
@@ -62,7 +64,7 @@ class OnlineClient(
         scope.launch {
             delay(window)
             val current = _state.value
-            if (!keepAlive && current.room == null && current.match == null) disconnect()
+            if (!keepAlive && current.room == null && current.match == null && current.searchingSince == null) disconnect()
         }
     }
 
@@ -85,18 +87,52 @@ class OnlineClient(
 
     fun clearGame() = _state.update { it.clearGame() }
 
+    fun react(reaction: Reaction) {
+        if (!send(ClientMessage.Emote(reaction))) return
+        _state.update { it.copy(yourReaction = reaction, yourReactionUntil = clock() + REACTION_SHOWN_MILLIS) }
+    }
+
+    fun requestRematch() {
+        if (!send(ClientMessage.Rematch(accept = true))) return
+        _state.update { it.copy(rematch = RematchStatus.REQUESTED, rematchOffer = null, rematchOfferEndsAt = null) }
+    }
+
+    fun declineRematch() {
+        send(ClientMessage.Rematch(accept = false))
+        _state.update { it.copy(rematch = RematchStatus.CLOSED, rematchOffer = null, rematchOfferEndsAt = null) }
+    }
+
+    fun startSearch() {
+        connect()
+        _state.update { it.copy(searchingSince = it.searchingSince ?: clock()) }
+        send(ClientMessage.QuickMatch)
+    }
+
+    fun cancelSearch() {
+        send(ClientMessage.CancelQueue)
+        _state.update { it.copy(searchingSince = null) }
+    }
+
     private suspend fun run() {
         var attempt = 0
         while (true) {
             _state.update {
                 it.copy(connection = if (attempt == 0) ConnectionStatus.CONNECTING else ConnectionStatus.RECONNECTING)
             }
-            val updateRequired = runCatchingSession { attempt = 0 }
+            var welcomed = false
+            val updateRequired = runCatchingSession {
+                attempt = 0
+                welcomed = true
+            }
             if (updateRequired) {
                 _state.update { it.copy(connection = ConnectionStatus.UPDATE_REQUIRED) }
                 return
             }
             _state.update { it.copy(connection = ConnectionStatus.RECONNECTING) }
+            if (!welcomed) {
+                urlIndex = (urlIndex + 1) % urls.size
+                if (urlIndex != 0) continue
+            }
             delay(retryDelays[attempt.coerceAtMost(retryDelays.lastIndex)])
             attempt++
         }
@@ -112,7 +148,7 @@ class OnlineClient(
 
     private suspend fun session(onWelcome: () -> Unit): Boolean = coroutineScope {
         val me = profile() ?: return@coroutineScope false
-        val session = transport.open(url)
+        val session = transport.open(urls[urlIndex % urls.size])
         outgoing = Channel(Channel.UNLIMITED)
         val writer = launch {
             for (message in outgoing) session.send(ProtocolJson.encode(message))
@@ -128,6 +164,9 @@ class OnlineClient(
                 }
                 if (message == ServerMessage.Error(ErrorCode.UPDATE_REQUIRED)) updateRequired = true
                 _state.update { it.reduce(message, clock()) }
+                if (message is ServerMessage.Welcome && _state.value.searchingSince != null) {
+                    outgoing.trySend(ClientMessage.QuickMatch)
+                }
                 _events.tryEmit(message)
             }
             updateRequired
