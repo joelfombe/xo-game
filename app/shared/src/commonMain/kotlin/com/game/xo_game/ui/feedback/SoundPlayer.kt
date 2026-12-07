@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.game.xo_game.feedback.Sound
+import com.game.xo_game.settings.UserSettings
 
 fun interface SoundPlayer {
     fun play(sound: Sound)
@@ -11,7 +12,7 @@ fun interface SoundPlayer {
 
 val LocalSoundPlayer = staticCompositionLocalOf { SoundPlayer { } }
 
-val LocalSoundEnabled = compositionLocalOf { true }
+val LocalUserSettings = compositionLocalOf { UserSettings() }
 
 @Composable
 internal expect fun rememberPlatformSoundPlayer(): SoundPlayer

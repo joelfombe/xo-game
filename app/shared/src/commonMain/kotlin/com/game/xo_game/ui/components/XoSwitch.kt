@@ -27,7 +27,7 @@ fun XoSwitch(checked: Boolean, modifier: Modifier = Modifier, width: Dp = 52.dp)
             Modifier
                 .offset(x = knob, y = 3.dp)
                 .size(24.dp)
-                .background(colors.surface, CircleShape),
+                .background(colors.onMarkX, CircleShape),
         )
     }
 }

@@ -15,11 +15,11 @@ import kotlinx.coroutines.flow.Flow
 fun GameFeedback(cues: Flow<GameCue>) {
     val haptics = LocalHapticFeedback.current
     val sounds = LocalSoundPlayer.current
-    val soundEnabled by rememberUpdatedState(LocalSoundEnabled.current)
+    val settings by rememberUpdatedState(LocalUserSettings.current)
     LaunchedEffect(cues, haptics, sounds) {
         cues.collect { cue ->
-            cue.haptic()?.let(haptics::performHapticFeedback)
-            if (soundEnabled) sounds.play(cue.sound())
+            if (settings.vibration) cue.haptic()?.let(haptics::performHapticFeedback)
+            if (settings.sound) sounds.play(cue.sound())
         }
     }
 }

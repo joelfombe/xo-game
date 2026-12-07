@@ -342,7 +342,7 @@ private fun SwapButton(onClick: () -> Unit, compact: Boolean) {
         Icon(
             imageVector = XoIcons.Swap,
             contentDescription = null,
-            tint = colors.text,
+            tint = colors.onAction,
             modifier = Modifier.size(22.dp).rotate(if (compact) 0f else 90f),
         )
     }
@@ -385,7 +385,7 @@ internal fun <T> OptionGroup(
                     Text(
                         text = label(option),
                         style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
-                        color = if (isSelected) colors.surface else colors.text,
+                        color = if (isSelected) colors.onMarkX else colors.text,
                         maxLines = 1,
                     )
                 }

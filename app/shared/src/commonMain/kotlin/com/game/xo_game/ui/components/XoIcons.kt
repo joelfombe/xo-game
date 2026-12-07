@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 object XoIcons {
     val ChevronUp: ImageVector = icon("ChevronUp", stroke = listOf("M6 15l6-6 6 6"), strokeWidth = 2.4f)
     val Back: ImageVector = icon("Back", stroke = listOf("M15 5l-7 7 7 7"), strokeWidth = 2.4f)
+    val ChevronRight: ImageVector = icon("ChevronRight", stroke = listOf("M9 5l7 7-7 7"), strokeWidth = 2.4f)
     val More: ImageVector = icon("More", fill = listOf(circle(5f, 12f, 2f), circle(12f, 12f, 2f), circle(19f, 12f, 2f)))
     val Settings: ImageVector = icon(
         "Settings",

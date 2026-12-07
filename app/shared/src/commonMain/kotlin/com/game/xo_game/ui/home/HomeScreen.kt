@@ -251,18 +251,18 @@ private fun QuickMatchHero(
             Text(
                 text = "ONLINE",
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, letterSpacing = 0.8.sp),
-                color = colors.surface.copy(alpha = 0.9f),
+                color = colors.onMarkX.copy(alpha = 0.9f),
             )
             Text(
                 text = "Quick match",
                 style = titleStyle,
-                color = colors.surface,
+                color = colors.onMarkX,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = body,
                 style = bodyStyle,
-                color = colors.surface,
+                color = colors.onMarkX,
                 modifier = Modifier.widthIn(max = bodyMaxWidth),
             )
             Row(
@@ -283,7 +283,7 @@ private fun QuickMatchHero(
 
 @Composable
 private fun BoxScope.HeroDecorations(scale: Float) {
-    val white = XoTheme.colors.surface
+    val white = XoTheme.colors.onMarkX
     MarkGlyph(
         mark = Mark.O,
         strokeWidth = 7f,

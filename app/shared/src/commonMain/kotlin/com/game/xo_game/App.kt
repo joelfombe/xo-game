@@ -53,7 +53,12 @@ import com.game.xo_game.profile.ProfileStore
 import com.game.xo_game.profile.SettingsProfileStore
 import com.game.xo_game.settings.Preferences
 import com.game.xo_game.settings.SettingsPreferences
-import com.game.xo_game.ui.feedback.LocalSoundEnabled
+import com.game.xo_game.ui.feedback.LocalUserSettings
+import com.game.xo_game.ui.feedback.platformNotifier
+import com.game.xo_game.settings.ThemeMode
+import com.game.xo_game.settings.UserSettings
+import com.game.xo_game.core.protocol.ServerMessage
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.game.xo_game.ui.feedback.LocalSoundPlayer
 import com.game.xo_game.ui.feedback.rememberPlatformSoundPlayer
 import com.game.xo_game.ui.home.HomeDestination
@@ -73,7 +78,13 @@ fun App(
     sessionStore: SessionStore = remember { SettingsSessionStore() },
     botHistory: BotHistory = remember { SettingsBotHistory() },
 ) {
-    XoTheme {
+    var settings by remember { mutableStateOf(preferences.load()) }
+    val dark = when (settings.theme) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+    XoTheme(dark = dark) {
         var profile by remember { mutableStateOf(profileStore.load()) }
         val onlineClient = remember {
             OnlineClient(
@@ -83,14 +94,28 @@ fun App(
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             )
         }
-        var soundEnabled by remember { mutableStateOf(preferences.soundEnabled) }
         CompositionLocalProvider(
             LocalSoundPlayer provides rememberPlatformSoundPlayer(),
-            LocalSoundEnabled provides soundEnabled,
+            LocalUserSettings provides settings,
         ) {
             val current = profile
             LaunchedEffect(current != null) {
                 if (current != null && sessionStore.token != null) onlineClient.resume()
+            }
+            LaunchedEffect(onlineClient) {
+                onlineClient.events.collect { message ->
+                    if (message is ServerMessage.Welcome) {
+                        val saved = profileStore.load() ?: return@collect
+                        val server = PlayerProfile(message.profile.name, message.profile.avatar)
+                        if (saved != server) {
+                            profileStore.save(server)
+                            profile = server
+                        }
+                    }
+                    if (settings.notifications) message.notification(onlineClient.state.value.profile?.id)?.let { (title, body) ->
+                        platformNotifier.notifyInBackground(title, body)
+                    }
+                }
             }
             if (current == null) {
                 SignInDestination(store = profileStore, onSignedIn = { profile = it })
@@ -99,10 +124,15 @@ fun App(
                     profile = current,
                     botHistory = botHistory,
                     onlineClient = onlineClient,
-                    soundEnabled = soundEnabled,
-                    onSoundChange = {
-                        soundEnabled = it
-                        preferences.soundEnabled = it
+                    profileStore = profileStore,
+                    settings = settings,
+                    onSettingsChange = {
+                        settings = it
+                        preferences.save(it)
+                    },
+                    onProfileChange = {
+                        profile = it
+                        onlineClient.reconnect()
                     },
                     onDeleteData = {
                         onlineClient.disconnect()
@@ -110,7 +140,7 @@ fun App(
                         profileStore.clear()
                         botHistory.clear()
                         preferences.clear()
-                        soundEnabled = preferences.soundEnabled
+                        settings = preferences.load()
                         profile = null
                     },
                 )
@@ -126,8 +156,10 @@ private fun AppNavHost(
     profile: PlayerProfile,
     botHistory: BotHistory,
     onlineClient: OnlineClient,
-    soundEnabled: Boolean,
-    onSoundChange: (Boolean) -> Unit,
+    profileStore: ProfileStore,
+    settings: UserSettings,
+    onSettingsChange: (UserSettings) -> Unit,
+    onProfileChange: (PlayerProfile) -> Unit,
     onDeleteData: () -> Unit,
 ) {
     val navController = rememberNavController()
@@ -247,9 +279,11 @@ private fun AppNavHost(
             composable<SettingsRoute> {
                 SettingsScreen(
                     profile = profile,
-                    soundEnabled = soundEnabled,
+                    settings = settings,
+                    profileStore = profileStore,
                     actions = SettingsActions(
-                        onSoundChange = onSoundChange,
+                        onChange = onSettingsChange,
+                        onProfileChange = onProfileChange,
                         onDeleteData = onDeleteData,
                         onBack = { navController.popBackStack<HomeRoute>(inclusive = false) },
                     ),
@@ -288,4 +322,14 @@ private fun AppNavHost(
 private fun NavHostController.backToHome(overlay: HomeOverlay) {
     getBackStackEntry<HomeRoute>().savedStateHandle[HomeOverlayKey] = overlay.name
     popBackStack<HomeRoute>(inclusive = false)
+}
+
+private fun ServerMessage.notification(yourId: String?): Pair<String, String>? = when (this) {
+    is ServerMessage.MatchStarted -> {
+        val opponent = if (match.first.id == yourId) match.second else match.first
+        "Your match has started" to "You're playing ${opponent.name}."
+    }
+    is ServerMessage.RoomState -> room.guest?.takeIf { room.host.id == yourId }?.let { "${it.name} joined your room" to "Start the match when you're ready." }
+    is ServerMessage.RematchOffer -> "Rematch?" to "${from.name} wants to play again."
+    else -> null
 }

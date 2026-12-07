@@ -1,5 +1,6 @@
 package com.game.xo_game.ui.match
 
+import com.game.xo_game.ui.feedback.LocalUserSettings
 import com.game.xo_game.ui.ShortScreenBoardSize
 import com.game.xo_game.ui.ShortScreenMaxHeight
 import androidx.compose.foundation.background
@@ -272,6 +273,7 @@ private fun CompactMatchLayout(
                     cells = state.cells,
                     onCellClick = onCell.takeIf { state.turn == Turn.YOU },
                     highlightedCells = state.winningCells,
+                    hintCells = if (LocalUserSettings.current.hints) state.hintCells else emptySet(),
                     modifier = Modifier.size(side),
                 )
             }
@@ -373,6 +375,7 @@ private fun CompactEndBackdrop(state: MatchUiState) {
         GameBoard(
             cells = state.cells,
             highlightedCells = state.winningCells,
+            hintCells = if (LocalUserSettings.current.hints) state.hintCells else emptySet(),
             spacing = 6.dp,
             cornerRadius = 22.dp,
             cellCornerRadius = 15.dp,

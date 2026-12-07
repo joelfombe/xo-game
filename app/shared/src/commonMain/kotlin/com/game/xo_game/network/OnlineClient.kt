@@ -73,6 +73,13 @@ class OnlineClient(
         job = scope.launch { run() }
     }
 
+    fun reconnect() {
+        if (job?.isActive != true) return
+        job?.cancel()
+        job = null
+        start()
+    }
+
     fun disconnect() {
         keepAlive = false
         job?.cancel()

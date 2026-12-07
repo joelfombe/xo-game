@@ -7,8 +7,8 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 
 @Composable
-fun XoTheme(content: @Composable () -> Unit) {
-    val colors = LightXoColors
+fun XoTheme(dark: Boolean = false, content: @Composable () -> Unit) {
+    val colors = if (dark) DarkXoColors else LightXoColors
     val colorScheme = remember(colors) { colors.toMaterialColorScheme() }
     CompositionLocalProvider(LocalXoColors provides colors) {
         MaterialTheme(

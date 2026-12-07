@@ -55,6 +55,7 @@ data class MatchUiState(
     val opponentShortName: String,
     val cells: List<Mark?> = List(Board.CELL_COUNT) { null },
     val winningCells: Set<Int> = emptySet(),
+    val hintCells: Set<Int> = emptySet(),
     val turn: Turn = Turn.NONE,
     val moves: List<MoveEntry> = emptyList(),
     val tally: Tally = Tally.ZERO,

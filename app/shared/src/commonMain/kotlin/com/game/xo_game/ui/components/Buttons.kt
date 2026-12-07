@@ -56,7 +56,7 @@ private fun SecondaryVariant.colors(): ButtonColors {
         SecondaryVariant.Blue -> ButtonColors(colors.surface, colors.markX, colors.markX, colors.markXShadow)
         SecondaryVariant.Neutral -> ButtonColors(colors.surface, colors.text, colors.border, colors.borderShadow)
         SecondaryVariant.Danger -> ButtonColors(colors.surface, colors.danger, colors.dangerOutline, colors.dangerOutlineShadow)
-        SecondaryVariant.FilledBlue -> ButtonColors(colors.markX, colors.surface, null, colors.markXShadow)
+        SecondaryVariant.FilledBlue -> ButtonColors(colors.markX, colors.onMarkX, null, colors.markXShadow)
         SecondaryVariant.FilledDark -> ButtonColors(colors.text, colors.surface, null, colors.textShadow)
     }
 }
@@ -74,7 +74,7 @@ fun PrimaryButton(
     ShadowButton(
         text = text,
         onClick = onClick,
-        colors = ButtonColors(colors.action, colors.text, null, colors.actionShadow),
+        colors = ButtonColors(colors.action, colors.onAction, null, colors.actionShadow),
         depth = if (height >= 52.dp) 5.dp else 4.dp,
         modifier = modifier,
         enabled = enabled,

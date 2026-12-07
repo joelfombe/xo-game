@@ -100,7 +100,7 @@ internal fun WithReaction(reaction: Reaction?, content: @Composable () -> Unit) 
             Text(
                 text = shown?.label.orEmpty(),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                color = colors.text,
+                color = colors.onAction,
                 modifier = Modifier
                     .shadow(6.dp, ChipShape)
                     .clip(ChipShape)

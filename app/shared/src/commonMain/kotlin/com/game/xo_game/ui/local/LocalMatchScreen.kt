@@ -1,5 +1,6 @@
 package com.game.xo_game.ui.local
 
+import com.game.xo_game.ui.feedback.LocalUserSettings
 import com.game.xo_game.ui.ShortScreenBoardSize
 import com.game.xo_game.ui.ShortScreenMaxHeight
 import androidx.compose.foundation.background
@@ -299,6 +300,7 @@ private fun CompactLocalLayout(
                     cells = state.cells,
                     onCellClick = actions.onCell.takeIf { state.turn != null },
                     highlightedCells = state.winningCells,
+                    hintCells = if (LocalUserSettings.current.hints) state.hintCells else emptySet(),
                     modifier = Modifier.size(side),
                 )
             }
@@ -394,6 +396,7 @@ private fun WideLocalLayout(state: LocalMatchUiState, actions: LocalMatchActions
                         cells = state.cells,
                         onCellClick = actions.onCell.takeIf { state.turn != null },
                         highlightedCells = state.winningCells,
+                        hintCells = if (LocalUserSettings.current.hints) state.hintCells else emptySet(),
                         spacing = 10.dp,
                         cornerRadius = 30.dp,
                         cellCornerRadius = 22.dp,

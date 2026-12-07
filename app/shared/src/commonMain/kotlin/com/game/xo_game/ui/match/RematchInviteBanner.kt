@@ -109,7 +109,7 @@ private fun RematchInviteBanner(offer: RematchOffer, onAccept: () -> Unit, onDec
                 Icon(XoIcons.Close, contentDescription = null, tint = colors.text, modifier = Modifier.size(20.dp))
             }
             RoundAction(label = "Accept", onClick = onAccept, modifier = Modifier.background(colors.action)) {
-                Icon(XoIcons.Check, contentDescription = null, tint = colors.text, modifier = Modifier.size(22.dp))
+                Icon(XoIcons.Check, contentDescription = null, tint = colors.onAction, modifier = Modifier.size(22.dp))
             }
         }
         Box(

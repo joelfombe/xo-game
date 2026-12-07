@@ -122,12 +122,12 @@ private fun CompactSearch(search: SearchContent) {
         Text(
             text = "QUICK MATCH",
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, letterSpacing = 0.8.sp),
-            color = colors.surface.copy(alpha = 0.9f),
+            color = colors.onMarkX.copy(alpha = 0.9f),
         )
         Spacer(Modifier.height(48.dp))
         Radar(size = 220)
         Spacer(Modifier.height(32.dp))
-        SearchHeadline(search, colors.surface)
+        SearchHeadline(search, colors.onMarkX)
         Spacer(Modifier.weight(1f).height(24.dp))
         if (search.showBot) {
             Column(
@@ -168,7 +168,7 @@ private fun WideSearch(search: SearchContent) {
         ) {
             Radar(size = 160)
             Spacer(Modifier.height(16.dp))
-            SearchHeadline(search, colors.surface)
+            SearchHeadline(search, colors.onMarkX)
         }
         Column(
             modifier = Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
@@ -248,7 +248,7 @@ private fun BotSuggestion(search: SearchContent) {
 @Composable
 private fun Radar(size: Int) {
     val colors = XoTheme.colors
-    val ring = colors.surface
+    val ring = colors.onMarkX
     Box(Modifier.size(size.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxSize().border(2.dp, ring.copy(alpha = 0.18f), CircleShape))
         Box(Modifier.fillMaxSize().padding((size / 8).dp).border(2.dp, ring.copy(alpha = 0.28f), CircleShape))
@@ -267,7 +267,7 @@ private fun Radar(size: Int) {
 @Composable
 private fun PlatformBubble(icon: androidx.compose.ui.graphics.vector.ImageVector, background: Color, modifier: Modifier) {
     Box(modifier.size(40.dp).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = XoTheme.colors.text, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = if (background == XoTheme.colors.action) XoTheme.colors.onAction else XoTheme.colors.text, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -397,6 +397,6 @@ private fun VersusBadge(modifier: Modifier = Modifier) {
             .border(5.dp, colors.background, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text("VS", style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = colors.text)
+        Text("VS", style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp), color = colors.onAction)
     }
 }

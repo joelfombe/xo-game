@@ -1,5 +1,6 @@
 package com.game.xo_game.ui.match
 
+import com.game.xo_game.ui.feedback.LocalUserSettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -144,6 +145,7 @@ private fun BoardColumn(state: MatchUiState, boardSize: Dp, onCell: (Int) -> Uni
             cells = state.cells,
             onCellClick = onCell.takeIf { state.turn == Turn.YOU },
             highlightedCells = state.winningCells,
+            hintCells = if (LocalUserSettings.current.hints) state.hintCells else emptySet(),
             spacing = 10.dp,
             cornerRadius = 30.dp,
             cellCornerRadius = 22.dp,

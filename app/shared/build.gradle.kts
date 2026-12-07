@@ -13,14 +13,18 @@ val serverUrl = providers.gradleProperty("xo.serverUrl").orElse("")
 
 val generateServerConfig by tasks.registering {
     val url = serverUrl
+    val appVersion = rootProject.version.toString()
     val output = layout.buildDirectory.dir("generated/xo/kotlin")
     inputs.property("serverUrl", url)
+    inputs.property("appVersion", appVersion)
     outputs.dir(output)
     doLast {
         val file = output.get().file("com/game/xo_game/network/ServerConfig.kt").asFile
         file.parentFile.mkdirs()
         file.writeText(
-            "package com.game.xo_game.network\n\ninternal const val CONFIGURED_SERVER_URL: String = \"${url.get()}\"\n",
+            "package com.game.xo_game.network\n\n" +
+                "internal const val CONFIGURED_SERVER_URL: String = \"${url.get()}\"\n" +
+                "const val APP_VERSION: String = \"$appVersion\"\n",
         )
     }
 }

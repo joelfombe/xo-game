@@ -260,7 +260,7 @@ private fun Logo(size: Dp, spacing: Dp, x: Color, o: Color) {
 }
 
 @Composable
-private fun GuestForm(state: SignInUiState, actions: SignInActions, avatarArrangement: Arrangement.Horizontal) {
+internal fun GuestForm(state: SignInUiState, actions: SignInActions, avatarArrangement: Arrangement.Horizontal) {
     val colors = XoTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

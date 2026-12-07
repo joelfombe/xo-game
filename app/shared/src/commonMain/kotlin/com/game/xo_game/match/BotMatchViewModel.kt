@@ -134,6 +134,7 @@ class BotMatchViewModel(
         opponentShortName = "Bot",
         cells = series.game.board.toList(),
         winningCells = series.winningCells(),
+        hintCells = if (series.turnFor(YOU) == Turn.YOU) series.hintCells() else emptySet(),
         turn = series.turnFor(YOU),
         moves = series.moveEntries(YOU),
         tally = (earlierRecords + series.records).tallyFor(YOU),
