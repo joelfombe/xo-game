@@ -60,7 +60,7 @@ import com.game.xo_game.ui.components.XoIcons
 import com.game.xo_game.ui.theme.XoShapes
 import com.game.xo_game.ui.theme.XoTheme
 
-private const val Title = "Play vs Bot"
+private const val Title = "Play the Bot"
 
 @Composable
 fun BotSetupOverlay(

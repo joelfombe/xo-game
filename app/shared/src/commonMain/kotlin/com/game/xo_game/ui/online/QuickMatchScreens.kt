@@ -239,7 +239,7 @@ private fun BotSuggestion(search: SearchContent) {
         }
     }
     SecondaryButton(
-        text = tr("Play vs Bot meanwhile"),
+        text = tr("Play the Bot meanwhile"),
         onClick = search.onPlayBot,
         modifier = Modifier.fillMaxWidth(),
         height = 48.dp,
@@ -377,7 +377,7 @@ private fun FoundCard(player: PlayerInfo, mark: Mark, isYou: Boolean, modifier: 
                 maxLines = 1,
             )
             Text(
-                text = tr("{0} · Guest", tr(player.platform.label)),
+                text = tr(player.platform.label),
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
                 color = colors.textSecondary,
             )

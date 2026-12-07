@@ -177,7 +177,7 @@ private fun Aside(state: MatchUiState, onResign: () -> Unit, onReact: (Reaction)
             TurnLabel(state, Modifier.fillMaxWidth(), large = true)
             MatchTimeBar(state)
             Text(
-                text = tr("Tip: press keys 1–9 to play a cell."),
+                text = tr("Tip: press keys 1 to 9 to play a cell."),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),
                 color = colors.textSecondary,
             )

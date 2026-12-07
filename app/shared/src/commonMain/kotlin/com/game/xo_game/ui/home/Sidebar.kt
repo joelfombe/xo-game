@@ -151,14 +151,6 @@ private fun PlayerCard(profile: PlayerProfile) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = tr("Guest · Unrated"),
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.onGuestBadge,
-                modifier = Modifier
-                    .background(colors.guestBadge, XoShapes.Pill)
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
-            )
         }
     }
 }

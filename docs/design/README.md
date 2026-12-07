@@ -13,7 +13,7 @@ Some in-scope mockups still show elements of deferred features. Do not implement
 - Online player count on Home (`[N] online`) until the server exists
 - The "First move" group in Create room: X always moves first, so the host's piece choice already decides who starts
 
-Guests show "Guest · Unrated".
+The app shows no "Guest · Unrated" badge, the ONLINE label on the Quick match card, or "vs" before Bot.
 
 ## Files
 
@@ -30,7 +30,7 @@ Guests show "Guest · Unrated".
 | Home | `M-Home.dc.html` | `W-Home.dc.html` |
 | Match | `M-Match.dc.html` | `W-Match.dc.html` |
 | Match end | `M-End.dc.html` | `W-End.dc.html` |
-| Sidebar | — | `WC-Sidebar.dc.html` |
+| Sidebar | - | `WC-Sidebar.dc.html` |
 | Splash / loading | `F-Splash.dc.html` | `WF-Splash.dc.html` |
 | App icon | `L-IconA.dc.html` | `L-IconA.dc.html` (favicon) |
 | Rematch notification | `C-Invite.dc.html` | `C-Invite.dc.html` |

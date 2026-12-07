@@ -89,24 +89,8 @@ private fun IdentityCard(profile: PlayerProfile) {
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Avatar(color = colors.avatars[profile.avatar.mod(colors.avatars.size)], size = 64.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(profile.name, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp), color = colors.text)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Badge(tr("Guest"), colors.guestBadge, colors.onGuestBadge)
-                Badge(tr("Unrated"), colors.track, colors.textSecondary)
-            }
-        }
+        Text(profile.name, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp), color = colors.text)
     }
-}
-
-@Composable
-private fun Badge(text: String, background: Color, ink: Color) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelSmall,
-        color = ink,
-        modifier = Modifier.background(background, XoShapes.Pill).padding(horizontal = 8.dp, vertical = 2.dp),
-    )
 }
 
 @Composable

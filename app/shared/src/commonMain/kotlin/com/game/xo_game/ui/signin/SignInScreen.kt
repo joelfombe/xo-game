@@ -120,7 +120,7 @@ private fun CompactSignIn(state: SignInUiState, actions: SignInActions) {
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        text = tr("Play from your phone or the web — against anyone."),
+                        text = tr("Play anyone from your phone or the web."),
                         style = MaterialTheme.typography.bodyLarge,
                         color = colors.textSecondary,
                         textAlign = TextAlign.Center,

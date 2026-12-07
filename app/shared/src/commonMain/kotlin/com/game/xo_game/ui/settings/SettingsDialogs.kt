@@ -45,7 +45,7 @@ internal val HowToPlay = listOf(
 )
 
 internal val Shortcuts = listOf(
-    InfoItem("1 – 9", "Play a cell, left to right and top to bottom: 1 is the top-left corner, 9 the bottom-right."),
+    InfoItem("1 to 9", "Play a cell, left to right and top to bottom: 1 is the top-left corner, 9 the bottom-right."),
     InfoItem("Ctrl + Z / ⌘ + Z", "Undo the last move in a Local match."),
     InfoItem("Tab · Enter", "Move between buttons and press them."),
 )

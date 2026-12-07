@@ -78,7 +78,7 @@ class OnlineMatchMappingTest {
     fun playersAreShownFromYourSeat() {
         val state = onlineMatchUiState(online(), now = 0)!!
         assertEquals("Owl#2222", state.you.name)
-        assertEquals("Guest · Android", state.you.detail)
+        assertEquals("Android", state.you.detail)
         assertEquals(Mark.O, state.you.mark)
         assertEquals("Fox", state.opponentShortName)
         assertEquals(Mark.X, state.opponent.mark)

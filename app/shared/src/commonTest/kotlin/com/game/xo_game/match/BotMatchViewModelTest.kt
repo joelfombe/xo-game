@@ -78,7 +78,7 @@ class BotMatchViewModelTest {
         assertEquals(Turn.YOU, state.turn)
         assertEquals(Mark.X, state.you.mark)
         assertEquals(Mark.O, state.opponent.mark)
-        assertEquals("vs Bot", state.title)
+        assertEquals("Bot", state.title)
         assertEquals("Medium", state.subtitle)
         assertEquals("Fox#4821 (you)", state.you.name)
         assertTrue(state.cells.all { it == null })

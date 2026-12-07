@@ -1,4 +1,4 @@
-# XO — instruções do projeto
+# XO: instruções do projeto
 
 Jogo da velha online e multiplataforma (Android + Web/Wasm + servidor Ktor) em Kotlin Multiplatform, para o concurso de KMP da KotlinConf 2027. Entrega: **7 de dezembro de 2026**. Desenvolvedor solo com ajuda de IA.
 
@@ -6,10 +6,10 @@ A especificação completa (regras, telas, arquitetura, protocolo, plano) está 
 
 ## Estrutura
 
-- `core/` — código comum a TODOS os alvos (Android, Wasm, JVM/servidor): motor do jogo, regras, bot, modelos e mensagens do protocolo. Sem Compose, sem Ktor client/server.
-- `app/shared/` — UI em Compose Multiplatform (Android + Wasm): tema, telas, ViewModels, navegação, cliente de rede.
-- `app/androidApp/`, `app/webApp/` — pontos de entrada.
-- `server/` — Ktor (JVM): WebSockets, salas, fila, relógio, banco. Usa `core` para validar jogadas.
+- `core/`: código comum a TODOS os alvos (Android, Wasm, JVM/servidor): motor do jogo, regras, bot, modelos e mensagens do protocolo. Sem Compose, sem Ktor client/server.
+- `app/shared/`: UI em Compose Multiplatform (Android + Wasm): tema, telas, ViewModels, navegação, cliente de rede.
+- `app/androidApp/`, `app/webApp/`: pontos de entrada.
+- `server/`: Ktor (JVM): WebSockets, salas, fila, relógio, banco. Usa `core` para validar jogadas.
 
 ## Regras de trabalho
 

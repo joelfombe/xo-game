@@ -421,7 +421,7 @@ private fun WideAside(state: LocalMatchUiState, actions: LocalMatchActions) {
             MoveTimeBar(state)
             ScoreRow(state, fill = true)
             Text(
-                text = state.gameProgress().let { if (state.matchOver) it else tr("{0} · keys 1–9 play a cell, Ctrl+Z undoes.", it) },
+                text = state.gameProgress().let { if (state.matchOver) it else tr("{0} · keys 1 to 9 play a cell, Ctrl+Z undoes.", it) },
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = MaterialTheme.typography.bodyMedium.fontWeight),
                 color = colors.textSecondary,
             )

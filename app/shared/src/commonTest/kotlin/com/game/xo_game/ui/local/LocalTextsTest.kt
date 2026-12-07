@@ -61,7 +61,7 @@ class LocalTextsTest {
 
     @Test
     fun statusShowsTurnTimerAndGameOutcome() {
-        assertEquals("Your turn — pass the phone after", state().statusOf(Seat.FIRST, compact = true))
+        assertEquals("Your turn, then pass the phone", state().statusOf(Seat.FIRST, compact = true))
         assertEquals("Your turn", state().statusOf(Seat.FIRST, compact = false))
         assertEquals("Waiting", state().statusOf(Seat.SECOND, compact = true))
         val win = LocalGameResult(2, Seat.FIRST, GameEndReason.LINE)

@@ -32,7 +32,7 @@ internal val homePt = mapOf(
     "Matches, invites and rematches while the tab is in the background" to
         "Partidas, convites e revanches com o separador em segundo plano",
     "Highlight winning moves" to "Destacar jogadas vencedoras",
-    "Only in vs Bot and Local" to "Apenas em vs Bot e Local",
+    "Only in Bot and Local games" to "Só nos jogos com o Bot e Local",
     "Game" to "Jogo",
     "Theme" to "Tema",
     "Light" to "Claro",
@@ -77,9 +77,7 @@ internal val homePt = mapOf(
     "Online stats" to "Estatísticas online",
     "Quick matches and private rooms count here. Connect to the server to see them." to
         "As partidas rápidas e salas privadas contam aqui. Ligue-se ao servidor para as ver.",
-    "Guest" to "Convidado",
-    "Unrated" to "Sem ranking",
-    "Games" to "Jogos",
+        "Games" to "Jogos",
     "Win rate" to "% vitórias",
     "Best streak" to "Melhor série",
     "Current streak" to "Série atual",
@@ -103,9 +101,7 @@ internal val homePt = mapOf(
     "Quick match" to "Partida rápida",
     "Private room" to "Sala privada",
     "Private room · Bo{0}" to "Sala privada · MD{0}",
-    "vs {0}" to "vs {0}",
-    "vs Bot · {0}" to "vs Bot · {0}",
-    "Easy" to "Fácil",
+            "Easy" to "Fácil",
     "Medium" to "Médio",
     "Impossible" to "Impossível",
     "Just now" to "Agora mesmo",
@@ -116,7 +112,7 @@ internal val homePt = mapOf(
 
     "Tic Tac Toe with the whole world" to "Jogo do galo com o mundo inteiro",
     "Tic Tac Toe with\nthe whole world" to "Jogo do galo com\no mundo inteiro",
-    "Play from your phone or the web — against anyone." to "Jogue no telemóvel ou na web — contra qualquer pessoa.",
+    "Play anyone from your phone or the web." to "Jogue com qualquer pessoa no telemóvel ou na web.",
     "Quick matches, private rooms and a bot that never sleeps. Your friends can join from Android or the web." to
         "Partidas rápidas, salas privadas e um bot que nunca dorme. Os seus amigos podem entrar pelo Android ou pela web.",
     "Ready to play?" to "Pronto para jogar?",
@@ -137,7 +133,7 @@ internal val homePt = mapOf(
     "Use only letters, numbers and _." to "Use apenas letras, números e _.",
     "The tag after # must be {0} digits." to "A tag depois do # deve ter {0} dígitos.",
 
-    "vs Bot" to "vs Bot",
+    "Bot" to "Bot",
     "Easy · Medium · Impossible" to "Fácil · Médio · Impossível",
     "Local" to "Local",
     "2 players" to "2 jogadores",
@@ -148,12 +144,10 @@ internal val homePt = mapOf(
     "Face a random player on Android or web." to "Enfrente um jogador aleatório no Android ou na web.",
     "Hey, {0}! Ready for a round?" to "Olá, {0}! Pronto para uma partida?",
     "Pick a mode. Every online match is cross-platform." to "Escolha um modo. Todas as partidas online são multiplataforma.",
-    "We'll find you an opponent in seconds — on Android or the web." to
-        "Encontramos-lhe um adversário em segundos — no Android ou na web.",
+    "We'll find you an opponent on Android or the web in seconds." to
+        "Encontramos-lhe um adversário no Android ou na web em segundos.",
     "Open profile" to "Abrir perfil",
-    "Guest · Unrated" to "Convidado · Sem ranking",
-    "ONLINE" to "ONLINE",
-    "Play now" to "Jogar agora",
+            "Play now" to "Jogar agora",
     "Coming soon" to "Em breve",
     "Play" to "Jogar",
     "Soon" to "Em breve",
@@ -164,4 +158,5 @@ internal val homePt = mapOf(
     "Start the match when you're ready." to "Comece a partida quando estiver pronto.",
     "Rematch?" to "Revanche?",
     "{0} wants to play again." to "{0} quer jogar outra vez.",
+    "1 to 9" to "1 a 9",
 )

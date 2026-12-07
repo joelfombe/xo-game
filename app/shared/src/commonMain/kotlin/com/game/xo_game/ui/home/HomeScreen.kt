@@ -93,7 +93,7 @@ fun HomeScreen(profile: PlayerProfile, actions: HomeActions) {
 private fun gameModes(actions: HomeActions): List<GameMode> {
     val colors = XoTheme.colors
     return listOf(
-        GameMode(tr("vs Bot"), tr("Easy · Medium · Impossible"), XoIcons.Bot, colors.tealContainer, colors.tealInk, actions.onBot),
+        GameMode(tr("Bot"), tr("Easy · Medium · Impossible"), XoIcons.Bot, colors.tealContainer, colors.tealInk, actions.onBot),
         GameMode(tr("Local"), tr("2 players"), XoIcons.TwoPlayers, colors.amberContainer, colors.amberInk, actions.onLocal),
         GameMode(tr("Create room"), tr("Invite with a code"), XoIcons.Plus, colors.blueContainer, colors.markX, actions.onCreateRoom),
         GameMode(tr("Join room"), tr("Enter a 6-character code"), XoIcons.Enter, colors.dangerContainer, colors.danger, actions.onJoinRoom),
@@ -168,7 +168,7 @@ private fun WideHomeContent(profile: PlayerProfile, modes: List<GameMode>, onQui
         QuickMatchHero(
             onPlay = onQuickMatch,
             titleStyle = MaterialTheme.typography.displayMedium.copy(fontSize = 42.sp),
-            body = tr("We'll find you an opponent in seconds — on Android or the web."),
+            body = tr("We'll find you an opponent on Android or the web in seconds."),
             bodyStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
             bodyMaxWidth = 380.dp,
             padding = 34.dp,
@@ -210,14 +210,6 @@ private fun PlayerHeader(profile: PlayerProfile, onSettings: () -> Unit) {
                     color = colors.text,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text(
-                    text = tr("Guest · Unrated"),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onGuestBadge,
-                    modifier = Modifier
-                        .background(colors.guestBadge, XoShapes.Pill)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                )
             }
         }
         SquareIconButton(icon = XoIcons.Settings, contentDescription = tr("Settings"), onClick = onSettings)
@@ -249,11 +241,6 @@ private fun QuickMatchHero(
             modifier = Modifier.padding(horizontal = padding, vertical = padding + 2.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(
-                text = tr("ONLINE"),
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, letterSpacing = 0.8.sp),
-                color = colors.onMarkX.copy(alpha = 0.9f),
-            )
             Text(
                 text = tr("Quick match"),
                 style = titleStyle,

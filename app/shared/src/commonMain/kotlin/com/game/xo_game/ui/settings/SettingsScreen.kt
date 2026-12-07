@@ -303,7 +303,7 @@ private fun GameSection(settings: UserSettings, onChange: (UserSettings) -> Unit
                 },
             )
         }
-        add(Toggle(tr("Highlight winning moves"), tr("Only in vs Bot and Local"), settings.hints) { onChange(settings.copy(hints = it)) })
+        add(Toggle(tr("Highlight winning moves"), tr("Only in Bot and Local games"), settings.hints) { onChange(settings.copy(hints = it)) })
     }
     Section(tr("Game"), wide) {
         toggles.forEachIndexed { index, toggle ->

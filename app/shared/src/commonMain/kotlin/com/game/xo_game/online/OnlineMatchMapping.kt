@@ -55,7 +55,7 @@ internal fun onlineMatchUiState(state: OnlineState, now: Long): MatchUiState? {
     val opponent = you.other
     val xSeat = snapshot?.xSeat ?: Seat.FIRST
     fun markOf(seat: Seat) = if (seat == xSeat) Mark.X else Mark.O
-    fun card(seat: Seat) = match.player(seat).let { PlayerCard(it.name, tr("Guest · {0}", tr(it.platform.label)), it.avatar, markOf(seat)) }
+    fun card(seat: Seat) = match.player(seat).let { PlayerCard(it.name, tr(it.platform.label), it.avatar, markOf(seat)) }
     val opponentName = match.player(opponent).shortName
 
     val lastGame = snapshot?.lastGame?.takeIf { snapshot.turn == null }

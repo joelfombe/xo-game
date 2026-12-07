@@ -19,7 +19,7 @@ internal fun historyRows(view: ProfileView?, botGames: List<BotGame>, now: Long)
         }
         val ago = view!!.serverTime - entry.endedAt
         ago to HistoryRow(
-            title = tr("vs {0}", entry.opponent.name),
+            title = entry.opponent.name,
             detail = "$mode · ${entry.opponent.platform.label} · ${timeAgo(ago)}",
             avatar = entry.opponent.avatar,
             outcome = entry.outcome,
@@ -28,7 +28,7 @@ internal fun historyRows(view: ProfileView?, botGames: List<BotGame>, now: Long)
     val bot = botGames.map { game ->
         val ago = now - game.endedAt
         val level = game.difficulty.name.lowercase().replaceFirstChar { it.uppercase() }
-        ago to HistoryRow(title = "Bot · ${tr(level)}", detail = tr("vs Bot · {0}", timeAgo(ago)), avatar = null, outcome = game.outcome)
+        ago to HistoryRow(title = "Bot · ${tr(level)}", detail = timeAgo(ago), avatar = null, outcome = game.outcome)
     }
     return (online + bot).sortedBy { it.first }.take(MAX_ROWS).map { it.second }
 }

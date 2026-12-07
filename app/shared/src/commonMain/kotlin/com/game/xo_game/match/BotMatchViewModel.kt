@@ -118,11 +118,11 @@ class BotMatchViewModel(
     }
 
     private fun render(): MatchUiState = MatchUiState(
-        title = tr("vs Bot"),
+        title = tr("Bot"),
         subtitle = difficulty.label,
         you = PlayerCard(
             name = tr("{0} (you)", profile.name),
-            detail = tr("Guest · Unrated"),
+            detail = tr("You"),
             avatar = profile.avatar,
             mark = series.markOf(YOU),
         ),

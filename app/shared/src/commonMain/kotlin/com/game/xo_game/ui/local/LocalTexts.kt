@@ -50,7 +50,7 @@ internal fun LocalMatchUiState.statusOf(seat: Seat, compact: Boolean): String {
     }
     return when {
         turn != seat -> tr("Waiting")
-        compact -> tr("Your turn — pass the phone after")
+        compact -> tr("Your turn, then pass the phone")
         else -> tr("Your turn")
     }
 }
