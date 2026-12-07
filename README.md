@@ -64,7 +64,7 @@ adb reverse tcp:8081 tcp:8081
 ./gradlew :app:androidApp:installDebug
 ```
 
-The app tries `ws://127.0.0.1:8081/ws` first (works through `adb reverse`, on an emulator or a USB phone) and falls back to `ws://10.0.2.2:8081/ws` (the emulator's address for the host). You can also run the `androidApp` configuration from Android Studio. To point a build at another server, add `-Pxo.serverUrl=ws://<host>:8081/ws`.
+The app tries `ws://127.0.0.1:8081/ws` first (works through `adb reverse`, on an emulator or a USB phone) and falls back to `ws://10.0.2.2:8081/ws` (the emulator's address for the host). On Android 17 the app asks for the *nearby devices* (local network) permission on first launch: allow it, or the emulator address is blocked. With `adb reverse` the app goes through localhost and works either way. You can also run the `androidApp` configuration from Android Studio. To point a build at another server, add `-Pxo.serverUrl=ws://<host>:8081/ws`.
 
 ### Playing online with yourself
 

@@ -30,7 +30,7 @@ A especificação completa (regras, telas, arquitetura, protocolo, plano) está 
 - Web (Wasm, dev): `./gradlew :app:webApp:wasmJsBrowserDevelopmentRun`
 - Todos os testes: `./gradlew check`
 - Servidor: `./gradlew :server:run` (porta 8081, banco SQLite em `server/xo.db`; o app usa `ws://<host>:8081/ws`, ou `-Pxo.serverUrl=...` no build)
-- Android: o app tenta `ws://127.0.0.1:8081/ws` (com `adb reverse tcp:8081 tcp:8081`, emulador ou celular USB) e depois `ws://10.0.2.2:8081/ws` (emulador)
+- Android: o app tenta `ws://127.0.0.1:8081/ws` (com `adb reverse tcp:8081 tcp:8081`, emulador ou celular USB) e depois `ws://10.0.2.2:8081/ws` (emulador; no Android 17 exige a permissão `ACCESS_LOCAL_NETWORK`, pedida ao abrir o app)
 - Testes do servidor: `./gradlew :server:test`
 - Testes da UI compartilhada (Android host): `./gradlew :app:shared:testAndroidHostTest`
 - Testes Wasm: `./gradlew :app:shared:wasmJsTest`
