@@ -163,3 +163,24 @@ Runs the engine and bot tests (`core`), the server tests (rooms, matches, clock,
 ## Releases
 
 The version comes from the latest `vMAJOR.MINOR.PATCH` git tag: the tagged commit gets the tag without the `v`, later commits get `-dev.N`. Pushing a tag such as `v1.0.0` runs the `Release` workflow, which builds a signed APK and the production web app and attaches both to a GitHub release.
+
+## Languages, libraries and tools used
+
+- [Kotlin](https://kotlinlang.org/) and [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) (Android, Kotlin/Wasm and JVM targets)
+- [Kotlin Coroutines](https://github.com/Kotlin/kotlinx.coroutines)
+- [Kotlinx Serialization](https://github.com/Kotlin/kotlinx.serialization) (JSON protocol between clients and server)
+- [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) and [Compose Multiplatform resources](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform-resources.html) (UI, fonts, sounds, English and Portuguese strings)
+- [Jetpack Compose](https://developer.android.com/jetpack/compose) and [Material 3](https://m3.material.io/)
+- [Android Architecture Components](https://developer.android.com/topic/architecture): ViewModel and Lifecycle (multiplatform)
+- [Navigation Compose](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-navigation.html) (multiplatform), with browser history support on the web
+- [Ktor client](https://ktor.io/docs/client-create-and-configure.html) (WebSockets, OkHttp on Android, JS engine on the web)
+- [Ktor server](https://ktor.io/docs/server-create-a-new-project.html) (Netty, WebSockets)
+- [SQLite](https://www.sqlite.org/) through [sqlite-jdbc](https://github.com/xerial/sqlite-jdbc) on the server
+- [Multiplatform Settings](https://github.com/russhwolf/multiplatform-settings) (preferences and guest profile on the device)
+- [Logback](https://logback.qos.ch/) (server logs)
+- [kotlin.test](https://kotlinlang.org/api/latest/kotlin.test/), [kotlinx-coroutines-test](https://github.com/Kotlin/kotlinx.coroutines/tree/master/kotlinx-coroutines-test) and [Ktor test host](https://ktor.io/docs/server-testing.html)
+- [Gradle](https://gradle.org/) with a version catalog, and [GitHub Actions](https://github.com/features/actions) for signed releases
+
+## Platforms
+
+XO runs on Android and on the web, with a Ktor server in between. iOS was part of the original idea, since Compose Multiplatform supports it and almost all of the code already lives in shared modules. I left it out because I don't have a Mac: building, signing and testing an iOS app needs Xcode, and shipping something I could not run on a real device or simulator was not an option. So I focused on the two platforms I could build, test and polish end to end. Adding an `iosApp` entry point on top of `app/shared` is the natural next step.
