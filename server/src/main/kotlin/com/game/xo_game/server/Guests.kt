@@ -13,6 +13,7 @@ data class Guest(val id: String, val token: String, val name: String, val avatar
 interface GuestStore {
     fun findByToken(token: String): Guest?
     fun create(name: String, avatar: Int): Guest?
+    fun update(guest: Guest, name: String, avatar: Int): Guest?
 }
 
 class InMemoryGuestStore(
@@ -34,6 +35,17 @@ class InMemoryGuestStore(
         byToken[guest.token] = guest
         names += unique
         return guest
+    }
+
+    @Synchronized
+    override fun update(guest: Guest, name: String, avatar: Int): Guest? {
+        val valid = validGuest(name, avatar, random) ?: return null
+        val unique = if (valid == guest.name) valid else uniqueName(valid, random) { it in names } ?: return null
+        val updated = guest.copy(name = unique, avatar = avatar)
+        names -= guest.name
+        names += unique
+        byToken[guest.token] = updated
+        return updated
     }
 }
 

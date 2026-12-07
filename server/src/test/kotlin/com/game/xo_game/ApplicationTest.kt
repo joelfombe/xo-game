@@ -49,7 +49,7 @@ class ApplicationTest {
     fun theTokenResumesTheSameProfile() = serverTest {
         val first = wsClient().session { sendMessage(hello); assertIs<ServerMessage.Welcome>(receiveMessage()) }
         val again = wsClient().session {
-            sendMessage(hello.copy(token = first.token, name = "Other", platform = Platform.WEB))
+            sendMessage(hello.copy(token = first.token, platform = Platform.WEB))
             assertIs<ServerMessage.Welcome>(receiveMessage())
         }
         assertEquals(first.profile.id, again.profile.id)
