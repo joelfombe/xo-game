@@ -30,6 +30,9 @@ class Board private constructor(private val cells: List<Mark?>) {
         first != null && line.cells.all { cells[it] == first }
     }
 
+    fun winningMoves(mark: Mark): Set<Int> =
+        emptyCells.filterTo(linkedSetOf()) { place(it, mark).winningLines().isNotEmpty() }
+
     fun toList(): List<Mark?> = cells.toList()
 
     override fun equals(other: Any?): Boolean = other is Board && cells == other.cells
