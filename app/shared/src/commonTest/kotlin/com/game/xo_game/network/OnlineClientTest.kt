@@ -157,6 +157,21 @@ class OnlineClientTest {
     }
 
     @Test
+    fun messagesSentRightBeforeDisconnectingStillReachTheServer() = runTest {
+        val client = client()
+        client.connect()
+        runCurrent()
+        transport.current.receive(ServerMessage.Welcome("token-1", profile, serverTime = 0))
+        runCurrent()
+
+        client.send(ClientMessage.Leave)
+        client.disconnect()
+        runCurrent()
+        assertEquals(ClientMessage.Leave, transport.current.sent.last())
+        assertTrue(transport.current.closed)
+    }
+
+    @Test
     fun disconnectingClosesTheSessionAndResetsTheState() = runTest {
         val client = client()
         client.connect()

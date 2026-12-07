@@ -13,8 +13,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +49,7 @@ class OnlineClient(
 
     private var outgoing = Channel<ClientMessage>(Channel.UNLIMITED)
     private var job: Job? = null
+    private var writer: Job? = null
 
     fun now(): Long = clock()
 
@@ -82,9 +86,16 @@ class OnlineClient(
 
     fun disconnect() {
         keepAlive = false
-        job?.cancel()
+        val running = job
         job = null
         _state.value = OnlineState()
+        outgoing.close()
+        val pending = writer ?: return run { running?.cancel() }
+        if (running == null) return
+        scope.launch {
+            withTimeoutOrNull(FLUSH_TIMEOUT) { pending.join() }
+            running.cancel()
+        }
     }
 
     fun send(message: ClientMessage): Boolean {
@@ -121,6 +132,7 @@ class OnlineClient(
     }
 
     private suspend fun run() {
+        val self = currentCoroutineContext().job
         var attempt = 0
         while (true) {
             _state.update {
@@ -131,6 +143,7 @@ class OnlineClient(
                 attempt = 0
                 welcomed = true
             }
+            if (job !== self) return
             if (updateRequired) {
                 _state.update { it.copy(connection = ConnectionStatus.UPDATE_REQUIRED) }
                 return
@@ -156,14 +169,17 @@ class OnlineClient(
     private suspend fun session(onWelcome: () -> Unit): Boolean = coroutineScope {
         val me = profile() ?: return@coroutineScope false
         val session = transport.open(urls[urlIndex % urls.size])
-        outgoing = Channel(Channel.UNLIMITED)
+        val queue = Channel<ClientMessage>(Channel.UNLIMITED)
+        outgoing = queue
         val writer = launch {
-            for (message in outgoing) session.send(ProtocolJson.encode(message))
+            for (message in queue) session.send(ProtocolJson.encode(message))
         }
+        this@OnlineClient.writer = writer
         try {
             session.send(ProtocolJson.encode(ClientMessage.Hello(sessionStore.token, me.name, me.avatar, platform)))
             var updateRequired = false
             session.incoming.collect { text ->
+                if (queue.isClosedForSend) return@collect
                 val message = ProtocolJson.decodeServer(text) ?: return@collect
                 if (message is ServerMessage.Welcome) {
                     sessionStore.token = message.token
@@ -184,6 +200,8 @@ class OnlineClient(
         }
     }
 }
+
+private val FLUSH_TIMEOUT = 1.seconds
 
 private fun monotonicClock(): () -> Long {
     val start = TimeSource.Monotonic.markNow()
